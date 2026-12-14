@@ -20,7 +20,14 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 | Inauguración el 18 de julio de 1930, Uruguay–Perú | fin del juego | FIFA |
 | Plan de 200.000 pesos; costo final de unos 800.000 pesos oro | presupuesto inicial, comparación final | Montevideo Portal (citando a Luis Prats) |
 | Financiación con empréstito y bonos | empréstitos | ESPN |
-| Nombres de las tribunas: Olímpica, Colombes (París 1924), Amsterdam (1928), América | obras | conocimiento general; verificar fuente antes de ampliar |
+| Nombres de las tribunas: Olímpica, Colombes (París 1924), Amsterdam (1928), América | obras | FIFA (las cabeceras llevan los nombres de las ciudades de los oros olímpicos) |
+| Planta elíptica con cuatro tribunas independientes: Scasso se apartó de las canchas cuadradas inglesas | forma del estadio | FIFA |
+| Por fuera, las tribunas se ven unidas en una sola fachada; por dentro las separa un hueco en cada esquina, con portones grandes por donde hoy entran vehículos y ambulancias | esquinas del estadio: son la obra "Accesos", con fachada y portón | descripción de Manuel sobre el estadio actual y foto aérea de varias décadas después de 1930; se asume que en 1930 era igual |
+| Colombes y Amsterdam son las cabeceras: Colombes al norte, Amsterdam al sur | ubicación de las tribunas | FIFA (cabeceras); sitio oficial del Estadio Centenario (norte y sur) |
+| Olímpica y América son los laterales: Olímpica al este, América al oeste | ubicación de las tribunas | Wikipedia (texto del artículo; un pie de foto del mismo artículo da otros puntos cardinales: confirmar con un plano) |
+| La Torre de los Homenajes se levanta sobre la tribuna Olímpica; mide 100 metros | torre | FIFA (ubicación); Ministerio de Educación y Cultura, 2025 (altura) |
+| El campo de juego quedó por debajo del nivel de la calle y una tribuna se apoyó en una pendiente | todavía no se dibuja | FIFA |
+| Asistencia del partido inaugural (18 de julio de 1930, Uruguay-Perú): 57.735 personas. Es asistencia, no capacidad | no aparece; sirve para comparar con las capacidades de juego | FIFA |
 | El terreno era el "Campo Chivero": un descampado donde pastaban las chivas de las chacras vecinas | chivas en el terreno al empezar, chacras alrededor del mapa | ESPN (citando *La crónica celeste*, de Luis Prats); novela *1930: El origen* (fuente secundaria) |
 | Terreno anegadizo y poco firme, con pendiente hacia el lado de la tribuna América; lo cruzaban las nacientes del arroyo Pocitos | arroyo dentro de la obra y hacia el borde del mapa (la pendiente todavía no se dibuja) | ESPN (citando a Luis Prats) |
 | El parque existía antes del estadio: se proyectó desde 1891 y su trazado quedó definido hacia 1911 | senderos y árboles del parque | El Observador |
@@ -38,15 +45,23 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 - StadiumDB: [Estadio Centenario](https://stadiumdb.com/stadiums/uru/estadio_centenario_montevideo)
 - Revista Letras Internacionales (ORT): [muestra fotográfica](https://revistas.ort.edu.uy/letras-internacionales/article/download/196/197/766)
 - Wikipedia: [Parque Batlle](https://es.wikipedia.org/wiki/Parque_Batlle)
+- Wikipedia: [Estadio Centenario](https://es.wikipedia.org/wiki/Estadio_Centenario)
+- Ministerio de Educación y Cultura: [95 aniversario del Estadio Centenario](https://www.gub.uy/ministerio-educacion-cultura/comunicacion/noticias/95-aniversario-del-estadio-centenario) (2025)
 - El Observador: [Veredas rotas y un parque en olvido](https://www.elobservador.com.uy/nota/veredas-rotas-y-un-parque-en-olvido-2016917500) (2016)
 - Ana Solari, *1930: El origen* (Ceibal, Desafío Profundo, 2024): [PDF en el sitio de UTEC](https://1930.utec.edu.uy/wp-content/uploads/1930_EL_ORIGEN_w.pdf). Es ficción histórica: se usa solo donde coincide con las otras fuentes.
 - Fotos de época de la obra (1930): sitio oficial del Estadio Centenario, [Historia](https://www.estadiocentenario.com.uy/es/institucional/historia/). Una tiene crédito a Mario Maiarú. El juego no muestra las fotos: solo se inspira en ellas para el mapa. Si algún día se muestran, pedir permiso. Dos de las fotos reunidas son de décadas posteriores y no se usaron.
+
+## Pendiente de verificar
+
+- **Las esquinas en 1930:** el hueco con portones está confirmado en el estadio actual; falta una fuente de 1930 que lo muestre.
+- **Capacidad en 1930:** ninguna fuente da una cifra. Las capacidades por tribuna del juego (90.000 lugares en total) son valores de juego.
+- **Puntos cardinales de los laterales:** Wikipedia se contradice entre el texto y un pie de foto.
 
 ## Valores de juego (no históricos)
 
 Volumen de hormigón por obra, rendimiento por cuadrilla, precios, plazos de entrega exactos, capacidad por tribuna, probabilidades de lluvia, eventos aleatorios y sus efectos. Están en `src/config.js` y `src/sim.js`.
 
-En el mapa (`src/render.js`): la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano.
+En el estadio (`src/render.js`): las medidas del óvalo (una superelipse con lados algo rectos, para que entre el campo), el ancho de los huecos de las esquinas, la altura de las tribunas y de la torre. En el mapa: la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano.
 
 ## Contexto 2030 (para el Acto 2)
 

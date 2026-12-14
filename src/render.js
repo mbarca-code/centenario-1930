@@ -5,7 +5,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let onPick=()=>{};
 export function setPick(f){onPick=f}
 const cv=document.querySelector('#cv'),ctx=cv.getContext('2d');
-let W=0,H=0,dpr=1,sc=10,sb=10,ax=0,ay=0,PAL=null,palT=0,HB={},LB=[];
+let W=0,H=0,dpr=1,sc=10,sb=10,ax=0,ay=0,PAL=null,palT=0,HB={},LB=[],HP=[];
+// HP: formas en pantalla de las obras, en el orden en que se dibujan; para saber qué se tocó se busca desde la de más adelante.
 // El canvas ocupa toda la ventana; INS es la parte que tapan la barra, los paneles y los controles.
 // El estadio se encuadra en el área que queda libre.
 let INS={l:0,t:0,r:0,b:0};
@@ -59,7 +60,7 @@ function grow(id,pts){if(!id)return;const b=HB[id]||(HB[id]=[1e9,1e9,-1e9,-1e9])
 function poly(pts,fill,stroke,lw=1){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
 function box(x0,y0,x1,y1,z0,h,c,id){
   const z1=z0+h,R=[P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],L=[P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],T=[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)];
-  poly(R,c.r);poly(L,c.l);poly(T,c.t,hl===id&&id?PAL.sel:null,2);grow(id,[...R,...L,...T]);
+  poly(R,c.r);poly(L,c.l);poly(T,c.t,hl===id&&id?PAL.sel:null,2);grow(id,[...R,...L,...T]);if(id)HP.push([id,R],[id,L],[id,T]);
 }
 function ghost(x0,y0,x1,y1,h){
   ctx.save();ctx.setLineDash([4,4]);
@@ -67,17 +68,37 @@ function ghost(x0,y0,x1,y1,h){
   for(const[x,y]of[[x1,y0],[x1,y1],[x0,y1]]){const a=P(x,y,0),b=P(x,y,h);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
   ctx.restore();
 }
-function flat(pts,fill,id){const s=pts.map(([x,y])=>P(x,y,0));poly(s,fill);grow(id,s)}
-const TR={
- oli:{ax:'x',t:[[-10.6,-9.3,3],[-9.3,-8,2],[-8,-6.7,1]],s:[-9,9],k:1.35},
- ame:{ax:'x',t:[[6.7,8,1],[8,9.3,2],[9.3,10.6,3]],s:[-9,9],k:1.15},
- col:{ax:'y',t:[[-12.8,-11.5,3],[-11.5,-10.2,2],[-10.2,-8.9,1]],s:[-6.7,6.7],k:1},
- ams:{ax:'y',t:[[8.9,10.2,1],[10.2,11.5,2],[11.5,12.8,3]],s:[-6.7,6.7],k:1}
-};
-const tierBox=(tr,t)=>tr.ax==='x'?[t[0],tr.s[0],t[1],tr.s[1]]:[tr.s[0],t[0],tr.s[1],t[1]];
-const ACC=[[-10.8,-13,-8.8,-11],[8.8,-13,10.8,-11],[-10.8,11,-8.8,13],[8.8,11,10.8,13]];
-const LAMPS=[[-13.4,-15],[13.4,-15],[-13.4,15],[13.4,15]];
-const FOOT=[[-9,-14],[9,-14],[11.8,-11.8],[11.8,11.8],[9,14],[-9,14],[-11.8,11.8],[-11.8,-11.8]];
+function flat(pts,fill,id){const s=pts.map(([x,y])=>P(x,y,0));poly(s,fill);grow(id,s);if(id)HP.push([id,s])}
+/* ---------- el estadio en óvalo ----------
+   Planta elíptica con cuatro tribunas independientes (FIFA). Por fuera, una fachada continua; por dentro, un hueco
+   con portones en cada esquina: esas esquinas son la obra "Accesos". El óvalo es una superelipse (lados algo rectos,
+   para que entre el campo) y sus medidas son valores de juego. Cabeceras: Colombes al norte (+y) y Amsterdam al sur (−y);
+   laterales: Olímpica al este (−x, con la torre) y América al oeste (+x). Así el orden coincide con el real, sin espejo. */
+const OV={a:8.6,b:11.4,dep:3.9},D2R=Math.PI/180;
+const spow=v=>Math.sign(v)*Math.abs(v)**(2/3);
+const ovp=(th,d)=>[(OV.a+d)*spow(Math.cos(th)),(OV.b+d)*spow(Math.sin(th))];
+// Cada tribuna ocupa un tramo de ángulos y deja 10° libres en cada esquina. k es la altura relativa de sus escalones.
+const ST={oli:{a0:140,a1:220,k:1.35,n:10},ame:{a0:-40,a1:40,k:1.15,n:10},col:{a0:50,a1:130,k:1,n:8},ams:{a0:230,a1:310,k:1,n:8}};
+const keyOf=q=>q.reduce((s,[x,y])=>s+x+y,0)/q.length;
+// Tramos precalculados: tres escalones por tribuna (0 junto al campo, 2 arriba y afuera), cortados en tramos curvos.
+const SEG={},GH={};
+for(const id in ST){const s=ST[id];SEG[id]=[];GH[id]=[];
+  for(let j=0;j<3;j++){const d0=j*OV.dep/3,d1=(j+1)*OV.dep/3,h=(j+1)*s.k,th=i=>(s.a0+(s.a1-s.a0)*i/s.n)*D2R;let mk=-1e9;
+    for(let i=0;i<s.n;i++){const q=[ovp(th(i),d0),ovp(th(i+1),d0),ovp(th(i+1),d1),ovp(th(i),d1)],key=keyOf(q);mk=Math.max(mk,key);SEG[id].push({q,h,j,key})}
+    const ring=[];for(let i=0;i<=s.n;i++)ring.push(ovp(th(i),d0));for(let i=s.n;i>=0;i--)ring.push(ovp(th(i),d1));GH[id].push({ring,h,key:mk+.02})}}
+// Esquinas (Accesos): un tramo de fachada que une las tribunas por fuera, con un portón grande.
+const FAC=[45,135,225,315].map(c=>{const q=[ovp((c-5)*D2R,OV.dep-.45),ovp((c+5)*D2R,OV.dep-.45),ovp((c+5)*D2R,OV.dep),ovp((c-5)*D2R,OV.dep)];return {c,q,key:keyOf(q)}});
+const FACH=3;
+const LAMPS=[[-12.8,-15.7],[12.8,-15.7],[-12.8,15.7],[12.8,15.7]];
+const FOOT=Array.from({length:36},(_,i)=>ovp(i*10*D2R,OV.dep+.9));
+// Prisma de base cualquiera (cuatro puntos): dibuja las caras que miran a la cámara y la tapa.
+function prism(q,z0,z1,c,id){
+  let ar=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1,pts=[],vis=[];
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],nx=(b[1]-a[1])*sg,ny=-(b[0]-a[0])*sg;if(nx+ny<=0)continue;
+    const f=[P(a[0],a[1],z0),P(b[0],b[1],z0),P(b[0],b[1],z1),P(a[0],a[1],z1)],col=nx>ny?c.r:c.l;poly(f,col,col,.8);pts.push(...f);vis.push(i);if(id)HP.push([id,f])}
+  const tc=hl===id&&id?mix(c.t,PAL.sel,.45):c.t,T=q.map(([x,y])=>P(x,y,z1));poly(T,tc,tc,.8);pts.push(...T);grow(id,pts);if(id)HP.push([id,T]);return vis;
+}
+const inQ=(q,u,v)=>{const a=[q[0][0]+(q[1][0]-q[0][0])*u,q[0][1]+(q[1][1]-q[0][1])*u],b=[q[3][0]+(q[2][0]-q[3][0])*u,q[3][1]+(q[2][1]-q[3][1])*u];return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v]};
 const CREEK=[[-17,-3],[-11,-1],[-5,-6],[1,-3],[7,-8],[12,-5],[17,-7]];
 const hsh=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 /* ---------- el mapa alrededor de la obra ----------
@@ -178,20 +199,21 @@ function worker(x,y,z,k,t){
   ctx.fillStyle='#3b3128';ctx.fillRect(sx-u*.9,sy-u*6.35+bob,u*1.8,u*.7);ctx.fillRect(sx-u*.9,sy-u*5.85+bob,u*2.3,u*.3);
 }
 // Mientras se planifica, las cuadrillas asignadas esperan quietas en su obra: así se ve el plan antes del lunes.
-function crew(id,t){
+// Cada obrero entra en la lista de dibujo con su propia profundidad, para quedar delante o detrás de lo que corresponde.
+function crew(id,t,out){
   const st=S.stat[id]||'',o=OBI[id];if(!S.a[id])return;
   if(S.ciclo&&S.fase==='plan'){if(isDone(o)||S.done[id]>=o.q-1e-6||!depsOk(o))return;t=null}
   else if(!/^Trabajando/.test(st))return;
-  const n=Math.min(12,S.a[id]*2);
+  const n=Math.min(12,S.a[id]*2),pr=Math.min(1,S.done[id]/o.q);
   for(let k=0;k<n;k++){
-    const r1=hsh(k+id.length*13),r2=hsh(k*3.1+id.charCodeAt(0));let x,y,z=0;
-    if(TR[id]){const tr=TR[id],ti=k%3,tb=tierBox(tr,tr.t[ti]);x=tb[0]+(tb[2]-tb[0])*r1;y=tb[1]+(tb[3]-tb[1])*r2;z=tr.t[ti][2]*tr.k*Math.min(1,S.done[id]/OBI[id].q)}
-    else if(id==='torre'){x=-13+r1*.6;y=-1.5+r2*3}
-    else if(id==='acc'){const a=ACC[k%4];x=a[0]+(a[2]-a[0])*r1;y=a[1]+(a[3]-a[1])*r2;z=1.6*S.done.acc/OBI.acc.q}
+    const r1=hsh(k+id.length*13),r2=hsh(k*3.1+id.charCodeAt(0)),r3=hsh(k*5.7+id.length);let x,y,z=0,key=null;
+    if(SEG[id]){const sg=SEG[id][Math.floor(r1*SEG[id].length)];[x,y]=inQ(sg.q,r2,.2+.6*r3);z=sg.h*pr;key=sg.key+.01}
+    else if(id==='torre'){x=-13.3+r1*.6;y=-1.5+r2*3}
+    else if(id==='acc'){const f=FAC[k%4];[x,y]=ovp((f.c-4+8*r1)*D2R,(OV.dep-.6)*r2)}
     else if(id==='campo'){x=-5.5+11*r1;y=-8+16*r2}
-    else if(id==='cim'){const tr=Object.values(TR)[k%4],tb=tierBox(tr,tr.t[1]);x=tb[0]+(tb[2]-tb[0])*r1;y=tb[1]+(tb[3]-tb[1])*r2;z=.25}
+    else if(id==='cim'){const L=Object.values(SEG).flat(),sg=L[Math.floor(r1*L.length)];[x,y]=inQ(sg.q,r2,r3);z=.25}
     else{x=-10+20*r1;y=-12+24*r2}
-    worker(x,y,z,k,t);
+    out.push([key??x+y+.05,()=>worker(x,y,z,k,t)]);
   }
 }
 // Árbol común (copa redonda) o eucalipto (v=1: tronco alto y copa alargada). k es el tamaño.
@@ -258,7 +280,7 @@ export function draw(t){
   const dt=Math.min(100,t-lastT);lastT=t;const e=Math.min(1,dt/90);for(const k of['x','y','z'])cam[k]+=(camT[k]-cam[k])*e;
   sc=sb*cam.z;
   if(!PAL||t-palT>1500){PAL=palette();palT=t}
-  const p=PAL;HB={};LB=[];hl=S.sel;
+  const p=PAL;HB={};LB=[];HP=[];hl=S.sel;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   layers(p);ctx.fillStyle=p.fog;ctx.fillRect(0,0,W,H);fields(p);
   hl=null;
@@ -278,7 +300,9 @@ export function draw(t){
   if(tp<1){ctx.globalAlpha=1-tp;ctx.strokeStyle=p.wa;ctx.lineWidth=Math.max(2,sc*.45);ctx.lineCap='round';ctx.beginPath();CREEK.forEach(([x,y],i)=>{const s=P(x,y,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.stroke();ctx.globalAlpha=1}
   if(S.sel==='tierra'){poly(FOOT.map(([x,y])=>P(x,y,0)),null,p.sel,2)}
   const cp=S.done.cim/OBI.cim.q;
-  if(cp>0){ctx.globalAlpha=Math.min(1,.25+cp);for(const tr of Object.values(TR)){const a=tierBox(tr,[tr.t[0][0],tr.t[2][1]].sort((m,n)=>m-n));box(a[0],a[1],a[2],a[3],0,.25,{t:p.cr,l:p.cl,r:p.cr},'cim')}for(const a of ACC)box(a[0],a[1],a[2],a[3],0,.25,{t:p.cr,l:p.cl,r:p.cr},'cim');ctx.globalAlpha=1}
+  if(cp>0){ctx.globalAlpha=Math.min(1,.25+cp);const O=FOOT.map(([x,y])=>P(x*(OV.a+OV.dep+.15)/(OV.a+OV.dep+.9),y*(OV.b+OV.dep+.15)/(OV.b+OV.dep+.9),.25)),I=Array.from({length:36},(_,i)=>{const[x,y]=ovp(i*10*D2R,-.15);return P(x,y,.25)});
+    ctx.beginPath();O.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();I.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+    ctx.fillStyle=hl==='cim'?mix(p.cr,p.sel,.4):p.cr;ctx.fill('evenodd');grow('cim',O);HP.push(['cim',O]);ctx.globalAlpha=1}
   if(tp>=1){
     const dp=S.done.campo/OBI.campo.q,gp=S.grow/GROW;
     const F=[[-6.3,-8.7],[6.3,-8.7],[6.3,8.7],[-6.3,8.7]];
@@ -303,13 +327,19 @@ export function draw(t){
   for(let k=0;k<ng;k++){const x=-13+26*hsh(k*7.3+1),y=-13+26*hsh(k*3.7+9);items.push([x+y,()=>goat(x,y,k,t)])}
   if(S.ph!=='intro'&&dateOf(S.d).getDay()===0)for(let k=0;k<18;k++){const a=k<10,x=a?-9+k*2+hsh(k)*.8:17.9+hsh(k)*.5,y=a?17.9+hsh(k+3)*.5:-8+(k-10)*2+hsh(k+5)*.8;items.push([x+y,()=>person(x,y,k)])}
   for(const[x,y]of LAMPS)items.push([x+y+.5,()=>lamp(x,y,S.refl&&S.tur>1)]);
-  items.push([-12.5,()=>{const pr=S.done.torre/OBI.torre.q,hh=9.5;if(pr>0)box(-12.6,-.7,-11.3,.7,0,hh*pr,pr>=1?conc:wood,'torre');if(pr<1)ghost(-12.6,-.7,-11.3,.7,hh);else{box(-12.8,-.9,-11.1,.9,hh,.4,conc,'torre');const s=P(-11.95,0,hh+.4),e=P(-11.95,0,hh+3);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();ctx.fillStyle='#74acdf';ctx.fillRect(e[0],e[1],sc*1.3,sc*.8);ctx.fillStyle='#fff';ctx.fillRect(e[0],e[1]+sc*.27,sc*1.3,sc*.26)}grow('torre',[P(-12.6,-.7,0),P(-11.3,.7,hh)]);crew('torre',t)}]);
-  for(const id in TR){const tr=TR[id],k=id==='oli'||id==='col'?-1:1;items.push([k*9.5,()=>{
-    const pr=S.done[id]/OBI[id].q;
-    for(const ti of tr.t){const b=tierBox(tr,ti),full=ti[2]*tr.k;if(pr>0)box(b[0],b[1],b[2],b[3],0,full*pr,pr>=1?conc:wood,id);if(pr<1)ghost(b[0],b[1],b[2],b[3],full);grow(id,[P(b[0],b[1],0),P(b[2],b[3],0),P(b[2],b[1],full),P(b[0],b[3],full)])}
-    crew(id,t)}])}
-  ACC.forEach((a,i)=>items.push([(a[0]+a[2]+a[1]+a[3])/2+.1,()=>{const pr=S.done.acc/OBI.acc.q;if(pr>0)box(a[0],a[1],a[2],a[3],.25,1.6*pr,pr>=1?conc:wood,'acc');else grow('acc',[P(a[0],a[1],0),P(a[2],a[3],0)]);if(pr<1)ghost(a[0],a[1],a[2],a[3],1.85);if(i===3)crew('acc',t)}]));
-  items.push([-30,()=>{crew('tierra',t);crew('cim',t);crew('campo',t)}]);
+  items.push([-12.75,()=>{const pr=S.done.torre/OBI.torre.q,hh=9.5;if(pr>0)box(-13.4,-.7,-12.1,.7,0,hh*pr,pr>=1?conc:wood,'torre');if(pr<1)ghost(-13.4,-.7,-12.1,.7,hh);else{box(-13.6,-.9,-11.9,.9,hh,.4,conc,'torre');const s=P(-12.75,0,hh+.4),e=P(-12.75,0,hh+3);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();ctx.fillStyle='#74acdf';ctx.fillRect(e[0],e[1],sc*1.3,sc*.8);ctx.fillStyle='#fff';ctx.fillRect(e[0],e[1]+sc*.27,sc*1.3,sc*.26)}grow('torre',[P(-13.4,-.7,0),P(-12.1,.7,hh)])}]);
+  // Tribunas: cada tramo es un elemento con su profundidad; lo que falta construir se ve como contorno punteado.
+  for(const id in SEG){const pr=S.done[id]/OBI[id].q,c=pr>=1?conc:wood;
+    for(const sg of SEG[id])items.push([sg.key,()=>{if(pr>0)prism(sg.q,0,sg.h*pr,c,id);else{const g=sg.q.map(([x,y])=>P(x,y,0)),u=sg.q.map(([x,y])=>P(x,y,sg.h));grow(id,[...g,...u]);HP.push([id,g],[id,u])}}]);
+    if(pr<1)for(const g of GH[id])items.push([g.key,()=>{ctx.save();ctx.setLineDash([4,4]);poly(g.ring.map(([x,y])=>P(x,y,g.h)),null,PAL.gh);ctx.restore()}])}
+  // Accesos: la fachada de cada esquina, con su portón; en el hueco de adentro pasan camiones y ambulancias.
+  {const pr=S.done.acc/OBI.acc.q,c=pr>=1?conc:wood,gate=p.post;
+    for(const f of FAC)items.push([f.key,()=>{const h=FACH*pr;
+      if(pr>0){const vis=prism(f.q,0,h,c,'acc');
+        for(const i of vis){if(i!==0&&i!==2)continue;const a=f.q[i],b=f.q[(i+1)%4],m=(u,z)=>P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,z),gh=Math.min(h*.8,1.7);poly([m(.22,0),m(.78,0),m(.78,gh),m(.22,gh)],gate)}}
+      else{const g=f.q.map(([x,y])=>P(x,y,0)),u=f.q.map(([x,y])=>P(x,y,FACH));grow('acc',[...g,...u]);HP.push(['acc',g],['acc',u])}
+      if(pr<1){ctx.save();ctx.setLineDash([4,4]);poly(f.q.map(([x,y])=>P(x,y,FACH)),null,PAL.gh);ctx.restore()}}])}
+  for(const id of ['tierra','cim','campo','torre','acc','oli','ame','col','ams'])crew(id,t,items);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
   const w=S.wx[Math.max(0,S.d-1)];
   if(w&&w.r&&S.ph!=='intro'){ctx.fillStyle=p.tint;ctx.fillRect(0,0,W,H);
@@ -318,14 +348,16 @@ export function draw(t){
     for(const d of drops){const x=d[0]*W,y=((d[1]+sp)%1)*H;ctx.moveTo(x,y);ctx.lineTo(x-3,y+12)}ctx.stroke()}
   ctx.drawImage(VG,0,0,W,H);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
-  const AN={tierra:[0,0,0],cim:[-7.5,-11,.4],campo:[0,0,0],oli:[-8.6,0,4],ame:[8.6,0,3.5],col:[0,-10.8,3],ams:[0,10.8,3],torre:[-11.9,0,10],acc:[9.8,12,2]};
+  const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
   for(const o of OB){if(!vis(o))continue;if(o.id==='tierra'&&tp>=1&&S.sel!=='tierra')continue;if(o.id==='campo'&&tp<1)continue;if(o.id==='tierra'&&tp>=1)continue;if(showL(o)){const a=AN[o.id];label(o.id,a[0],a[1],o.id==='torre'?9.5*Math.max(.1,S.done.torre/OBI.torre.q)+1:a[2],t)}}
 }
 function mix(a,b,f){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*Math.min(1,f)).toString(16).padStart(2,'0')).join('')}
+const pip=(x,y,g)=>{let c=false;for(let i=0,j=g.length-1;i<g.length;j=i++){const[a,b]=g[i],[e,f]=g[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c};
 function hit(x,y){
   for(const l of [...LB].reverse())if(x>=l[1]&&x<=l[3]&&y>=l[2]&&y<=l[4])return l[0];
-  let best=null,ba=1e12;
-  for(const id in HB){const b=HB[id];if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){const ar=(b[2]-b[0])*(b[3]-b[1]);if(ar<ba){ba=ar;best=id}}}
+  for(let i=HP.length-1;i>=0;i--)if(pip(x,y,HP[i][1]))return HP[i][0];
+  const exact=new Set(HP.map(h=>h[0]));let best=null,ba=1e12;
+  for(const id in HB){if(exact.has(id))continue;const b=HB[id];if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){const ar=(b[2]-b[0])*(b[3]-b[1]);if(ar<ba){ba=ar;best=id}}}
   return best;
 }
 // Arrastrar mueve la cámara; dos dedos o la rueda hacen zoom; tocar sin arrastrar elige una obra.
