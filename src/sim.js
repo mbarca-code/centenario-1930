@@ -4,11 +4,13 @@ import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HI
 export let S=null;
 export function setS(x){S=x}
 // Ganchos hacia la interfaz: la simulación avisa, la UI decide cómo mostrar.
-const H={toast(){},changed(){},ev(){},end(){}};
+const H={toast(){},changed(){},ev(){},end(){},parte(){}};
 export function hooks(h){Object.assign(H,h)}
 const toast=(m,k='')=>H.toast(m,k);
 function fresh(seed=(Math.random()*2147483647)|0){
-  return {v:2,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+  return {v:3,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+    // Ciclo semanal: fase 'plan' (tiempo detenido), 'run' (corre la semana) o 'parte' (resumen y reflexión).
+    ciclo:false,fase:null,sem:null,parte:null,partes:[],dCash:0,dStrike:0,idleCash:0,idleStrike:0,idleFree:0,
     cash:200000,crews:4,tur:1,refl:false,wm:1,
     a:Object.fromEntries(OB.map(o=>[o.id,o.id==='tierra'?4:0])),done:Object.fromEntries(OB.map(o=>[o.id,0])),
     grow:0,sown:false,stock:{cem:0,hie:0,ari:0},ord:[],pm:{cem:1,hie:1,ari:1},pmu:{cem:0,hie:0,ari:0},lagx:0,lagu:0,
@@ -22,7 +24,8 @@ const depsOk=o=>o.dep.every(([id,f])=>S.done[id]>=OBI[id].q*f-1e-6);
 const depTxt=o=>o.dep.filter(([id,f])=>S.done[id]<OBI[id].q*f-1e-6).map(([id,f])=>OBI[id].sh+(f<1?' al '+f*100+'%':'')).join(', ');
 const isDone=o=>S.done[o.id]>=o.q-1e-6&&(o.id!=='campo'||S.grow>=GROW);
 const allDone=()=>OB.every(isDone);
-const pct=o=>o.id==='campo'?(S.done.campo/o.q)*.7+(S.grow/GROW)*.3:S.done[o.id]/o.q;
+const pctAt=(o,done,grow)=>o.id==='campo'?(done.campo/o.q)*.7+(grow/GROW)*.3:done[o.id]/o.q;
+const pct=o=>pctAt(o,S.done,S.grow);
 const mor=()=>1+S.buf.reduce((s,b)=>s+b.v,0);
 const rateOf=o=>S.a[o.id]*o.r*TF[S.tur]*mor()*(S.bonus&&o.trib?1.15:1);
 const payDay=()=>S.crews*WAGE*WF[S.tur]*S.wm;
@@ -103,11 +106,32 @@ const MIS=[
 ];
 const stageN=()=>!S.guide?-1:S.unl.all?4:S.unl.fin&&S.unl.tur?3:S.unl.tur?2:S.unl.mats?1:0;
 const vis=o=>!S.guide||o.id==='tierra'||(o.id==='cim'&&S.unl.mats)||(o.id==='campo'&&S.unl.tur)||S.unl.all;
-function autoPause(m){if(S.autoP&&S.sp){S.sp=0;S.halt=true;toast('Pausa: '+m,'tip')}else if(S.autoP)S.halt=true}
+function autoPause(m){
+  // En el ciclo semanal nada frena la semana salvo los imprevistos; solo se avisa.
+  if(S.ciclo){if(!/^terminó/.test(m))toast(m[0].toUpperCase()+m.slice(1)+'.','bad');return}
+  if(S.autoP&&S.sp){S.sp=0;S.halt=true;toast('Pausa: '+m,'tip')}else if(S.autoP)S.halt=true}
 const POOL=['vapor','suba','barato','reclamo','temporal','prensa','colecta','aridos'];
 function delay(n){for(const o of S.ord)if(o.m!=='ari')o.arr+=n}
 function queue(id){if(!S.evq.includes(id)&&S.ev!==id)S.evq.push(id)}
 function pickEv(){const ok=POOL.filter(id=>(!EV[id].c||EV[id].c())&&(S.seen[id]||0)<2);return ok.length?ok[Math.floor(rng()*ok.length)]:null}
+// Abre el próximo evento de la cola. En el ciclo semanal, las explicaciones de etapa esperan
+// a la planificación del lunes, cuando ya se pueden usar sus controles.
+const evOk=id=>!(S.ciclo&&S.fase!=='plan'&&EV[id].les);
+function pump(){if(S.ev)return false;const i=S.evq.findIndex(evOk);if(i<0)return false;startEv(S.evq.splice(i,1)[0]);return true}
+
+/* ---------- ciclo semanal ---------- */
+// Semanas de lunes a domingo. La primera es corta (el 3/9/1929 fue martes) y la última termina el 18 de julio.
+const weekEnd=d=>d>=INAU||dateOf(d).getDay()===0;
+function lastDay(d){while(!weekEnd(d))d++;return d}
+const counters=()=>({done:{...S.done},grow:S.grow,spent:{...S.spent},cash:S.cash,acc:S.acc,logN:S.log.length,
+  rainDays:S.rainDays,dCash:S.dCash,dStrike:S.dStrike,idleRain:S.idleRain,idleMat:S.idleMat,idleWait:S.idleWait,idleCash:S.idleCash,idleStrike:S.idleStrike,idleFree:S.idleFree});
+function openWeek(){S.sem={n:(S.sem?S.sem.n:0)+1,d0:S.d,d1:lastDay(S.d),base:counters()}}
+function planWeek(){S.fase='plan';S.sp=0;wxGen(S.sem.d1+1);pump();H.changed()}
+function closeWeek(){
+  const p=weekSum();p.pregunta=pickQ(p);S.parte=p;S.fase='parte';S.sp=0;
+  openWeek(); // la semana siguiente se mide desde ahora: lo que se decida en el parte o el lunes ya cuenta para ella
+  H.parte();H.changed();
+}
 
 function accident(){
   S.acc++;pay(800,'otr');buf(-.05,7);
@@ -132,15 +156,15 @@ function tick(){
   S.ord=S.ord.filter(o=>!o.in);
   for(const l of S.loans)if(!l.ok&&l.arr<=d){l.ok=true;S.cash+=l.amt;toast(`Entró el empréstito: ${M(l.amt)}.`);log('finanzas',`Entró el empréstito de ${M(l.amt)}`)}
   const p=payDay();let work=true,why='';
-  if(S.cash>=p){pay(p,'sal');S.unpaid=false}else{work=false;why='Parada: no hay plata para jornales';if(!S.unpaid){S.unpaid=true;queue('sinplata')}}
-  if(work&&S.strike>0){work=false;why='Parada: paro de obreros';S.strike--}
+  if(S.cash>=p){pay(p,'sal');S.unpaid=false;S.idleFree+=freeC()}else{work=false;why='Parada: no hay plata para jornales';S.dCash++;if(!S.unpaid){S.unpaid=true;queue('sinplata')}}
+  if(work&&S.strike>0){work=false;why='Parada: paro de obreros';S.strike--;S.dStrike++}
   const prev=S.stat;S.stat={};
   for(const o of OB){
     const a=S.a[o.id],rem=o.q-S.done[o.id];
     if(rem<=1e-6){S.stat[o.id]=o.id==='campo'&&S.grow<GROW?'Creciendo el césped':'Terminada';continue}
     if(!depsOk(o)){S.stat[o.id]='Esperando: '+depTxt(o);S.idleWait+=a;continue}
     if(!a){S.stat[o.id]='Sin cuadrillas';continue}
-    if(!work){S.stat[o.id]=why;continue}
+    if(!work){S.stat[o.id]=why;if(S.unpaid)S.idleCash+=a;else S.idleStrike+=a;continue}
     let f=1;if(w.r){f=o.rain;if(!f&&S.lonas>d)f=.4}
     if(!f){S.stat[o.id]='Detenida por lluvia';S.idleRain+=a;continue}
     let amt=rateOf(o)*f*(S.heat>d&&o.mat==='h'?1.3:1);
@@ -175,8 +199,9 @@ function tick(){
   }
   if(d>=S.next){if(S.unl.tur){const e=pickEv();if(e)queue(e)}S.next=d+15+Math.floor(rng()*12)}
   S.d++;H.changed();
+  if(S.ciclo&&S.fase==='run'&&weekEnd(d)&&d<INAU)closeWeek();
   if(S.d>INAU){end();return}
-  if(S.evq.length&&!S.ev)startEv(S.evq.shift());
+  pump();
 }
 
 function startEv(id){
@@ -186,16 +211,27 @@ function choose(i){
   const e=EV[S.ev],o=e&&e.o[i];if(!o)return false;
   o.f();if(e.after)e.after();
   log(e.les?'etapa':'decisión',e.les?e.t:`${e.t}: ${o.t}`);S.ev=null;
-  if(S.evq.length)startEv(S.evq.shift());else{S.sp=S.wasSp||0;S.evOpen=0;H.ev(null)}
+  if(!pump()){S.sp=S.ciclo&&S.fase!=='run'?0:(S.wasSp||0);S.evOpen=0;H.ev(null)}
   H.changed();return true;
 }
-function begin(guided){
-  S.ph='play';S.sp=0;S.spPrev=1;S.guide=guided;if(!guided)for(const k in S.unl)S.unl[k]=true;
-  log('inicio',`Comienza la partida ${S.code} (${guided?'con guía':'modo libre'})`);H.changed();
+function begin(guided,ciclo=false){
+  S.ph='play';S.sp=0;S.spPrev=1;S.guide=guided;S.ciclo=!!ciclo;if(!guided)for(const k in S.unl)S.unl[k]=true;
+  log('inicio',`Comienza la partida ${S.code} (${guided?'con guía':'modo libre'}, ${S.ciclo?'por semanas':'tiempo continuo'})`);
+  if(S.ciclo){openWeek();planWeek()}
+  H.changed();
 }
+// Acciones que cambian el plan: en el ciclo semanal solo se pueden hacer mientras se planifica.
+const PLAN=['as','un','hire','fire','tur','refl','buy','loan','inaug'];
+const running=()=>S.ph==='play'&&(!S.ciclo||S.fase==='run');
 function act(a,x,y){
-  if(a==='sp'){if(S.ph!=='play')return;S.sp=+x;if(S.sp)S.spPrev=S.sp}
-  else if(a==='step'){if(S.ph!=='play'||S.ev)return;S.sp=0;for(let i=0;i<+x;i++){if(S.ph!=='play'||S.ev)break;S.halt=false;tick();if(S.halt)break}}
+  if(S.ciclo&&PLAN.includes(a)&&S.fase!=='plan'){toast('Durante la semana no se puede cambiar el plan. El lunes vas a poder.','tip');return}
+  if(a==='sp'){if(!running())return;S.sp=+x;if(S.sp)S.spPrev=S.sp}
+  else if(a==='step'){if(!running()||S.ev)return;S.sp=0;for(let i=0;i<+x;i++){if(!running()||S.ev)break;S.halt=false;tick();if(S.halt&&!S.ciclo)break}}
+  else if(a==='semana'){if(S.ph!=='play'||!S.ciclo||S.fase!=='plan'||S.ev)return;
+    const asg=OB.filter(o=>S.a[o.id]).map(o=>`${o.sh} ${S.a[o.id]}`).join(', ')||'ninguna obra';
+    log('plan',`Semana ${S.sem.n}: ${S.crews} cuadrillas (${asg}; ${freeC()} libres), ${S.tur} turno${S.tur>1?'s':''}`);
+    S.fase='run';S.sp=S.spPrev||1}
+  else if(a==='parte'){if(S.ph!=='play'||!S.ciclo||S.fase!=='parte'||S.ev)return;answer(x)}
   else if(a==='auto'){S.autoP=!S.autoP}
   else if(a==='as'){const o=OBI[x];if(vis(o)&&freeC()>0&&S.a[x]<o.max&&S.done[x]<o.q-1e-6){S.a[x]++;log('asignación',`+1 cuadrilla a ${o.n} (quedan ${S.a[x]})`)}}
   else if(a==='un'){if(S.a[x]>0){S.a[x]--;log('asignación',`−1 cuadrilla de ${OBI[x].n} (quedan ${S.a[x]})`)}}
@@ -216,8 +252,47 @@ function result(){
   const tier=all&&S.ready>=0&&S.ready<MUND?'A':hab?'B':'C';
   return {cap,hab,all,interest,total,tier,ready:S.ready};
 }
+/* ---------- parte de obra ---------- */
+// Resumen de la semana que termina: compara el estado actual con la foto tomada al empezarla.
+function weekSum(){
+  const b=S.sem.base,r=x=>Math.round(x);
+  const avance={};
+  for(const o of OB){const de=r(pctAt(o,b.done,b.grow)*100),a=r(pct(o)*100);if(de!==a)avance[o.id]={obra:o.sh,de,a}}
+  const g=k=>r(S.spent[k]-b.spent[k]);
+  const gasto={jornales:g('sal'),materiales:g('mat'),otros:g('otr')};gasto.total=gasto.jornales+gasto.materiales+gasto.otros;
+  return {semana:S.sem.n,desde:fsh(S.sem.d0),hasta:fsh(Math.max(S.sem.d0,S.d-1)),dias:S.d-S.sem.d0,avance,gasto,
+    caja:{inicio:r(b.cash),fin:r(S.cash)},
+    dias_perdidos:{lluvia:S.rainDays-b.rainDays,sin_plata:S.dCash-b.dCash,paro:S.dStrike-b.dStrike},
+    jornadas_perdidas:{lluvia:r(S.idleRain-b.idleRain),material:r(S.idleMat-b.idleMat),esperando:r(S.idleWait-b.idleWait),
+      sin_plata:r(S.idleCash-b.idleCash),paro:r(S.idleStrike-b.idleStrike),sin_obra:r(S.idleFree-b.idleFree)},
+    accidentes:S.acc-b.acc,
+    hechos:S.log.slice(b.logN).filter(l=>['decisión','evento','accidente','hito','historia'].includes(l.tipo)).map(l=>`${l.fecha}: ${l.detalle}`),
+    pregunta:null,respuesta:null};
+}
+// Una pregunta corta, elegida según lo que más pesó en la semana. Sin azar: no altera el resto de la partida.
+const PREG={
+  material:['Faltó material esta semana. ¿Qué lo explica mejor?',['Pedí tarde: no tuve en cuenta cuánto tarda en llegar','Pedí poco: calculé mal cuánto hacía falta','No tenía plata para comprar','Pasó algo que no podía prever']],
+  plata:['La obra se paró por falta de plata. ¿Qué harías distinto?',['Pedir el empréstito antes, contando los 12 días que tarda','Tener menos cuadrillas o menos turnos','Comprar menos material de golpe','Nada: no se podía evitar']],
+  lluvia:['La lluvia frenó la obra. ¿Cómo la vas a tener en cuenta la semana que viene?',['Pasar cuadrillas a trabajos que siguen con lluvia','Protegerme si se anuncia un temporal','Aprovechar más los días secos','No se puede hacer nada con la lluvia']],
+  ociosas:['Hubo cuadrillas cobrando sin poder trabajar. ¿Por qué?',['Una obra terminó a mitad de semana y no lo preví','Las asigné a una obra que todavía no se podía empezar','Las dejé libres a propósito, como reserva','No me di cuenta']],
+  plan:['¿La semana salió como la planificaste?',['Sí, avanzó lo que esperaba','Avanzó más de lo que esperaba','Avanzó menos de lo que esperaba','No tenía un plan claro']]
+};
+function pickQ(p){
+  const j=p.jornadas_perdidas;let best=['plan',3]; // hacen falta al menos 4 jornadas perdidas por una causa
+  for(const c of [['material',j.material],['plata',j.sin_plata],['lluvia',j.lluvia],['ociosas',j.sin_obra+j.esperando]])if(c[1]>best[1])best=c;
+  const q=PREG[best[0]];return {id:best[0],texto:q[0],opciones:q[1]};
+}
+// Guarda la respuesta (opción elegida y un "por qué" opcional) y abre la planificación de la semana siguiente.
+function answer(x){
+  const p=S.parte,r=x||{},op=p.pregunta.opciones[r.op],txt=String(r.txt||'').trim().slice(0,300);
+  p.respuesta=op||txt?{opcion:op||null,por_que:txt}:null;
+  S.partes.push(p);S.parte=null;
+  log('reflexión',`Semana ${p.semana}. ${p.pregunta.texto} ${p.respuesta?(p.respuesta.opcion||'(sin opción)')+(txt?`. Por qué: ${txt}`:''):'Sin respuesta'}`);
+  planWeek();
+}
 function end(){
   if(S.ph==='end')return;
+  if(S.ciclo){if(S.parte){S.partes.push(S.parte);S.parte=null}if(S.sem&&S.d>S.sem.d0){const p=weekSum();p.final=true;S.partes.push(p)}S.fase=null}
   S.ph='end';S.sp=0;S.d=Math.min(S.d,INAU+1);
   const r=result();log('fin',r.tier==='A'?'Estadio listo antes del Mundial':r.tier==='B'?'Estadio habilitado para la inauguración':'Estadio no habilitado');
   H.end();H.changed();
@@ -225,10 +300,10 @@ function end(){
 // Registro anónimo para el docente (evidencia NEV). Sin datos personales.
 function exportData(reflexion={}){
   const r=result();
-  return {juego:'Centenario 1930 · prototipo NEV',version:2,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',
+  return {juego:'Centenario 1930 · prototipo NEV',version:3,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
     resultado:{nivel:r.tier,capacidad:r.cap,terminado:r.ready>=0?fsh(r.ready):null,costo_total:Math.round(r.total),intereses:Math.round(r.interest),
       dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length},
-    reflexion,decisiones:S.log,semanal:S.snap};
+    reflexion,decisiones:S.log,semanal:S.snap,partes:S.partes};
 }
 
-export {fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData};
+export {fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData,weekEnd};

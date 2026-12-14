@@ -21,6 +21,13 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 | Plan de 200.000 pesos; costo final de unos 800.000 pesos oro | presupuesto inicial, comparación final | Montevideo Portal (citando a Luis Prats) |
 | Financiación con empréstito y bonos | empréstitos | ESPN |
 | Nombres de las tribunas: Olímpica, Colombes (París 1924), Amsterdam (1928), América | obras | conocimiento general; verificar fuente antes de ampliar |
+| El terreno era el "Campo Chivero": un descampado donde pastaban las chivas de las chacras vecinas | chivas en el terreno al empezar, chacras alrededor del mapa | ESPN (citando *La crónica celeste*, de Luis Prats); novela *1930: El origen* (fuente secundaria) |
+| Terreno anegadizo y poco firme, con pendiente hacia el lado de la tribuna América; lo cruzaban las nacientes del arroyo Pocitos | arroyo dentro de la obra y hacia el borde del mapa (la pendiente todavía no se dibuja) | ESPN (citando a Luis Prats) |
+| El parque existía antes del estadio: se proyectó desde 1891 y su trazado quedó definido hacia 1911 | senderos y árboles del parque | El Observador |
+| En esa época se llamaba Parque de los Aliados; pasó a llamarse Batlle y Ordóñez en 1930 | contexto del mapa (sin nombre en pantalla) | Wikipedia; la fecha exacta del cambio de nombre no está confirmada |
+| En 1930 ya existía la pista municipal de atletismo junto a la obra | pista de atletismo en el mapa | fotos aéreas de la obra (febrero a julio de 1930, con crédito a Mario Maiarú) y de la inauguración, en el sitio del Estadio Centenario |
+| Alrededor de la obra había caminos de tierra, galpones, pilas de madera, grúas de celosía, terrenos loteados con alambrado, casas blancas bajas dispersas y la ciudad al fondo | obrador, caminos, casas y ciudad del mapa | fotos de época de la obra: vista aérea de 1930, tribuna Colombes (8 de marzo de 1930) y tribuna América (17 de junio de 1930), en el sitio del Estadio Centenario |
+| Se trabajó en tres turnos, día y noche, y el público se acercaba a alentar a los obreros | público mirando la obra los domingos | novela *1930: El origen* (ficción histórica, fuente secundaria); que sea los domingos es valor de juego |
 
 ## Fuentes
 
@@ -30,10 +37,16 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 - El Universo: [El romántico inicio de los mundiales](https://www.eluniverso.com/deportes/columnistas-deportes/el-romantico-inicio-de-los-mundiales-nota/)
 - StadiumDB: [Estadio Centenario](https://stadiumdb.com/stadiums/uru/estadio_centenario_montevideo)
 - Revista Letras Internacionales (ORT): [muestra fotográfica](https://revistas.ort.edu.uy/letras-internacionales/article/download/196/197/766)
+- Wikipedia: [Parque Batlle](https://es.wikipedia.org/wiki/Parque_Batlle)
+- El Observador: [Veredas rotas y un parque en olvido](https://www.elobservador.com.uy/nota/veredas-rotas-y-un-parque-en-olvido-2016917500) (2016)
+- Ana Solari, *1930: El origen* (Ceibal, Desafío Profundo, 2024): [PDF en el sitio de UTEC](https://1930.utec.edu.uy/wp-content/uploads/1930_EL_ORIGEN_w.pdf). Es ficción histórica: se usa solo donde coincide con las otras fuentes.
+- Fotos de época de la obra (1930): sitio oficial del Estadio Centenario, [Historia](https://www.estadiocentenario.com.uy/es/institucional/historia/). Una tiene crédito a Mario Maiarú. El juego no muestra las fotos: solo se inspira en ellas para el mapa. Si algún día se muestran, pedir permiso. Dos de las fotos reunidas son de décadas posteriores y no se usaron.
 
 ## Valores de juego (no históricos)
 
 Volumen de hormigón por obra, rendimiento por cuadrilla, precios, plazos de entrega exactos, capacidad por tribuna, probabilidades de lluvia, eventos aleatorios y sus efectos. Están en `src/config.js` y `src/sim.js`.
+
+En el mapa (`src/render.js`): la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano.
 
 ## Contexto 2030 (para el Acto 2)
 

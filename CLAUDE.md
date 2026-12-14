@@ -39,10 +39,11 @@ src/render.js     dibujo isométrico en canvas 2D. Solo lee S.
 src/main.js       arranque y bucle (requestAnimationFrame).
 tools/sim.mjs     juega partidas completas sin navegador con bots y resume el balance.
 docs/             diseño, historia y decisiones.
+assets/           logos de 1930 y de Ceibal, y tipografías (Josefin Sans y Mulish, licencia OFL).
 ```
 
 Reglas:
-- `sim.js` no puede tocar el DOM ni `window`. Se comunica con la UI por `hooks({toast,changed,ev,end})`. Así se puede correr en Node.
+- `sim.js` no puede tocar el DOM ni `window`. Se comunica con la UI por `hooks({toast,changed,ev,end,parte})`. Así se puede correr en Node.
 - Todo el azar pasa por `rng()` con la semilla del estado (`S.seed`). Nada de `Math.random()` dentro de la simulación (salvo para generar una semilla nueva en `fresh()`).
 - El estado `S` es JSON plano: se tiene que poder serializar y restaurar.
 - Si cambiás el formato del estado, subí `v` en `fresh()` y en `main.js`.
@@ -54,12 +55,21 @@ Reglas:
 python3 -m http.server 8000     # y abrir http://localhost:8000
 node tools/sim.mjs              # balance: 20 partidas por bot en modo guía
 node tools/sim.mjs --modo libre
+node tools/sim.mjs --tiempo semanal   # ciclo semanal: los bots deciden solo los lunes
 node tools/sim.mjs --seed 1000 --bot prudente --log   # repetir una partida y ver su registro
 ```
 
 En la consola del navegador, `window.__game` da acceso al estado y a `tick`, `act`, `choose`, `end` para pruebas automáticas.
 
-**Referencia de balance actual** (30 partidas, modo guía): `apurado` (14 cuadrillas, 3 turnos) termina antes del Mundial pero gasta ~1,3 millones; `prudente` (12 cuadrillas, 2 turnos, prioriza accesos) inaugura el 18 de julio gastando ~750.000, parecido a la historia real; `lento` (8 cuadrillas, 1 turno) no llega. Después de cualquier cambio de balance, correr `node tools/sim.mjs` y comparar con esto. Si cambia la referencia, actualizar este párrafo.
+**Referencia de balance actual** (20 partidas por bot, la cantidad por defecto; los bots son `apurado` con 14 cuadrillas y 3 turnos, `prudente` con 12 cuadrillas, 2 turnos y prioridad a los accesos, y `lento` con 8 cuadrillas y 1 turno):
+
+| Comando | apurado | prudente | lento |
+|---|---|---|---|
+| `node tools/sim.mjs` (guía, tiempo continuo) | 20 A · ~$ 1.293.000 · termina el día 279 | 20 B · ~$ 749.000, parecido a la historia real | 20 C · ~$ 301.000 |
+| `node tools/sim.mjs --tiempo semanal` (guía) | 20 A · ~$ 1.280.000 · termina el día 295 | 20 B · ~$ 731.000 | 20 C · ~$ 296.000 |
+| `node tools/sim.mjs --modo libre` (tiempo continuo) | 20 A · ~$ 1.324.000 · termina el día 242 | 18 B, 2 A · ~$ 841.000 | 20 C · ~$ 304.000 |
+
+A = terminado antes del Mundial (día 313), B = inauguración el 18 de julio (día 318), C = no llegó. En el modo semanal, el simulador también controla que haya 46 partes por partida y que la suma de los gastos semanales cuadre con el total. Después de cualquier cambio de balance, correr los tres comandos y comparar con esto. Si cambia la referencia, actualizar esta tabla.
 
 ## Forma de trabajo
 

@@ -3,51 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120b09">
 <title>Centenario 1930</title>
 <meta name="description" content="Juego de gestión: dirigí la construcción del Estadio Centenario entre 1929 y 1930, contra el reloj.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%2374acdf%22/%3E%3Crect x=%223%22 y=%227%22 width=%2210%22 height=%226%22 fill=%22%23fff%22/%3E%3Crect x=%227%22 y=%222%22 width=%222%22 height=%225%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/josefin-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/mulish.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%222%22 fill=%22%23140d0b%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225%22 fill=%22none%22 stroke=%22%23ebbc48%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M8 5v3h2.5%22 fill=%22none%22 stroke=%22%23ebbc48%22 stroke-width=%221.4%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top">
-  <div class="wrap hd">
-    <div>
-      <h1>Centenario 1930</h1>
-      <p>La obra contra el reloj · prototipo jugable del Acto 1</p>
+  <div class="hd">
+    <div class="brand">
+      <img class="l1930" src="assets/logo-1930.png" width="640" height="224" alt="1930">
+      <div>
+        <h1>Centenario</h1>
+        <p>La obra contra el reloj · prototipo jugable del Acto 1</p>
+      </div>
     </div>
-    <span class="tag">NEV · Ceibal</span>
+    <div class="org"><button class="about" data-a="about">Acerca<span class="xl"> del juego</span></button><span>Prototipo · propuesta para el NEV</span><i class="lceibal" role="img" aria-label="Ceibal"></i></div>
   </div>
 </header>
 
-<main class="wrap game">
+<main class="app" id="app">
   <section class="stage" aria-label="Obra del estadio">
-    <div class="view"><canvas id="cv" role="img" aria-label="Vista isométrica de la obra del estadio. Tocá una parte del estadio para seleccionarla."></canvas><div id="toasts" aria-live="polite"></div></div>
+    <div class="view"><canvas id="cv" role="img" aria-label="Vista isométrica de la obra del estadio. Tocá una parte del estadio para seleccionarla; arrastrá para moverte y usá la rueda o dos dedos para acercar."></canvas><div id="toasts" aria-live="polite"></div></div>
     <div class="hud t">
-      <div class="chip"><b data-k="fecha"></b><span data-k="faltan"></span></div>
+      <div class="chip"><b data-k="fecha"></b><span data-k="faltan"></span><span class="wkl" data-k="wkL" data-cls="wkS"></span></div>
       <div class="chip cash"><span>Caja</span><b data-k="caja" data-cls="cajaS"></b></div>
     </div>
     <div class="hud b">
-      <div class="chip sp" role="group" aria-label="Velocidad del tiempo">
+      <div class="chip sp" role="group" aria-label="Velocidad del tiempo" data-cls="spS">
         <button data-a="sp" data-x="0" data-cls="sp0">Pausa</button>
         <button data-a="sp" data-x="1" data-cls="sp1">Lento</button>
         <button data-a="sp" data-x="2" data-cls="sp2">Normal</button>
         <button data-a="sp" data-x="3" data-cls="sp3">Rápido</button>
       </div>
-      <div class="chip steps" role="group" aria-label="Avanzar a mano">
+      <div class="chip steps" role="group" aria-label="Avanzar a mano" data-cls="stepsS">
         <button data-a="step" data-x="1">+1 día</button>
         <button data-a="step" data-x="7">+1 semana</button>
         <button class="ap" data-a="auto" data-cls="autoS" title="Pausar cuando termina una obra o falta material">Pausa automática: <span data-k="autoT"></span></button>
       </div>
+      <div class="chip steps" data-cls="wkRunS"><button data-a="step" data-x="7" data-k="toEnd"></button></div>
+      <button class="inaug" data-a="semana" data-cls="wkPlanS">Empezar la semana</button>
       <button class="inaug" data-a="inaug" data-cls="inaugS">Inaugurar ahora</button>
-      <div class="chip wx"><span>Hoy: <b data-k="wx0" style="display:inline"></b></span><span data-k="wx1"></span><span data-k="wx2"></span><span data-k="wx3"></span></div>
+      <div class="chip wx" data-cls="wxS"><span>Hoy: <b data-k="wx0" style="display:inline"></b></span><span data-k="wx1"></span><span data-k="wx2"></span><span data-k="wx3"></span></div>
+    </div>
+    <div class="camc" role="group" aria-label="Cámara">
+      <button data-a="cam" data-x="in" aria-label="Acercar" title="Acercar (+)">+</button>
+      <button data-a="cam" data-x="out" aria-label="Alejar" title="Alejar (−)">−</button>
+      <button data-a="cam" data-x="home" aria-label="Volver a centrar la obra" title="Centrar la obra (0)">◎</button>
     </div>
   </section>
 
-  <aside class="side" aria-label="Paneles de gestión">
-    <div class="mis" aria-live="polite"><small data-k="misE"></small><p data-k="misT"></p><ul><li data-k="mi0" data-cls="mc0"></li><li data-k="mi1" data-cls="mc1"></li><li data-k="mi2" data-cls="mc2"></li></ul></div>
+  <div class="mis" aria-live="polite"><small data-k="misE"></small><p data-k="misT"></p><ul><li data-k="mi0" data-cls="mc0"></li><li data-k="mi1" data-cls="mc1"></li><li data-k="mi2" data-cls="mc2"></li></ul></div>
+  <button class="unfold" data-a="fold" aria-controls="side" aria-expanded="false">Paneles</button>
+  <aside class="side" id="side" aria-label="Paneles de gestión">
+    <div class="sideh"><b>Paneles</b><button class="fold" data-a="fold" aria-controls="side" aria-expanded="true">Plegar</button></div>
+    <div class="wkc" data-cls="wkS" aria-live="polite">
+      <div class="wkh"><b data-k="wkT"></b><span data-k="wkD"></span></div>
+      <div data-cls="wkPlanS">
+        <div data-h="fcH"></div>
+        <ul class="warn" data-h="warnH"></ul>
+        <button class="go wkgo" data-a="semana">Empezar la semana</button>
+      </div>
+      <p class="small" data-cls="wkRunS">El plan queda fijo hasta el lunes. Si aparece un imprevisto, vas a tener que decidir.</p>
+    </div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-a="tab" data-x="obras" aria-selected="true">Obras</button>
       <button role="tab" data-a="tab" data-x="pers" aria-selected="false">Personal</button>
@@ -68,9 +89,9 @@
       </div>
       <div data-cls="lkTur"><h3>Turnos</h3>
       <div class="seg" role="group" aria-label="Turnos de trabajo">
-        <button data-a="tur" data-x="1" data-cls="t1">1 turno<small>de día</small></button>
-        <button data-a="tur" data-x="2" data-cls="t2">2 turnos<small>día y tarde</small></button>
-        <button data-a="tur" data-x="3" data-cls="t3">3 turnos<small>día y noche</small></button>
+        <button data-a="tur" data-x="1" data-cls="t1" data-dis="lock">1 turno<small>de día</small></button>
+        <button data-a="tur" data-x="2" data-cls="t2" data-dis="lock">2 turnos<small>día y tarde</small></button>
+        <button data-a="tur" data-x="3" data-cls="t3" data-dis="lock">3 turnos<small>día y noche</small></button>
       </div>
       <p class="small" data-k="turInfo"></p>
       <div class="row" data-cls="reflS"><button class="btn y" data-a="refl" data-dis="drefl">Instalar reflectores<small>$ 4.000 · necesarios para trabajar de noche</small></button></div></div>
@@ -111,8 +132,9 @@
 
 <div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
 
-<footer class="foot">
-  <div class="wrap fg">
+<template id="about"><span class="kick">Acerca del juego</span><h2 id="mt">Centenario 1930</h2>
+<p>Juego de gestión sobre la construcción del Estadio Centenario entre setiembre de 1929 y julio de 1930. Es el Acto 1 de una propuesta en dos actos.</p>
+<div class="fg">
     <div>
       <h3>Qué es histórico</h3>
       <ul>
@@ -122,6 +144,7 @@
         <li>Las lluvias atrasaron la obra: los primeros partidos del Mundial se jugaron en Pocitos y el Parque Central.</li>
         <li>Inauguración el 18 de julio de 1930; la víspera se usaron estufas para secar el hormigón.</li>
         <li>Plan inicial de 200.000 pesos; costo final de unos 800.000 pesos oro.</li>
+        <li>El terreno era el Campo Chivero, entre chacras y arroyos; al lado ya estaban el parque y la pista de atletismo.</li>
       </ul>
     </div>
     <div>
@@ -129,6 +152,7 @@
       <ul>
         <li>Cantidades de hormigón, rendimientos, precios y plazos de entrega.</li>
         <li>Capacidad de cada tribuna y forma simplificada del estadio.</li>
+        <li>La disposición del mapa alrededor de la obra: sigue fotos de 1930, pero no es un plano.</li>
         <li>Eventos aleatorios y probabilidades de lluvia.</li>
         <li>Este es el Acto 1 de una propuesta en dos actos; el Acto 2 propone diseñar el Centenario 2030.</li>
       </ul>
@@ -141,10 +165,12 @@
         <li><a href="https://espndeportes.espn.com/futbol/mundial/nota/_/id/15420489/inauguracion-mundial-1930-campo-chivero-se-transformo-en-estadio-centenario">ESPN: del campo chivero al estadio</a></li>
         <li><a href="https://www.eluniverso.com/deportes/columnistas-deportes/el-romantico-inicio-de-los-mundiales-nota/">El Universo: el romántico inicio de los mundiales</a></li>
         <li><a href="https://stadiumdb.com/stadiums/uru/estadio_centenario_montevideo">StadiumDB: Estadio Centenario</a></li>
+        <li><a href="https://es.wikipedia.org/wiki/Parque_Batlle">Wikipedia: Parque Batlle</a></li>
+        <li><a href="https://1930.utec.edu.uy/wp-content/uploads/1930_EL_ORIGEN_w.pdf">Ana Solari, 1930: El origen (novela)</a></li>
       </ul>
     </div>
   </div>
-</footer>
+<button class="go" data-a="close">Volver a la obra</button></template>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

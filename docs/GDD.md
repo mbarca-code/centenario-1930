@@ -7,13 +7,17 @@
 | Público | Ciclo básico (12 a 15 años), adaptable a 6.º de escuela |
 | Objetivo de aprendizaje | Decidir con recursos limitados y argumentar; matemática aplicada; historia de 1830–1930; ciudadanía y bien público |
 | Mecánica central | Gestionar tiempo, gente, materiales y plata (Acto 1); diseñar entre intereses en conflicto (Acto 2) |
-| Evidencia | Registro anónimo de decisiones, resumen semanal y respuestas de reflexión |
+| Evidencia | Registro anónimo de decisiones, parte de obra semanal con una pregunta de reflexión, y respuestas finales |
 | Plataforma | Navegador, sin instalación; laptops de Ceibal y celular |
 | Línea del NEV | Célula de Desarrollo de experiencias jugables; vínculo con 1930 / Desafío Profundo; Investigación (evidencia) |
 
 ## Acto 1 · La obra contra el reloj (prototipo actual)
 
-**Bucle actual:** el tiempo corre día a día (pausa, avance de a un día o una semana, tres velocidades). El jugador asigna cuadrillas a obras con dependencias (excavación → cimientos → tribunas → torre; campo y accesos aparte), compra materiales con distintos plazos, elige turnos, reacciona a imprevistos y pide empréstitos.
+**Qué hace el jugador:** asigna cuadrillas a obras con dependencias (excavación → cimientos → tribunas → torre; campo y accesos aparte), compra materiales con distintos plazos, elige turnos, reacciona a imprevistos y pide empréstitos.
+
+**Dos formas de pasar el tiempo**, que se eligen en la pantalla de inicio:
+- **Por semanas (por defecto):** el ciclo semanal que se describe abajo.
+- **Continuo (opción secundaria):** el tiempo corre día a día, con pausa, avance de a un día o una semana y tres velocidades. Se mantiene mientras el juego sea prototipo, para comparar las dos formas en pruebas con clases.
 
 **Condición para inaugurar:** campo listo, accesos terminados y tribunas para al menos 40.000 personas.
 
@@ -24,17 +28,39 @@
 
 **Modo con guía, en 5 etapas:** excavar (gente) → materiales → hormigón, lluvia y turnos → la plata → las tribunas. Cada etapa se abre con una explicación corta y tiene una misión de 2 o 3 objetivos.
 
-### Próximo paso propuesto: ciclo semanal
+### Ciclo semanal (implementado)
 
-Inspirado en el ritmo de día y noche de The Wagon Road:
+Inspirado en el ritmo de día y noche de The Wagon Road. Las semanas van de lunes a domingo y se trabajan los 7 días. La primera es corta (el 3 de setiembre de 1929 fue martes) y la última termina el 18 de julio: en total, 46 partes de obra.
 
-1. **Lunes · planificación:** el tiempo se detiene. El jugador asigna cuadrillas, hace pedidos y elige turnos, con el pronóstico de la semana a la vista.
-2. **Semana · ejecución:** se ve la obra avanzar. Los imprevistos interrumpen y piden una decisión.
-3. **Sábado · parte de obra:** resumen de la semana (avance, gasto, días perdidos y por qué) con una pregunta breve. Es el momento de reflexión y el punto natural de registro de evidencia.
+1. **Lunes · planificación:** el tiempo se detiene. El jugador asigna cuadrillas, hace pedidos y elige turnos. Tiene a la vista:
+   - **el pronóstico de la semana:** el día siguiente muestra la probabilidad real; los demás, la del mes, salvo que se haya anunciado un temporal;
+   - **avisos que proyectan el plan sobre la semana:** si la caja alcanza para los jornales, qué material se termina y cuándo, qué obra termina a mitad de semana y deja cuadrillas sin trabajo, qué cuadrillas van a esperar una obra que todavía no se puede empezar.
+   En el estadio, las cuadrillas asignadas esperan quietas en su obra.
+2. **Semana · ejecución:** la semana corre sola hasta el domingo. Se puede pausar y cambiar la velocidad, pero el plan queda fijo hasta el lunes. Los imprevistos interrumpen y piden una decisión.
+3. **Domingo · parte de obra:**
+   - el gasto de la semana, la caja al cerrar, los días con lluvia y los accidentes;
+   - el avance de cada obra (de qué porcentaje a qué porcentaje);
+   - el gasto por rubro: jornales, materiales y otros;
+   - las jornadas perdidas y por qué: lluvia, falta de material, esperando otra obra, cuadrillas sin obra, sin plata, paro (una jornada es una cuadrilla parada un día);
+   - los hechos de la semana;
+   - **una pregunta de reflexión**, elegida según lo que más pesó en la semana (falta de material, falta de plata, lluvia, cuadrillas ociosas o, si no pasó nada de eso, "¿salió como la planificaste?"). Se responde con una de cuatro opciones de un clic y un "¿por qué?" opcional, con la nota de no escribir datos personales. Se puede seguir sin responder.
 
-Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados, partidas más cortas (unas 45 semanas).
+   La respuesta queda en el registro de decisiones (resaltada en la pestaña Registro) y en la exportación para el docente, dentro de `partes`. Es anónima, como el resto.
+
+Al empezar una partida por semanas, un diálogo corto explica los tres tiempos. En el modo guía, la misión de la etapa 1 cambia para terminar con «Empezar la semana», y las explicaciones de cada etapa esperan a la planificación del lunes, cuando ya se pueden usar sus controles.
+
+Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un punto natural de registro de evidencia.
+
+### Pantalla y mapa
+
+- **Pantalla completa:** el estadio ocupa toda la ventana. La barra, la misión, las fichas de fecha y caja, y los paneles flotan encima. Los paneles se pliegan con una transición (en el celular, son una hoja que sube desde abajo).
+- **Cámara:** arrastrar para moverse, rueda o pellizco para el zoom, botones y teclado. No gira. El límite de la cámara es el borde del mapa.
+- **Mapa del entorno:** sigue la historia y las fotos de la obra en 1930: el Campo Chivero entre chacras, caminos de tierra, el obrador con galpones, maderas y grúas, el parque con la pista de atletismo, y la ciudad de casas bajas al fondo. Chivas que se van con la excavación y público los domingos. La disposición es de juego, no un plano (detalle y fuentes en `docs/HISTORIA.md`).
+- **El terreno cubre toda la pantalla:** fuera de la zona navegable siguen las chacras y la ciudad, cada vez más esfumadas.
 
 ### Otras ideas pendientes
+- Revisar con partidas reales qué preguntas del parte salen más: con los bots, la de cuadrillas ociosas sale en más de la mitad de las semanas.
+- Dibujar la pendiente del terreno hacia la tribuna América (hoy las tribunas están sobre suelo plano).
 - Manipulación directa: arrastrar cuadrillas sobre el estadio.
 - Camiones que llegan con los materiales; grúas y andamios; sonido de obra (con opción de apagarlo).
 - Replays a partir del registro de acciones (requisito del game-polish-kit).
@@ -47,7 +73,10 @@ El estudiante diseña la reforma del estadio para 2030. No gana quien construye 
 
 Alternativa de bajo costo: hacer la construcción del Acto 2 en Minecraft Education (ya disponible en Ceibal) y dejar en la web solo la capa de actores y decisiones.
 
+**Idea de Manuel: un nivel de construcción libre.** Al terminar el Acto 1, el segundo nivel sería construir el nuevo Centenario de 2030 con infraestructura moderna, con más libertad para que cada estudiante arme un estadio distinto. La cámara y el mapa del Acto 1 ya están separados del resto para poder reutilizarlos. Falta decidir cómo se combina con la capa de actores y decisiones.
+
 ## Riesgos y cuidados
-- Propiedad intelectual: no usar marcas de FIFA ni el proyecto oficial de la reforma. Consultar con Legales de Ceibal antes de usar el nombre o el logo de Ceibal.
+- Propiedad intelectual: no usar marcas de FIFA ni el proyecto oficial de la reforma. Los logos de 1930 y de Ceibal se usan siempre con la leyenda "Prototipo · propuesta para el NEV"; antes de cualquier uso público, confirmarlo con Legales de Ceibal.
+- Fotos de época: el juego no las muestra, solo se inspira en ellas. Si algún día se muestran, pedir permiso (fuente en `docs/HISTORIA.md`).
 - Datos de menores: el registro se mantiene anónimo y local.
 - Evitar que la economía tape el aprendizaje: cada número tiene que poder explicarse.
