@@ -1,0 +1,42 @@
+// Datos y constantes del juego. Fechas y hechos históricos: ver docs/HISTORIA.md.
+// Cantidades, precios y rendimientos son valores de juego (balance), no históricos.
+const DAY=864e5,D0=new Date(1929,8,3);
+const di=(y,m,d)=>Math.round((new Date(y,m,d)-D0)/DAY);
+const MUND=di(1930,6,13),INAU=di(1930,6,18);
+const dateOf=d=>new Date(1929,8,3+d);
+const fdate=d=>dateOf(d).toLocaleDateString('es-UY',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const fsh=d=>dateOf(d).toLocaleDateString('es-UY',{day:'numeric',month:'short'});
+const nf0=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('es-UY',{maximumFractionDigits:1}),nf2=new Intl.NumberFormat('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nfx=new Intl.NumberFormat('es-UY',{maximumFractionDigits:2});
+const n0=x=>nf0.format(Math.round(x)),n1=x=>nf1.format(x);
+const M=x=>(x<0?'−$ ':'$ ')+n0(Math.abs(x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WAGE=60,HIRE=200,MAXC=16,REFL=4000,GROW=50,LOAN=100000,MAXL=10;
+const TF=[0,1,1.85,2.55],WF=[0,1,2.25,3.6];
+const SPD=[0,2600,1300,550];
+const REC={cem:7,ari:.9,hie:.06},DREN={ari:.05};
+const MAT={
+  cem:{n:'Cemento',u:'bolsas',p:.9,lag:6,q:[2000,10000,30000],o:'Llega en vapor desde Buenos Aires'},
+  hie:{n:'Hierro',u:'t',p:85,lag:28,q:[20,100,300],o:'Importado, llega por barco'},
+  ari:{n:'Arena y pedregullo',u:'m³',p:2.2,lag:2,q:[300,1500,5000],o:'De areneras y canteras locales'}
+};
+const fq=(m,x)=>m==='hie'?n1(x)+' t':n0(x)+' '+MAT[m].u;
+const OB=[
+ {id:'tierra',n:'Movimiento de tierra',sh:'Excavación',u:'m³ de tierra',q:40000,r:40,mat:null,dep:[],max:10,rain:.4,h:'Las excavaciones empezaron el 3 de setiembre de 1929 en un terreno baldío cruzado por pequeños cursos de agua. No usa materiales: solo mano de obra.'},
+ {id:'cim',n:'Cimientos',sh:'Cimientos',u:'m³ de hormigón',q:1800,r:4,mat:'h',dep:[['tierra',1]],max:6,rain:0,h:'La base de hormigón armado sobre la que se apoyan las tribunas. Hasta que no esté terminada, no se puede levantar nada.'},
+ {id:'oli',n:'Tribuna Olímpica',sh:'Olímpica',u:'m³ de hormigón',q:3200,r:4,mat:'h',dep:[['cim',1]],max:5,rain:0,seats:26000,trib:1,h:'Su nombre recuerda los oros olímpicos de 1924 y 1928. Sobre ella se levanta la Torre de los Homenajes.'},
+ {id:'ame',n:'Tribuna América',sh:'América',u:'m³ de hormigón',q:3200,r:4,mat:'h',dep:[['cim',1]],max:5,rain:0,seats:26000,trib:1,h:'En las fotos del 23 de junio de 1930, a 20 días del Mundial, todavía parecía un montón de escombros.'},
+ {id:'col',n:'Tribuna Colombes',sh:'Colombes',u:'m³ de hormigón',q:2000,r:4,mat:'h',dep:[['cim',1]],max:4,rain:0,seats:19000,trib:1,h:'Lleva el nombre del estadio de las afueras de París donde Uruguay ganó el oro olímpico en 1924.'},
+ {id:'ams',n:'Tribuna Amsterdam',sh:'Amsterdam',u:'m³ de hormigón',q:2000,r:4,mat:'h',dep:[['cim',1]],max:4,rain:0,seats:19000,trib:1,h:'Recuerda la final olímpica de Amsterdam 1928, también ganada por Uruguay.'},
+ {id:'torre',n:'Torre de los Homenajes',sh:'Torre',u:'m³ de hormigón',q:800,r:3,mat:'h',dep:[['oli',.5]],max:2,rain:0,h:'El símbolo del estadio, diseñado por Scasso. Se puede empezar cuando la Olímpica va por la mitad.'},
+ {id:'campo',n:'Campo de juego',sh:'Campo',u:'m² de drenaje',q:8000,r:60,mat:'a',dep:[['tierra',1]],max:3,rain:.5,h:'Primero el drenaje, con pedregullo. Después se siembra el césped, que necesita varias semanas para crecer y crece más lento en invierno.'},
+ {id:'acc',n:'Accesos y vestuarios',sh:'Accesos',u:'m³ de hormigón',q:800,r:3,mat:'h',dep:[['cim',1]],max:3,rain:0,h:'Rampas, boleterías y vestuarios. Sin accesos seguros no se puede abrir el estadio al público.'}
+];
+const OBI=Object.fromEntries(OB.map(o=>[o.id,o]));
+const MB={8:.17,9:.17,10:.15,11:.14,0:.14,1:.15,2:.17,3:.2,4:.23,5:.27,6:.29};
+const HIST=[
+ {d:di(1930,1,1),m:'Dato histórico: en 1930 el hormigón empezó a volcarse este día, a cinco meses del Mundial.'},
+ {d:di(1930,5,23),m:'Dato histórico: hoy, en 1930, la tribuna América todavía parecía un montón de escombros.'}
+];
+
+export {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST};

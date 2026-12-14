@@ -1,0 +1,234 @@
+// Simulación pura: sin DOM. Se puede correr en el navegador o en Node (tools/sim.mjs).
+import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST} from './config.js';
+
+export let S=null;
+export function setS(x){S=x}
+// Ganchos hacia la interfaz: la simulación avisa, la UI decide cómo mostrar.
+const H={toast(){},changed(){},ev(){},end(){}};
+export function hooks(h){Object.assign(H,h)}
+const toast=(m,k='')=>H.toast(m,k);
+function fresh(seed=(Math.random()*2147483647)|0){
+  return {v:2,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+    cash:200000,crews:4,tur:1,refl:false,wm:1,
+    a:Object.fromEntries(OB.map(o=>[o.id,o.id==='tierra'?4:0])),done:Object.fromEntries(OB.map(o=>[o.id,0])),
+    grow:0,sown:false,stock:{cem:0,hie:0,ari:0},ord:[],pm:{cem:1,hie:1,ari:1},pmu:{cem:0,hie:0,ari:0},lagx:0,lagu:0,
+    loans:[],spent:{sal:0,mat:0,otr:0},don:0,fat:0,buf:[],strike:0,lonas:0,bonus:0,heat:0,safety:false,acc:0,bad:0,unpaid:false,
+    wx:[],sel:'tierra',ev:null,evq:[],next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
+}
+function rng(){let t=(S.seed=(S.seed+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+function wxGen(n){while(S.wx.length<=n){const i=S.wx.length,pv=S.wx[i-1];let p=(MB[dateOf(i).getMonth()]??.2)+(pv&&pv.r?.12:0);p=Math.min(.9,p);S.wx.push({p:Math.round(p*100)/100,r:rng()<p})}}
+const freeC=()=>S.crews-OB.reduce((s,o)=>s+S.a[o.id],0);
+const depsOk=o=>o.dep.every(([id,f])=>S.done[id]>=OBI[id].q*f-1e-6);
+const depTxt=o=>o.dep.filter(([id,f])=>S.done[id]<OBI[id].q*f-1e-6).map(([id,f])=>OBI[id].sh+(f<1?' al '+f*100+'%':'')).join(', ');
+const isDone=o=>S.done[o.id]>=o.q-1e-6&&(o.id!=='campo'||S.grow>=GROW);
+const allDone=()=>OB.every(isDone);
+const pct=o=>o.id==='campo'?(S.done.campo/o.q)*.7+(S.grow/GROW)*.3:S.done[o.id]/o.q;
+const mor=()=>1+S.buf.reduce((s,b)=>s+b.v,0);
+const rateOf=o=>S.a[o.id]*o.r*TF[S.tur]*mor()*(S.bonus&&o.trib?1.15:1);
+const payDay=()=>S.crews*WAGE*WF[S.tur]*S.wm;
+const loanRate=(x=0)=>.06+S.loans.length*.01+x;
+
+function log(t,m){S.log.push({d:S.d,fecha:fsh(Math.min(S.d,INAU)),tipo:t,detalle:m,caja:Math.round(S.cash)});H.changed()}
+function pay(v,k){S.cash-=v;S.spent[k]+=v}
+function buf(v,days){S.buf.push({v,u:S.d+days})}
+
+function order(m,qty,disc=1){
+  const cost=qty*MAT[m].p*S.pm[m]*disc;
+  if(S.cash<cost){toast('No alcanza la caja para ese pedido.','bad');return false}
+  pay(cost,'mat');S.fl[m]=1;const lag=MAT[m].lag+(m==='ari'?S.lagx:0);
+  S.ord.push({m,q:qty,arr:S.d+lag});
+  log('pedido',`${fq(m,qty)} de ${MAT[m].n.toLowerCase()} por ${M(cost)}; llega el ${fsh(S.d+lag)}`);
+  toast(`Pedido: ${fq(m,qty)} de ${MAT[m].n.toLowerCase()}, llega el ${fsh(S.d+lag)}.`);
+  return true;
+}
+function loan(lag=12,x=0){
+  if(S.loans.length>=MAXL)return;
+  const rate=loanRate(x);S.loans.push({amt:LOAN,rate,arr:S.d+lag,ok:false});
+  log('finanzas',`Pidió un empréstito de ${M(LOAN)} al ${Math.round(rate*100)}%; llega el ${fsh(S.d+lag)}`);
+  toast(`Empréstito aprobado: llega el ${fsh(S.d+lag)}.`);
+}
+function fireHalf(){
+  const target=Math.ceil(S.crews/2);let over=S.crews-target-freeC();
+  for(const o of [...OB].reverse()){while(over>0&&S.a[o.id]>0){S.a[o.id]--;over--}}
+  log('personal',`Despidió ${S.crews-target} cuadrillas por falta de dinero`);S.crews=target;
+}
+function storm(){for(let i=S.d+1;i<=S.d+3;i++)S.wx[i]={p:.85,r:rng()<.85}}
+
+const EV={
+ empresas:{t:'Una empresa por cada tribuna',b:'Los cimientos están listos. En 1930 se adjudicó cada tribuna a una empresa constructora distinta, para que compitieran y no se atrasaran. Cobran más, pero avanzan más rápido.',
+  o:[{t:'Adjudicar las tribunas a cuatro empresas',d:'Pagás $ 20.000. Las tribunas avanzan 15% más rápido.',f(){pay(20000,'otr');S.bonus=1}},{t:'Mantener una sola dirección de obra',d:'Sin costo extra.',f(){}}]},
+ seguridad:{t:'Primer accidente en la obra',b:'Un obrero se lastimó en los andamios. La Comisión pregunta qué vas a hacer.',
+  o:[{t:'Invertir en seguridad',d:'$ 5.000 en barandas, redes e iluminación. El riesgo de accidentes baja a la mitad.',f(){pay(5000,'otr');S.safety=true}},{t:'Seguir como estamos',d:'Sin costo. El riesgo sigue igual.',f(){}}]},
+ sinplata:{t:'No alcanza para los jornales',b:'La caja no cubre los jornales. Sin pago, las cuadrillas no trabajan.',
+  o:[{t:'Pedir un empréstito urgente',d:'$ 100.000 en 5 días, con 2 puntos más de interés.',f(){loan(5,.02)}},{t:'Despedir la mitad de las cuadrillas',d:'Bajan los jornales, pero también el avance.',f(){fireHalf()}},{t:'Esperar',d:'La obra queda parada hasta que entre dinero.',f(){}}]},
+ vapor:{c:()=>S.ord.some(o=>o.m!=='ari'),t:'Temporal en el Río de la Plata',b:'El vapor con tus pedidos de cemento y hierro quedó retenido en el puerto.',
+  o:[{t:'Esperar',d:'Los pedidos llegan 6 días más tarde.',f(){delay(6)}},{t:'Pagar un flete especial',d:'$ 3.000. Llegan solo 2 días más tarde.',f(){pay(3000,'otr');delay(2)}}]},
+ suba:{c:()=>S.pm.cem===1,t:'Sube el cemento',b:'Los proveedores anuncian una suba del 20% durante los próximos 40 días.',
+  o:[{t:'Comprar 10.000 bolsas antes de la suba',d:'Pagás $ 9.000 hoy.',f(){order('cem',10000)}},{t:'No comprar ahora',d:'Esperás a que bajen los precios.',f(){}}],after(){S.pm.cem=1.2;S.pmu.cem=S.d+40}},
+ barato:{c:()=>!S.seen.barato&&S.d<INAU-60,t:'Cemento barato, sin certificado',b:'Un proveedor ofrece 10.000 bolsas un 35% más baratas. No tiene certificado de calidad.',
+  o:[{t:'Comprar',d:'Pagás $ 5.850. Más adelante habrá una inspección.',f(){if(order('cem',10000,.65))S.bad=S.d+25}},{t:'Rechazar',d:'Seguís con tus proveedores.',f(){}}]},
+ reclamo:{c:()=>S.tur>=2&&S.crews>=6,t:'Reclamo por el trabajo nocturno',b:'Los obreros de los turnos de tarde y noche piden un aumento y un día de descanso.',
+  o:[{t:'Aceptar un aumento del 10%',d:'Los jornales suben y mejora el ánimo.',f(){S.wm*=1.1;buf(.06,30)}},{t:'Dar descanso los domingos',d:'Baja el cansancio, pero rinden 4% menos durante 30 días.',f(){S.fat=Math.max(0,S.fat-40);buf(-.04,30)}},{t:'Rechazar el reclamo',d:'Puede haber un paro.',f(){if(rng()<.5){S.strike=3;toast('Paro de 3 días en la obra.','bad');log('evento','Paro de 3 días')}else buf(-.08,20)}}]},
+ temporal:{t:'Se anuncia un temporal',b:'Se esperan tres días seguidos de lluvia fuerte. Con lluvia no se puede hormigonar.',
+  o:[{t:'Comprar lonas y toldos',d:'$ 2.500. Durante 30 días se puede hormigonar bajo lluvia, al 40%.',f(){pay(2500,'otr');S.lonas=S.d+30}},{t:'Seguir sin protección',d:'Sin costo.',f(){}}],after(){storm()}},
+ prensa:{t:'Visita de la prensa',b:'Un diario quiere publicar una nota con fotos de la obra. Todo Montevideo sigue la carrera contra el tiempo.',
+  o:[{t:'Abrir la obra a la prensa',d:'Sube el orgullo de las cuadrillas: rinden 6% más durante 15 días.',f(){buf(.06,15)}},{t:'Mejor no',d:'Nada cambia.',f(){}}]},
+ colecta:{t:'Colecta popular',b:'Clubes y vecinos organizan una colecta para ayudar a terminar el estadio.',
+  o:[{t:'Recibir la colecta',d:'Entra dinero a la caja.',f(){const v=4000+Math.floor(rng()*9)*1000;S.cash+=v;S.don+=v;toast(`La colecta juntó ${M(v)}.`);log('finanzas',`Colecta popular: ${M(v)}`)}}]},
+ aridos:{c:()=>!S.lagu,t:'Falta pedregullo',b:'Las areneras de Montevideo no dan abasto con tanta demanda.',
+  o:[{t:'Pagar 40% más durante 30 días',d:'Llega igual de rápido.',f(){S.pm.ari=1.4;S.pmu.ari=S.d+30}},{t:'Traer piedra de canteras de Canelones',d:'10% más cara y tarda 4 días más, durante 30 días.',f(){S.pm.ari=1.1;S.pmu.ari=S.d+30;S.lagx=4;S.lagu=S.d+30}}]},
+ inspeccion:{t:'Inspección del cemento barato',b:'Llegaron los resultados de las pruebas del cemento sin certificado.',
+  o:[{t:'Leer el informe',d:'',f(){
+    const cand=OB.filter(o=>o.mat==='h'&&o.id!=='cim'&&S.done[o.id]>0).sort((a,b)=>S.done[b.id]-S.done[a.id])[0];
+    if(cand&&rng()<.6){const lost=Math.min(S.done[cand.id],cand.q*.1);S.done[cand.id]-=lost;toast(`El cemento falló: hay que demoler ${n0(lost)} m³ de ${cand.n}.`,'bad');log('evento',`Inspección: se demolieron ${n0(lost)} m³ de ${cand.n}`)}
+    else{toast('El cemento pasó la prueba.');log('evento','Inspección: el cemento barato pasó la prueba')}}}]},
+ estufas:{t:'Últimos días',b:'Faltan tres días para la inauguración. Con el frío de julio, el hormigón fresco tarda en secarse. En 1930 se usaron estufas.',
+  o:[{t:'Usar estufas para secar el hormigón',d:'$ 6.000. El hormigón avanza 30% más rápido hasta el 18 de julio.',f(){pay(6000,'otr');S.heat=INAU+1}},{t:'No usar estufas',d:'Sin costo.',f(){}}]}
+};
+const LES=(t,b,li,k)=>({t,b:`${b}<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`,o:[{t:'Entendido',d:'',f(){S.unl[k]=true;H.changed()}}],les:1});
+EV.L2=LES('Etapa 2 · Los materiales','La excavación avanza. Antes de volcar hormigón tiene que haber materiales en la obra.',
+ ['Receta: 1 m³ de hormigón armado lleva 7 bolsas de cemento, 0,9 m³ de arena y pedregullo y 60 kg de hierro.','Cada material tarda distinto: los áridos 2 días, el cemento 6 (viene de Buenos Aires) y el hierro 28 (es importado).','Los cimientos llevan 1.800 m³ de hormigón. ¿Cuánto cemento es eso? En la ficha de cada obra podés comprobar tu cálculo.'],'mats');
+EV.L3=LES('Etapa 3 · Hormigón, lluvia y turnos','La excavación pasó la mitad. Cuando termine se podrán hacer los cimientos y el drenaje del campo: preparate.',
+ ['Con lluvia no se puede hormigonar. Mirá el pronóstico abajo de la obra.','Con reflectores se puede trabajar en 2 o 3 turnos: se avanza más, pero el turno noche rinde menos, cuesta más y cansa.','El césped tarda semanas en crecer después del drenaje, y en invierno crece más lento: conviene empezar temprano.','Desde ahora pueden aparecer imprevistos que te van a obligar a decidir.'],'tur');
+EV.L4=LES('Etapa 4 · La plata','La caja empieza a bajar.',
+ ['En 1929 se pensaba gastar 200.000 pesos; la obra terminó costando unos 800.000.','Podés pedir empréstitos de $ 100.000. Tardan 12 días en llegar y cada uno paga un punto más de interés.','Si no hay plata para los jornales, la obra se para.'],'fin');
+EV.L5=LES('Etapa 5 · Las tribunas','Los cimientos están listos. Ahora se levanta el estadio.',
+ ['Hay cuatro tribunas, la Torre de los Homenajes y los accesos. No alcanzan las cuadrillas para todo a la vez: elegí prioridades.','La torre se puede empezar cuando la Olímpica va por la mitad.','Para inaugurar hacen falta el campo listo, los accesos y tribunas terminadas para al menos 40.000 personas.'],'all');
+const MIS=[
+ ['Etapa 1 de 5 · Excavar','Organizá a la gente: contratá cuadrillas y ponelas a excavar.',[['Poné el tiempo en marcha (Lento) o avanzá de a un día',()=>S.d>0],['Contratá cuadrillas hasta tener 8',()=>S.crews>=8],['Asigná 8 cuadrillas a la excavación',()=>S.a.tierra>=8||S.done.tierra>=OBI.tierra.q]]],
+ ['Etapa 2 de 5 · Materiales','Pedí materiales antes de que termine la excavación.',[['Pedí cemento',()=>S.fl.cem],['Pedí hierro: tarda 28 días',()=>S.fl.hie],['Pedí arena y pedregullo',()=>S.fl.ari]]],
+ ['Etapa 3 de 5 · Hormigón y clima','Arrancá los cimientos y el campo de juego.',[['Asigná cuadrillas a los cimientos',()=>S.a.cim>0||S.done.cim>=OBI.cim.q],['Asigná cuadrillas al campo de juego',()=>S.a.campo>0||S.done.campo>=OBI.campo.q],['Probá trabajar en 2 turnos (con reflectores)',()=>S.tur>=2]]],
+ ['Etapa 4 de 5 · La plata','Controlá en qué se va el dinero.',[['Mirá el panel Finanzas',()=>S.fl.fin],['Pedí un empréstito antes de quedarte sin caja',()=>S.loans.length>0]]],
+ ['Etapa 5 de 5 · Las tribunas','Repartí las cuadrillas y llegá a tiempo.',[['Trabajá en al menos dos tribunas',()=>OB.filter(o=>o.trib&&(S.a[o.id]>0||S.done[o.id]>=o.q)).length>=2],['Empezá la Torre de los Homenajes',()=>S.a.torre>0||S.done.torre>0],['Empezá los accesos y vestuarios',()=>S.a.acc>0||S.done.acc>0]]]
+];
+const stageN=()=>!S.guide?-1:S.unl.all?4:S.unl.fin&&S.unl.tur?3:S.unl.tur?2:S.unl.mats?1:0;
+const vis=o=>!S.guide||o.id==='tierra'||(o.id==='cim'&&S.unl.mats)||(o.id==='campo'&&S.unl.tur)||S.unl.all;
+function autoPause(m){if(S.autoP&&S.sp){S.sp=0;S.halt=true;toast('Pausa: '+m,'tip')}else if(S.autoP)S.halt=true}
+const POOL=['vapor','suba','barato','reclamo','temporal','prensa','colecta','aridos'];
+function delay(n){for(const o of S.ord)if(o.m!=='ari')o.arr+=n}
+function queue(id){if(!S.evq.includes(id)&&S.ev!==id)S.evq.push(id)}
+function pickEv(){const ok=POOL.filter(id=>(!EV[id].c||EV[id].c())&&(S.seen[id]||0)<2);return ok.length?ok[Math.floor(rng()*ok.length)]:null}
+
+function accident(){
+  S.acc++;pay(800,'otr');buf(-.05,7);
+  toast('Accidente en la obra. La obra paga la atención del obrero.','bad');log('accidente',`Accidente número ${S.acc}`);
+  if(S.acc===1&&!S.safety)queue('seguridad');
+}
+function onDone(o){
+  const fr=S.a[o.id];S.a[o.id]=0;autoPause(`terminó ${o.n}`);
+  if(o.id==='campo'){S.sown=true;pay(1500,'otr');toast('Drenaje terminado: se sembró el césped.');log('hito','Drenaje terminado; se sembró el césped')}
+  else{toast(`Terminada: ${o.n}.${fr?` ${fr} cuadrilla${fr>1?'s':''} quedan libres.`:''}`);log('hito',`Terminada: ${o.n}`)}
+  if(o.id==='cim'){if(S.guide&&!S.unl.all)queue('L5');queue('empresas')}
+}
+function snap(){S.snap.push({d:S.d,fecha:fsh(S.d),avance:Object.fromEntries(OB.map(o=>[o.id,Math.round(pct(o)*100)])),caja:Math.round(S.cash),cuadrillas:S.crews,turnos:S.tur,stock:{cem:Math.round(S.stock.cem),hie:Math.round(S.stock.hie*10)/10,ari:Math.round(S.stock.ari)}})}
+
+function tick(){
+  const d=S.d;wxGen(d+4);const w=S.wx[d];
+  if(w.r)S.rainDays++;
+  for(const k in S.pmu)if(S.pmu[k]&&d>=S.pmu[k]){S.pm[k]=1;S.pmu[k]=0}
+  if(S.lagu&&d>=S.lagu){S.lagx=0;S.lagu=0}
+  S.buf=S.buf.filter(b=>b.u>d);
+  for(const o of S.ord)if(o.arr<=d){S.stock[o.m]+=o.q;o.in=1;toast(`Llegó: ${fq(o.m,o.q)} de ${MAT[o.m].n.toLowerCase()}.`)}
+  S.ord=S.ord.filter(o=>!o.in);
+  for(const l of S.loans)if(!l.ok&&l.arr<=d){l.ok=true;S.cash+=l.amt;toast(`Entró el empréstito: ${M(l.amt)}.`);log('finanzas',`Entró el empréstito de ${M(l.amt)}`)}
+  const p=payDay();let work=true,why='';
+  if(S.cash>=p){pay(p,'sal');S.unpaid=false}else{work=false;why='Parada: no hay plata para jornales';if(!S.unpaid){S.unpaid=true;queue('sinplata')}}
+  if(work&&S.strike>0){work=false;why='Parada: paro de obreros';S.strike--}
+  const prev=S.stat;S.stat={};
+  for(const o of OB){
+    const a=S.a[o.id],rem=o.q-S.done[o.id];
+    if(rem<=1e-6){S.stat[o.id]=o.id==='campo'&&S.grow<GROW?'Creciendo el césped':'Terminada';continue}
+    if(!depsOk(o)){S.stat[o.id]='Esperando: '+depTxt(o);S.idleWait+=a;continue}
+    if(!a){S.stat[o.id]='Sin cuadrillas';continue}
+    if(!work){S.stat[o.id]=why;continue}
+    let f=1;if(w.r){f=o.rain;if(!f&&S.lonas>d)f=.4}
+    if(!f){S.stat[o.id]='Detenida por lluvia';S.idleRain+=a;continue}
+    let amt=rateOf(o)*f*(S.heat>d&&o.mat==='h'?1.3:1);
+    amt=Math.min(amt,rem);let st=w.r?'Trabajando bajo lluvia':'Trabajando';
+    if(o.mat){
+      const need=o.mat==='h'?REC:DREN;let lim=Infinity,miss='';
+      for(const k in need){const c=S.stock[k]/need[k];if(c<lim){lim=c;miss=k}}
+      if(lim<amt){S.idleMat+=a*(1-lim/amt);amt=Math.max(0,lim);st='Falta '+MAT[miss].n.toLowerCase();if(!/^Falta/.test(prev[o.id]||''))autoPause(`${st.toLowerCase()} en ${o.n}`)}
+      for(const k in need)S.stock[k]=Math.max(0,S.stock[k]-amt*need[k]);
+    }
+    S.done[o.id]+=amt;S.stat[o.id]=st;
+    if(S.done[o.id]>=o.q-1e-6){S.done[o.id]=o.q;onDone(o)}
+  }
+  if(S.sown&&S.grow<GROW){const m=dateOf(d).getMonth();S.grow=Math.min(GROW,S.grow+(w.r?1.5:1)*(m===5||m===6?.6:1));if(S.grow>=GROW){toast('El césped está listo para jugar.');log('hito','Césped listo')}}
+  S.fat=Math.max(0,Math.min(100,S.fat+(S.tur===3?.9:S.tur===2?.35:-1.5)));
+  if(work){const wk=OB.reduce((s,o)=>s+(/^(Trabajando|Falta)/.test(S.stat[o.id])?S.a[o.id]:0),0);
+    if(rng()<wk*(.0004+S.fat*.00002)*(S.tur===3?1.6:1)*(S.safety?.5:1))accident()}
+  if(S.ready<0&&allDone()){S.ready=d;toast('¡El estadio está terminado! Podés inaugurarlo cuando quieras.','hist');log('hito','Estadio terminado')}
+  for(const h of HIST)if(h.d===d){toast(h.m,'hist');log('historia',h.m)}
+  if(d===MUND){if(allDone())toast('Empieza el Mundial y el estadio está pronto. Le ganaste a 1930.','hist');else toast('Empieza el Mundial. Como en 1930, los primeros partidos se juegan en Pocitos y el Parque Central mientras sigue la obra.','hist');log('historia','13 de julio: empieza el Mundial')}
+  if(d===8&&!S.guide&&!S.tips.a&&!S.ord.length){S.tips.a=1;toast('Mientras se excava, pensá en los materiales: el hierro tarda casi un mes en llegar.','tip')}
+  if(!S.guide&&!S.tips.b&&S.done.tierra>OBI.tierra.q*.75&&!S.stock.cem&&!S.ord.some(o=>o.m==='cem')){S.tips.b=1;toast('La excavación va por el 75%. Los cimientos necesitan cemento, hierro y áridos.','tip')}
+  if(d%7===0)snap();
+  if(S.bad&&d>=S.bad){S.bad=0;queue('inspeccion')}
+  if(d===INAU-3&&!allDone())queue('estufas');
+  if(S.guide){
+    if(!S.unl.mats&&(S.done.tierra>=OBI.tierra.q*.3||d>=40))queue('L2');
+    if(!S.unl.tur&&S.done.tierra>=OBI.tierra.q*.55)queue('L3');
+    if(!S.unl.fin&&S.unl.tur&&(S.cash<70000||S.done.cim>=OBI.cim.q*.5))queue('L4');
+    if(!S.unl.fin&&S.cash<50000)queue('L4');
+    if(!S.unl.all&&S.done.cim>=OBI.cim.q)queue('L5');
+  }
+  if(d>=S.next){if(S.unl.tur){const e=pickEv();if(e)queue(e)}S.next=d+15+Math.floor(rng()*12)}
+  S.d++;H.changed();
+  if(S.d>INAU){end();return}
+  if(S.evq.length&&!S.ev)startEv(S.evq.shift());
+}
+
+function startEv(id){
+  S.ev=id;if(!S.evOpen){S.wasSp=S.sp;S.evOpen=1}if(S.sp)S.spPrev=S.sp;S.sp=0;S.halt=true;S.seen[id]=(S.seen[id]||0)+1;H.ev(id);
+}
+function choose(i){
+  const e=EV[S.ev],o=e&&e.o[i];if(!o)return false;
+  o.f();if(e.after)e.after();
+  log(e.les?'etapa':'decisión',e.les?e.t:`${e.t}: ${o.t}`);S.ev=null;
+  if(S.evq.length)startEv(S.evq.shift());else{S.sp=S.wasSp||0;S.evOpen=0;H.ev(null)}
+  H.changed();return true;
+}
+function begin(guided){
+  S.ph='play';S.sp=0;S.spPrev=1;S.guide=guided;if(!guided)for(const k in S.unl)S.unl[k]=true;
+  log('inicio',`Comienza la partida ${S.code} (${guided?'con guía':'modo libre'})`);H.changed();
+}
+function act(a,x,y){
+  if(a==='sp'){if(S.ph!=='play')return;S.sp=+x;if(S.sp)S.spPrev=S.sp}
+  else if(a==='step'){if(S.ph!=='play'||S.ev)return;S.sp=0;for(let i=0;i<+x;i++){if(S.ph!=='play'||S.ev)break;S.halt=false;tick();if(S.halt)break}}
+  else if(a==='auto'){S.autoP=!S.autoP}
+  else if(a==='as'){const o=OBI[x];if(vis(o)&&freeC()>0&&S.a[x]<o.max&&S.done[x]<o.q-1e-6){S.a[x]++;log('asignación',`+1 cuadrilla a ${o.n} (quedan ${S.a[x]})`)}}
+  else if(a==='un'){if(S.a[x]>0){S.a[x]--;log('asignación',`−1 cuadrilla de ${OBI[x].n} (quedan ${S.a[x]})`)}}
+  else if(a==='hire'){if(S.crews<MAXC&&S.cash>=HIRE){S.crews++;pay(HIRE,'otr');log('personal',`Contrató una cuadrilla (total ${S.crews})`)}}
+  else if(a==='fire'){if(freeC()>0){S.crews--;log('personal',`Despidió una cuadrilla (total ${S.crews})`)}}
+  else if(a==='tur'){const n=+x;if(S.guide&&!S.unl.tur)return;if(n>1&&!S.refl){toast('Para trabajar de tarde y de noche, primero instalá los reflectores.','bad');return}if(n!==S.tur){S.tur=n;log('turnos',`Pasó a ${n} turno${n>1?'s':''}`)}}
+  else if(a==='refl'){if(!S.refl&&S.cash>=REFL){S.refl=true;pay(REFL,'otr');log('personal','Instaló reflectores para trabajar de noche');toast('Reflectores instalados: ya se puede trabajar en 2 o 3 turnos.')}}
+  else if(a==='buy'){order(x,+y)}
+  else if(a==='loan'){loan()}
+  else if(a==='inaug'){if(allDone())end()}
+  H.changed();
+}
+function result(){
+  const cap=OB.filter(o=>o.seats&&isDone(o)).reduce((s,o)=>s+o.seats,0);
+  const hab=S.grow>=GROW&&isDone(OBI.acc)&&cap>=40000;
+  const all=allDone(),interest=S.loans.filter(l=>l.ok).reduce((s,l)=>s+l.amt*l.rate,0);
+  const total=S.spent.sal+S.spent.mat+S.spent.otr+interest;
+  const tier=all&&S.ready>=0&&S.ready<MUND?'A':hab?'B':'C';
+  return {cap,hab,all,interest,total,tier,ready:S.ready};
+}
+function end(){
+  if(S.ph==='end')return;
+  S.ph='end';S.sp=0;S.d=Math.min(S.d,INAU+1);
+  const r=result();log('fin',r.tier==='A'?'Estadio listo antes del Mundial':r.tier==='B'?'Estadio habilitado para la inauguración':'Estadio no habilitado');
+  H.end();H.changed();
+}
+// Registro anónimo para el docente (evidencia NEV). Sin datos personales.
+function exportData(reflexion={}){
+  const r=result();
+  return {juego:'Centenario 1930 · prototipo NEV',version:2,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',
+    resultado:{nivel:r.tier,capacidad:r.cap,terminado:r.ready>=0?fsh(r.ready):null,costo_total:Math.round(r.total),intereses:Math.round(r.interest),
+      dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length},
+    reflexion,decisiones:S.log,semanal:S.snap};
+}
+
+export {fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData};

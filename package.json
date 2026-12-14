@@ -1,0 +1,1 @@
+{"name":"centenario-1930","private":true,"type":"module","scripts":{"sim":"node tools/sim.mjs","serve":"python3 -m http.server 8000"}}

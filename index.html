@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centenario 1930</title>
+<meta name="description" content="Juego de gestión: dirigí la construcción del Estadio Centenario entre 1929 y 1930, contra el reloj.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%2374acdf%22/%3E%3Crect x=%223%22 y=%227%22 width=%2210%22 height=%226%22 fill=%22%23fff%22/%3E%3Crect x=%227%22 y=%222%22 width=%222%22 height=%225%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap hd">
+    <div>
+      <h1>Centenario 1930</h1>
+      <p>La obra contra el reloj · prototipo jugable del Acto 1</p>
+    </div>
+    <span class="tag">NEV · Ceibal</span>
+  </div>
+</header>
+
+<main class="wrap game">
+  <section class="stage" aria-label="Obra del estadio">
+    <div class="view"><canvas id="cv" role="img" aria-label="Vista isométrica de la obra del estadio. Tocá una parte del estadio para seleccionarla."></canvas><div id="toasts" aria-live="polite"></div></div>
+    <div class="hud t">
+      <div class="chip"><b data-k="fecha"></b><span data-k="faltan"></span></div>
+      <div class="chip cash"><span>Caja</span><b data-k="caja" data-cls="cajaS"></b></div>
+    </div>
+    <div class="hud b">
+      <div class="chip sp" role="group" aria-label="Velocidad del tiempo">
+        <button data-a="sp" data-x="0" data-cls="sp0">Pausa</button>
+        <button data-a="sp" data-x="1" data-cls="sp1">Lento</button>
+        <button data-a="sp" data-x="2" data-cls="sp2">Normal</button>
+        <button data-a="sp" data-x="3" data-cls="sp3">Rápido</button>
+      </div>
+      <div class="chip steps" role="group" aria-label="Avanzar a mano">
+        <button data-a="step" data-x="1">+1 día</button>
+        <button data-a="step" data-x="7">+1 semana</button>
+        <button class="ap" data-a="auto" data-cls="autoS" title="Pausar cuando termina una obra o falta material">Pausa automática: <span data-k="autoT"></span></button>
+      </div>
+      <button class="inaug" data-a="inaug" data-cls="inaugS">Inaugurar ahora</button>
+      <div class="chip wx"><span>Hoy: <b data-k="wx0" style="display:inline"></b></span><span data-k="wx1"></span><span data-k="wx2"></span><span data-k="wx3"></span></div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Paneles de gestión">
+    <div class="mis" aria-live="polite"><small data-k="misE"></small><p data-k="misT"></p><ul><li data-k="mi0" data-cls="mc0"></li><li data-k="mi1" data-cls="mc1"></li><li data-k="mi2" data-cls="mc2"></li></ul></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-a="tab" data-x="obras" aria-selected="true">Obras</button>
+      <button role="tab" data-a="tab" data-x="pers" aria-selected="false">Personal</button>
+      <button role="tab" data-a="tab" data-x="mats" aria-selected="false" data-cls="lkMats">Materiales</button>
+      <button role="tab" data-a="tab" data-x="fin" aria-selected="false" data-cls="lkFin">Finanzas</button>
+      <button role="tab" data-a="tab" data-x="reg" aria-selected="false">Registro</button>
+    </nav>
+    <div class="pane" id="p-obras" role="tabpanel"><div id="det"></div><h3>Todas las obras</h3><ul class="obl" id="obl"></ul></div>
+    <div class="pane" id="p-pers" role="tabpanel" hidden>
+      <div class="kp">
+        <div><small>Cuadrillas</small><b data-k="crews"></b><span data-k="obreros"></span></div>
+        <div><small>Libres</small><b data-k="freeN"></b><span>sin obra</span></div>
+        <div><small>Jornales</small><b data-k="pay"></b><span>por día</span></div>
+      </div>
+      <div class="row">
+        <button class="btn y" data-a="hire" data-dis="dhire">Contratar cuadrilla<small>$ 200 · 100 obreros</small></button>
+        <button class="btn" data-a="fire" data-dis="dfire">Despedir una libre<small>deja de cobrar jornal</small></button>
+      </div>
+      <div data-cls="lkTur"><h3>Turnos</h3>
+      <div class="seg" role="group" aria-label="Turnos de trabajo">
+        <button data-a="tur" data-x="1" data-cls="t1">1 turno<small>de día</small></button>
+        <button data-a="tur" data-x="2" data-cls="t2">2 turnos<small>día y tarde</small></button>
+        <button data-a="tur" data-x="3" data-cls="t3">3 turnos<small>día y noche</small></button>
+      </div>
+      <p class="small" data-k="turInfo"></p>
+      <div class="row" data-cls="reflS"><button class="btn y" data-a="refl" data-dis="drefl">Instalar reflectores<small>$ 4.000 · necesarios para trabajar de noche</small></button></div></div>
+      <h3>Cansancio y seguridad</h3>
+      <p>Cansancio de las cuadrillas: <b data-k="fat"></b></p>
+      <div class="bar"><i data-w="fatW" style="background:var(--red)"></i></div>
+      <p>Accidentes: <b data-k="acc"></b></p>
+      <p class="note">Cada cuadrilla son 100 obreros. En 1930 trabajaron entre 1.100 y 1.600 obreros en tres turnos, según la fuente. Con más turnos se avanza más, pero el turno noche rinde menos, cuesta más y cansa.</p>
+    </div>
+    <div class="pane" id="p-mats" role="tabpanel" hidden>
+      <p class="rec">1 m³ de hormigón armado = 7 bolsas de cemento + 0,9 m³ de arena y pedregullo + 60 kg de hierro</p>
+      <div id="matl"></div>
+    </div>
+    <div class="pane" id="p-fin" role="tabpanel" hidden>
+      <div class="kp">
+        <div><small>Caja</small><b data-k="caja2"></b></div>
+        <div><small>Gastado</small><b data-k="gast"></b></div>
+        <div><small>Deuda</small><b data-k="deuda"></b><span data-k="intr"></span></div>
+      </div>
+      <h3>En qué se fue la plata</h3>
+      <div class="brk">
+        <div><span>Jornales</span><span class="bar"><i data-w="wSal"></i></span><span data-k="vSal"></span></div>
+        <div><span>Materiales</span><span class="bar"><i data-w="wMat"></i></span><span data-k="vMat"></span></div>
+        <div><span>Otros</span><span class="bar"><i data-w="wOtr"></i></span><span data-k="vOtr"></span></div>
+      </div>
+      <h3>Empréstito</h3>
+      <p class="small">Como en 1929, el Estado puede financiar la obra con un empréstito. Cada nuevo pedido paga un punto más de interés.</p>
+      <div class="row"><button class="btn y" data-a="loan" data-dis="dloan">Pedir $ 100.000<small data-k="loanInfo"></small></button></div>
+      <p class="small" data-k="pend"></p>
+      <p class="note">En 1929 se pensaba gastar 200.000 pesos; la obra terminó costando unos 800.000 pesos oro.</p>
+    </div>
+    <div class="pane" id="p-reg" role="tabpanel" hidden>
+      <p class="small">Cada decisión queda registrada con su fecha. El registro es anónimo: solo lleva un código de partida, <b data-k="code"></b>. Al final se puede copiar para el docente.</p>
+      <ol id="logl"></ol>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
+
+<footer class="foot">
+  <div class="wrap fg">
+    <div>
+      <h3>Qué es histórico</h3>
+      <ul>
+        <li>Excavaciones desde el 3 de setiembre de 1929; hormigón desde el 1º de febrero de 1930.</li>
+        <li>Proyecto del arquitecto Juan Antonio Scasso.</li>
+        <li>Entre 1.100 y 1.600 obreros en tres turnos; cemento traído de Buenos Aires.</li>
+        <li>Las lluvias atrasaron la obra: los primeros partidos del Mundial se jugaron en Pocitos y el Parque Central.</li>
+        <li>Inauguración el 18 de julio de 1930; la víspera se usaron estufas para secar el hormigón.</li>
+        <li>Plan inicial de 200.000 pesos; costo final de unos 800.000 pesos oro.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Qué es de juego</h3>
+      <ul>
+        <li>Cantidades de hormigón, rendimientos, precios y plazos de entrega.</li>
+        <li>Capacidad de cada tribuna y forma simplificada del estadio.</li>
+        <li>Eventos aleatorios y probabilidades de lluvia.</li>
+        <li>Este es el Acto 1 de una propuesta en dos actos; el Acto 2 propone diseñar el Centenario 2030.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Fuentes</h3>
+      <ul>
+        <li><a href="https://inside.fifa.com/es/news/estadio-centenario-90-anos-de-un-icono-del-futbol-mundial">FIFA: Estadio Centenario, 90 años</a></li>
+        <li><a href="https://www.montevideo.com.uy/Archivo/Un-lifting-para-un-viejo-nonagenario-el-Estadio-Centenario-en-reformas-uc793486">Montevideo Portal: el Centenario en reformas</a></li>
+        <li><a href="https://espndeportes.espn.com/futbol/mundial/nota/_/id/15420489/inauguracion-mundial-1930-campo-chivero-se-transformo-en-estadio-centenario">ESPN: del campo chivero al estadio</a></li>
+        <li><a href="https://www.eluniverso.com/deportes/columnistas-deportes/el-romantico-inicio-de-los-mundiales-nota/">El Universo: el romántico inicio de los mundiales</a></li>
+        <li><a href="https://stadiumdb.com/stadiums/uru/estadio_centenario_montevideo">StadiumDB: Estadio Centenario</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
