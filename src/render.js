@@ -43,8 +43,8 @@ ro.observe(cv);
 function palette(){const o=palette0();o.hwD=o.hw.map(c=>mix(c,'#000000',.2));o.corD=mix(o.cor,'#000000',.18);return o}
 function palette0(){
   const m=getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255];const dark=(+m[0]+ +m[1]+ +m[2])<300;
-  return dark?{dark,vig:'rgba(8,4,6,.55)',gr:'#4b5a34',so:'#4e3a28',soD:'#37281b',dig:'#6e5236',wa:'#56768c',fd:'#5f4a30',fg:'#4f6b34',fg2:'#5a783b',ct:'#dccfb2',cl:'#b4a688',cr:'#8e8167',wd:'#9c6d3c',gh:'rgba(235,188,72,.5)',lb:'rgba(20,13,11,.94)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#35462a',tr2:'#425633',tk:'#3e2c1c',sh:'rgba(0,0,0,.32)',rain:'rgba(225,210,185,.45)',tint:'rgba(15,8,12,.32)',post:'#2e241b',glow:'255,214,140',fog:'#1f1814',fl:['#3f4a2c','#4a3f2b','#45532f','#504b2f'],fur:'rgba(0,0,0,.28)',fen:'rgba(20,14,10,.55)',shw:'#9a8f7a',shr:'#55575a',trk:'#6e4630',pk:'#435230',pa:'#5e4b35',rd:'#4a3c2e',hw:['#8c7b62','#7d6a52','#9a8a70','#6f6a5c','#86705a'],rf:'#4a3d31',cor:'#a8987c',win:'#2a201a',lit:'#e9b860'}
-             :{dark,vig:'rgba(70,45,20,.32)',gr:'#97a267',so:'#8a6a45',soD:'#6c5134',dig:'#ad8a5c',wa:'#6f93a8',fd:'#a68559',fg:'#7d9853',fg2:'#8aa65e',ct:'#f0e6d0',cl:'#d5c6a5',cr:'#b0a081',wd:'#b88a52',gh:'rgba(90,60,20,.5)',lb:'rgba(20,13,11,.92)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#5d783c',tr2:'#6d8946',tk:'#5e4229',sh:'rgba(60,40,20,.22)',rain:'rgba(90,70,50,.45)',tint:'rgba(80,55,30,.16)',post:'#4a3b2c',glow:'255,226,160',fog:'#d9c8a0',fl:['#a2a96f','#ad9263','#94a462','#b6a874'],fur:'rgba(70,50,30,.28)',fen:'rgba(90,68,42,.55)',shw:'#f1eadb',shr:'#9d9c95',trk:'#b07a52',pk:'#8e9c5e',pa:'#c4a676',rd:'#b0936a',hw:['#efe3c6','#e3cfa6','#d6be95','#eadbbd','#dcc7a2'],rf:'#9c8466',cor:'#f6eedb',win:'#5b4632',lit:'#5b4632'};
+  return dark?{dark,vig:'rgba(8,4,6,.55)',gr:'#4b5a34',so:'#4e3a28',soD:'#37281b',dig:'#6e5236',wa:'#56768c',fd:'#5f4a30',fg:'#4f6b34',fg2:'#5a783b',ct:'#dccfb2',cl:'#b4a688',cr:'#8e8167',wd:'#9c6d3c',gh:'rgba(235,188,72,.5)',lb:'rgba(20,13,11,.94)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#35462a',tr2:'#425633',tk:'#3e2c1c',sh:'rgba(0,0,0,.32)',rain:'rgba(225,210,185,.45)',tint:'rgba(15,8,12,.32)',post:'#2e241b',glow:'255,214,140',fog:'#1f1814',lila:'#c3a3f5',brz:'#8a6a3a',brzD:'#5e4524',fl:['#3f4a2c','#4a3f2b','#45532f','#504b2f'],fur:'rgba(0,0,0,.28)',fen:'rgba(20,14,10,.55)',shw:'#9a8f7a',shr:'#55575a',trk:'#6e4630',pk:'#435230',pa:'#5e4b35',rd:'#4a3c2e',hw:['#8c7b62','#7d6a52','#9a8a70','#6f6a5c','#86705a'],rf:'#4a3d31',cor:'#a8987c',win:'#2a201a',lit:'#e9b860'}
+             :{dark,vig:'rgba(70,45,20,.32)',gr:'#97a267',so:'#8a6a45',soD:'#6c5134',dig:'#ad8a5c',wa:'#6f93a8',fd:'#a68559',fg:'#7d9853',fg2:'#8aa65e',ct:'#f0e6d0',cl:'#d5c6a5',cr:'#b0a081',wd:'#b88a52',gh:'rgba(90,60,20,.5)',lb:'rgba(20,13,11,.92)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#5d783c',tr2:'#6d8946',tk:'#5e4229',sh:'rgba(60,40,20,.22)',rain:'rgba(90,70,50,.45)',tint:'rgba(80,55,30,.16)',post:'#4a3b2c',glow:'255,226,160',fog:'#d9c8a0',lila:'#5d3f8f',brz:'#7a5a2e',brzD:'#4f3a1e',fl:['#a2a96f','#ad9263','#94a462','#b6a874'],fur:'rgba(70,50,30,.28)',fen:'rgba(90,68,42,.55)',shw:'#f1eadb',shr:'#9d9c95',trk:'#b07a52',pk:'#8e9c5e',pa:'#c4a676',rd:'#b0936a',hw:['#efe3c6','#e3cfa6','#d6be95','#eadbbd','#dcc7a2'],rf:'#9c8466',cor:'#f6eedb',win:'#5b4632',lit:'#5b4632'};
 }
 // Viñeta de los bordes: se dibuja una sola vez en una capa aparte y se reutiliza en cada cuadro (rinde mejor en equipos modestos).
 // Ya no hay cielo: el terreno cubre toda la pantalla y se esfuma a lo lejos.
@@ -69,6 +69,46 @@ function ghost(x0,y0,x1,y1,h){
   ctx.restore();
 }
 function flat(pts,fill,id){const s=pts.map(([x,y])=>P(x,y,0));poly(s,fill);grow(id,s);if(id)HP.push([id,s])}
+/* ---------- Torre de los Homenajes ----------
+   Fuste esbelto con aletas verticales que sale de la fachada de la Olímpica, nueve balcones (uno por franja de la
+   bandera) y una base en proa (el barco de los inmigrantes) con alas horizontales, según la reconstrucción del diseño original de Daniel Thul. La altura es de juego: unas 3,5 veces la Olímpica.
+   Se construye por etapas: sube el fuste, después aparecen los balcones y al final la bandera.
+   En la proa, la Alegoría de la Victoria de Zorrilla, que nunca se colocó: punteada en lila mientras falta (es el hueco de la saga 1930); en bronce si se coloca. */
+const TW={x0:-13.15,x1:-12.35,y0:-.4,y1:.4,H:15};
+function tower(p,conc,wood){
+  const pr=S.done.torre/OBI.torre.q,T=TW,sh=T.H*Math.min(1,pr/.8),c=pr>=1?conc:wood,fn={t:c.t,l:mix(c.l,'#000000',.15),r:mix(c.r,'#000000',.15)};
+  if(pr<1)ghost(T.x0,T.y0,T.x1,T.y1,T.H);
+  if(pr>0){
+    box(T.x0,T.y0,T.x1,T.y1,0,sh,c,'torre');
+    const fh=sh*.92;box(T.x1,-.3,T.x1+.24,-.18,0,fh,fn,'torre');box(T.x1,.18,T.x1+.24,.3,0,fh,fn,'torre');box(-12.81,T.y1,-12.69,T.y1+.24,0,fh,fn,'torre');
+    if(sh>5.3)box(T.x0-.15,-1.75,T.x1+.1,1.75,5.12,.16,fn,'torre');
+    const nb=pr>=1?9:Math.floor(Math.max(0,pr-.8)/.2*9.99);
+    for(let i=0;i<nb;i++)box(T.x0-.14,T.y0-.14,T.x1+.14,T.y1+.14,T.H*.6+i*T.H*.036,.08,c,'torre');
+    if(pr>=1){box(T.x0-.1,T.y0-.1,T.x1+.1,T.y1+.1,T.H,.35,conc,'torre');
+      const s=P(-12.75,0,T.H+.35),e=P(-12.75,0,T.H+3.2);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
+      ctx.fillStyle='#74acdf';ctx.fillRect(e[0],e[1],sc*1.3,sc*.8);ctx.fillStyle='#fff';ctx.fillRect(e[0],e[1]+sc*.27,sc*1.3,sc*.26)}
+  }
+  grow('torre',[P(T.x0,T.y0,0),P(T.x1,T.y1,T.H)]);
+}
+function prow(p,conc,wood,t){
+  const pr=S.done.torre/OBI.torre.q;if(pr<.3)return;
+  // Proa: bloque en cuña que sale de la base de la torre hacia el campo; era el pedestal de la escultura (reconstrucción de D. Thul).
+  const z0=3,z1=5.3,c=pr>=1?conc:wood,A=[-12.35,-.75],B=[-12.35,.75],C=[-10.85,0];
+  const F=[P(B[0],B[1],z0),P(C[0],C[1],z0),P(C[0],C[1],z1),P(B[0],B[1],z1)],Tp=[P(A[0],A[1],z1),P(C[0],C[1],z1),P(B[0],B[1],z1)];
+  poly(F,c.l);poly(Tp,c.t,hl==='torre'?PAL.sel:null,2);HP.push(['torre',F],['torre',Tp]);
+  if(pr<1)return;
+  // Alegoría de la Victoria (boceto de J. L. Zorrilla de San Martín): figura con túnica, en movimiento, con los dos brazos en alto.
+  const st=S.esc&&S.esc.st,b=P(-11.4,0,z1),k=sc*1.25,X=([x,y])=>[b[0]+x*k,b[1]+y*k];
+  const robe=[[-.24,0],[.06,0],[.34,-.06],[.4,-.34],[.2,-.6],[.16,-1.02],[.1,-1.22],[-.1,-1.22],[-.17,-.98],[-.13,-.56],[-.22,-.3]].map(X);
+  const arms=[[[-.11,-1.16],[-.4,-1.28],[-.33,-1.7]],[[.11,-1.16],[.38,-1.3],[.3,-1.72]]].map(a=>a.map(X)),head=X([-.02,-1.36]);
+  const draw=(fill,stroke,lw)=>{poly(robe,fill,stroke,lw);ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(lw,.1*k);ctx.lineCap='round';ctx.lineJoin='round';
+    for(const a of arms){ctx.beginPath();a.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}
+    ctx.lineWidth=lw;ctx.beginPath();ctx.arc(head[0],head[1],.11*k,0,6.283);if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.stroke()};
+  ctx.save();
+  if(st==='puesta'){ctx.setLineDash([]);draw(p.brz,p.brzD,1);ctx.strokeStyle=p.brz;ctx.lineWidth=.08*k;for(const a of arms){ctx.beginPath();a.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}}
+  else{ctx.globalAlpha=RM.matches?.9:.7+.3*Math.sin(t/700);ctx.setLineDash([3,3]);draw(p.dark?'rgba(195,163,245,.14)':'rgba(93,63,143,.12)',p.lila,2)}
+  ctx.restore();
+}
 /* ---------- el estadio en óvalo ----------
    Planta elíptica con cuatro tribunas independientes (FIFA). Por fuera, una fachada continua; por dentro, un hueco
    con portones en cada esquina: esas esquinas son la obra "Accesos". El óvalo es una superelipse (lados algo rectos,
@@ -327,7 +367,7 @@ export function draw(t){
   for(let k=0;k<ng;k++){const x=-13+26*hsh(k*7.3+1),y=-13+26*hsh(k*3.7+9);items.push([x+y,()=>goat(x,y,k,t)])}
   if(S.ph!=='intro'&&dateOf(S.d).getDay()===0)for(let k=0;k<18;k++){const a=k<10,x=a?-9+k*2+hsh(k)*.8:17.9+hsh(k)*.5,y=a?17.9+hsh(k+3)*.5:-8+(k-10)*2+hsh(k+5)*.8;items.push([x+y,()=>person(x,y,k)])}
   for(const[x,y]of LAMPS)items.push([x+y+.5,()=>lamp(x,y,S.refl&&S.tur>1)]);
-  items.push([-12.75,()=>{const pr=S.done.torre/OBI.torre.q,hh=9.5;if(pr>0)box(-13.4,-.7,-12.1,.7,0,hh*pr,pr>=1?conc:wood,'torre');if(pr<1)ghost(-13.4,-.7,-12.1,.7,hh);else{box(-13.6,-.9,-11.9,.9,hh,.4,conc,'torre');const s=P(-12.75,0,hh+.4),e=P(-12.75,0,hh+3);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();ctx.fillStyle='#74acdf';ctx.fillRect(e[0],e[1],sc*1.3,sc*.8);ctx.fillStyle='#fff';ctx.fillRect(e[0],e[1]+sc*.27,sc*1.3,sc*.26)}grow('torre',[P(-13.4,-.7,0),P(-12.1,.7,hh)])}]);
+  items.push([-12.75,()=>tower(p,conc,wood)],[-9.6,()=>prow(p,conc,wood,t)]);
   // Tribunas: cada tramo es un elemento con su profundidad; lo que falta construir se ve como contorno punteado.
   for(const id in SEG){const pr=S.done[id]/OBI[id].q,c=pr>=1?conc:wood;
     for(const sg of SEG[id])items.push([sg.key,()=>{if(pr>0)prism(sg.q,0,sg.h*pr,c,id);else{const g=sg.q.map(([x,y])=>P(x,y,0)),u=sg.q.map(([x,y])=>P(x,y,sg.h));grow(id,[...g,...u]);HP.push([id,g],[id,u])}}]);
@@ -349,7 +389,7 @@ export function draw(t){
   ctx.drawImage(VG,0,0,W,H);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
   const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
-  for(const o of OB){if(!vis(o))continue;if(o.id==='tierra'&&tp>=1&&S.sel!=='tierra')continue;if(o.id==='campo'&&tp<1)continue;if(o.id==='tierra'&&tp>=1)continue;if(showL(o)){const a=AN[o.id];label(o.id,a[0],a[1],o.id==='torre'?9.5*Math.max(.1,S.done.torre/OBI.torre.q)+1:a[2],t)}}
+  for(const o of OB){if(!vis(o))continue;if(o.id==='tierra'&&tp>=1&&S.sel!=='tierra')continue;if(o.id==='campo'&&tp<1)continue;if(o.id==='tierra'&&tp>=1)continue;if(showL(o)){const a=AN[o.id];label(o.id,a[0],a[1],o.id==='torre'?TW.H*Math.max(.1,Math.min(1,S.done.torre/OBI.torre.q/.8))+1:a[2],t)}}
 }
 function mix(a,b,f){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*Math.min(1,f)).toString(16).padStart(2,'0')).join('')}
 const pip=(x,y,g)=>{let c=false;for(let i=0,j=g.length-1;i<g.length;j=i++){const[a,b]=g[i],[e,f]=g[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c};

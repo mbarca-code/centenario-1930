@@ -1,5 +1,5 @@
 // Interfaz: paneles, diálogos y avisos. Lee el estado de sim.js y llama a sus acciones.
-import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST} from './config.js';
+import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,HUECOS} from './config.js';
 import {setInsets,camPan,camZoom,camHome} from './render.js';
 import {S,setS,hooks,fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData} from './sim.js';
 const q=s=>document.querySelector(s);
@@ -111,6 +111,7 @@ function vals(){
 }
 export function bind(){
   const V=vals();
+  const lb=q('[data-a=libreta]');if(lb&&lb.hidden!==!S.erre)lb.hidden=!S.erre;
   for(const e of document.querySelectorAll('[data-k]')){const v=V[e.dataset.k];if(v!==undefined&&e.textContent!==v)e.textContent=v}
   for(const e of document.querySelectorAll('[data-w]')){const v=V[e.dataset.w];if(v!==undefined)e.style.width=v}
   for(const e of document.querySelectorAll('[data-h]')){const v=V[e.dataset.h];if(v!==undefined&&e._h!==v){e._h=v;e.innerHTML=v}}
@@ -134,7 +135,7 @@ function buildList(){
 function buildDet(){
   const o=OBI[S.sel],id=o.id;
   const calc=o.mat?`<details><summary>¿Cuántos materiales faltan?</summary>${Object.keys(o.mat==='h'?REC:DREN).map(k=>`<p data-k="calc_${id}_${k}"></p>`).join('')}</details>`:'';
-  q('#det').innerHTML=`<h2>${o.n}</h2><p class="hist">${o.h}</p>
+  q('#det').innerHTML=`<h2>${o.n}</h2><p class="hist">${o.h}</p>${o.saga?`<p class="sagap">${SAGA}${o.saga}</p>`:''}
    <span class="bar big"><i data-w="w_${id}"></i></span>
    <p><b data-k="p_${id}"></b> · <span data-k="q_${id}"></span></p>
    <p class="st" data-k="s_${id}" data-cls="st_${id}"></p>
@@ -152,6 +153,8 @@ function tab(t){
 }
 
 export function select(id){S.sel=id;buildDet();tab('obras');if(innerWidth<=760&&app.classList.contains('folded'))fold(false);dirty=true}
+// Sello de lo que viene de la saga de libros 1930 (ficción), para no confundirlo con la historia.
+const SAGA='<span class="saga" title="Ficción tomada de la saga de libros 1930">Saga 1930</span>';
 export function toast(m,k=''){const el=document.createElement('div');el.className='toast '+k;el.textContent=m;const box=q('#toasts');box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.remove(),5200)}
 // Paneles plegables y encuadre del estadio en el área libre de la pantalla.
 const app=q('#app');
@@ -166,6 +169,7 @@ function uact(a,x,y){
   if(a==='fold'){fold(!app.classList.contains('folded'));return}
   if(a==='cam'){if(x==='in')camZoom(1.3,undefined,undefined,false);else if(x==='out')camZoom(1/1.3,undefined,undefined,false);else camHome();return}
   if(a==='about'){show(`<button class="x" data-a="close" aria-label="Cerrar">×</button>`+q('#about').innerHTML+SIG,true,'about');return}
+  if(a==='libreta'){libreta();return}
   if(a==='close'){hide();return}
   if(a==='tab'){tab(x);return}
   if(a==='sel'){select(x);return}
@@ -173,7 +177,7 @@ function uact(a,x,y){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;uact(b.dataset.a,b.dataset.x,b.dataset.y)});
 // Escape cierra los diálogos que solo informan (Acerca del juego, cómo funciona la semana).
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden&&['about','ciclo'].includes(card.dataset.m)){hide();dirty=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden&&['about','ciclo','libreta'].includes(card.dataset.m)){hide();dirty=true}});
 document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input')||S.ph!=='play'||S.ev||!modal.hidden)return;if(e.key===' '&&!e.target.closest('button')){e.preventDefault();
   if(S.ciclo&&S.fase==='plan')uact('semana');else if(!S.ciclo||S.fase==='run')uact('sp',S.sp?0:S.spPrev||1)}});
 
@@ -182,6 +186,16 @@ document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input,sele
   const m={ArrowLeft:[90,0],ArrowRight:[-90,0],ArrowUp:[0,90],ArrowDown:[0,-90]}[e.key];
   if(m){e.preventDefault();camPan(m[0],m[1],false)}else if(e.key==='+'||e.key==='=')camZoom(1.3,undefined,undefined,false);else if(e.key==='-')camZoom(1/1.3,undefined,undefined,false);else if(e.key==='0')camHome()});
 /* ---------- diálogos ---------- */
+// Libreta de Erre (capa de la saga): los cuatro huecos de 1930 y cómo va cada uno en esta partida.
+function huecoSt(id){
+  if(id==='esc'){const e=S.esc;if(e&&e.st==='puesta')return['ok','Reparado: la escultura está en la proa'];if(e&&e.st==='enc')return['run',`En camino: llega el ${fsh(e.u)}`];if(e&&e.st==='no')return['no','Quedó como en 1930'];return['run','Pista: terminá la Torre de los Homenajes']}
+  return['','Sin pistas todavía'];
+}
+function libreta(){
+  show(`<button class="x" data-a="close" aria-label="Cerrar">×</button><span class="kick">Libreta</span>${SAGA}<h2 id="mt">Los huecos de Erre</h2>
+  <p>Cuatro cosas que pudieron pasar en 1930 y no pasaron. Algunas se pueden reparar desde la obra.</p>
+  <ol class="huecos">${HUECOS.map(h=>{const[k,t]=huecoSt(h.id);return`<li data-s="${k}"><b>${h.t}</b><span>${h.d}</span><em>${t}</em></li>`}).join('')}</ol>`,false,'libreta');
+}
 const card=q('#card'),modal=q('#modal');
 function show(html,wide,m=''){card.dataset.m=m;card.className='card'+(wide?' wide':'');card.innerHTML=html;modal.hidden=false;card.scrollTop=0;const f=card.querySelector('button');if(f)f.focus({preventScroll:true})}
 function hide(){modal.hidden=true}
@@ -214,7 +228,7 @@ function openCiclo(){
 }
 function openEv(id){
   const e=EV[id];if(!e){hide();return}
-  show(`<span class="kick">${e.les?'Nueva etapa':fdate(Math.min(S.d,INAU))}</span><h2 id="mt">${e.t}</h2>${e.les?`<div>${e.b}</div>`:`<p>${e.b}</p>`}<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-a="ch" data-x="${i}"><b>${o.t}</b>${o.d?`<span>${o.d}</span>`:''}</button>`).join('')}</div>`);
+  show(`<span class="kick">${e.les?'Nueva etapa':fdate(Math.min(S.d,INAU))}</span>${e.saga?SAGA:''}<h2 id="mt">${e.t}</h2>${e.les||e.html?`<div>${e.b}</div>`:`<p>${e.b}</p>`}<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-a="ch" data-x="${i}"><b>${o.t}</b>${o.d?`<span>${o.d}</span>`:''}</button>`).join('')}</div>`);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[data-a=start],[data-a=again],[data-a=copy],[data-a=parteok]');if(!b)return;if(b.dataset.a==='start'&&S.ph!=='intro')return;e.stopPropagation();
   const a=b.dataset.a;

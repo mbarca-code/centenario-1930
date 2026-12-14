@@ -28,7 +28,7 @@ function play(seed,bot){
   setS(fresh(seed));begin(MODO!=='libre',CICLO);
   let guard=0;
   while(S.ph==='play'&&guard++<5000){
-    if(S.ev){const e=EV[S.ev];choose(Math.min(bot.choice,e.o.length-1));continue}
+    if(S.ev){const e=EV[S.ev];choose(e.saga?e.o.length-1:Math.min(bot.choice,e.o.length-1));continue}
     if(!CICLO){decide(bot);tick();continue}
     // Ciclo semanal: el bot decide solo al planificar; la semana corre sola; el parte se responde siempre con la primera opción.
     if(S.fase==='plan'){decide(bot);act('semana')}

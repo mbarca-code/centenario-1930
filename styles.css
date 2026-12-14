@@ -247,3 +247,16 @@ details p{font-size:14px}
 .fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px}
 .fg ul{margin:0;padding-left:1.1em;font-size:15px}.fg li{margin:4px 0}.fg a{color:inherit}
 @media(max-width:800px){.fg{grid-template-columns:minmax(0,1fr)}}
+.toast.saga{border-color:var(--lila);background:var(--lilabg)}
+.saga{display:inline-block;margin:0 0 10px 6px;font:700 11px/1.3 var(--deco);text-transform:uppercase;letter-spacing:.12em;color:var(--lila);border:1px solid var(--lila);border-radius:2px;padding:4px 8px 3px;vertical-align:top}
+.sagap{font-size:15px;color:var(--ink);background:var(--lilabg);border-left:3px solid var(--lila);border-radius:var(--r);padding:8px 10px}
+.sagap .saga{margin:0 8px 4px 0}
+.about.libreta{border-color:rgba(195,163,245,.7);color:#c3a3f5}.about.libreta[hidden]{display:none}
+.card blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--lila);background:var(--lilabg);font-style:italic}
+.huecos{list-style:none;padding:0;margin:14px 0 4px;display:grid;gap:10px;counter-reset:h}
+.huecos li{counter-increment:h;border:1px solid var(--line);border-left:3px solid var(--lila);border-radius:var(--r);padding:10px 12px 10px 42px;position:relative;display:grid;gap:3px}
+.huecos li::before{content:counter(h,lower-alpha) ")";position:absolute;left:14px;top:10px;font:700 15px/1.3 var(--deco);color:var(--lila)}
+.huecos li span{color:var(--mute);font-size:15px}
+.huecos li em{font-style:normal;font:700 12px/1.3 var(--deco);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.huecos li[data-s=ok] em{color:var(--ok)}.huecos li[data-s=run] em{color:var(--lila)}
+@media(max-width:420px){.org{gap:6px}.about{padding:6px 7px;letter-spacing:.03em;font-size:11px}.l1930{height:26px}}

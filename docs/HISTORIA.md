@@ -26,6 +26,11 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 | Colombes y Amsterdam son las cabeceras: Colombes al norte, Amsterdam al sur | ubicación de las tribunas | FIFA (cabeceras); sitio oficial del Estadio Centenario (norte y sur) |
 | Olímpica y América son los laterales: Olímpica al este, América al oeste | ubicación de las tribunas | Wikipedia (texto del artículo; un pie de foto del mismo artículo da otros puntos cardinales: confirmar con un plano) |
 | La Torre de los Homenajes se levanta sobre la tribuna Olímpica; mide 100 metros | torre | FIFA (ubicación); Ministerio de Educación y Cultura, 2025 (altura) |
+| La torre tiene nueve balcones, que representan las nueve franjas de la bandera | balcones del dibujo, ficha de la torre y aviso al terminarla | Ministerio de Educación y Cultura, 2025; FIFA |
+| La base de la torre alude a la llegada de los inmigrantes en barco (el MEC la describe como proa de barco con alas de avión; FIFA, como timón) | base en proa del dibujo y ficha de la torre | Ministerio de Educación y Cultura, 2025; FIFA |
+| La proa de la torre fue pensada por Scasso como pedestal de una escultura de José Luis Zorrilla de San Martín, la *Alegoría de la Victoria* (Scasso la llamaba "la estatua de un atleta"), de unos 9 metros. Aparecía en la maqueta presentada en enero de 1930 y en las medallas conmemorativas del Mundial. Nunca se colocó, por tiempo y presupuesto | escultura en la proa (punteada mientras falta), ficha de la torre y decisión "La proa vacía" | Publicaciones de Zorrilla Subastas (boceto en bronce rematado) y del arquitecto Daniel Thul (pixelarq, reconstrucción virtual del diseño original), vistas a través de un resumen de Google que Manuel compartió el 14/12/2026, más las imágenes del boceto y de la reconstrucción. Coincide con *1930: El origen*. Conviene confirmar con una fuente primaria (la maqueta o la medalla) |
+| El boceto muestra una figura femenina con túnica, en movimiento y con los dos brazos en alto | forma de la escultura en el dibujo | foto del boceto en bronce (Zorrilla Subastas) |
+| En 1946 hubo un concurso para colocar otra escultura en la proa (lo ganó Máximo Alberto Lamela con "El Homenaje"), que tampoco se concretó | no aparece todavía | Daniel Thul, según el mismo resumen de Google; sin confirmar |
 | El campo de juego quedó por debajo del nivel de la calle y una tribuna se apoyó en una pendiente | todavía no se dibuja | FIFA |
 | Asistencia del partido inaugural (18 de julio de 1930, Uruguay-Perú): 57.735 personas. Es asistencia, no capacidad | no aparece; sirve para comparar con las capacidades de juego | FIFA |
 | El terreno era el "Campo Chivero": un descampado donde pastaban las chivas de las chacras vecinas | chivas en el terreno al empezar, chacras alrededor del mapa | ESPN (citando *La crónica celeste*, de Luis Prats); novela *1930: El origen* (fuente secundaria) |
@@ -57,11 +62,21 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 - **Capacidad en 1930:** ninguna fuente da una cifra. Las capacidades por tribuna del juego (90.000 lugares en total) son valores de juego.
 - **Puntos cardinales de los laterales:** Wikipedia se contradice entre el texto y un pie de foto.
 
+## De la saga 1930 (ficción)
+
+Elementos tomados de la saga de libros *1930* (Desafío Profundo). No son hechos históricos: en el juego llevan el sello lila **Saga 1930** para que no se confundan con la historia.
+
+| Elemento | Dónde aparece en el juego | De dónde sale |
+|---|---|---|
+| Erre, un viajero del tiempo que viaja a través de fotografías y repara "huecos" del pasado | carta "Un sobre sin remitente" (día 6) y libreta de Erre | Ana Solari, *1930: El origen*. La carta del juego es un texto nuevo, no una cita de la novela |
+| Los cuatro huecos de 1930 que anota Erre: el partido por el tercer puesto, la escultura de Zorrilla, el arco del Field de Pocitos y la ausencia de Alemania | libreta de Erre | *1930: El origen*. Los hechos de fondo (sin tercer puesto, sin Alemania, primer gol en Pocitos) se documentan con fuente histórica cuando el juego los use (pasos 3 y 4) |
+| Colocar la escultura es "reparar un hueco del pasado", como hace Erre | decisión "La proa vacía" y aviso al colocarla | *1930: El origen* (idea ampliada por el juego). La escultura en sí es histórica: ver la tabla de hechos |
+
 ## Valores de juego (no históricos)
 
 Volumen de hormigón por obra, rendimiento por cuadrilla, precios, plazos de entrega exactos, capacidad por tribuna, probabilidades de lluvia, eventos aleatorios y sus efectos. Están en `src/config.js` y `src/sim.js`.
 
-En el estadio (`src/render.js`): las medidas del óvalo (una superelipse con lados algo rectos, para que entre el campo), el ancho de los huecos de las esquinas, la altura de las tribunas y de la torre. En el mapa: la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano.
+En el estadio (`src/render.js`): las medidas del óvalo (una superelipse con lados algo rectos, para que entre el campo), el ancho de los huecos de las esquinas, la altura de las tribunas y de la torre (unas 3,5 veces la Olímpica; a escala real, 100 metros no entrarían en la pantalla), la escultura simplificada a partir del boceto, y las alas de la proa tomadas de la reconstrucción de Daniel Thul. El costo de la escultura y los días de fundición y montaje están en `ESC`, en `src/config.js`. En el mapa: la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano.
 
 ## Contexto 2030 (para el Acto 2)
 

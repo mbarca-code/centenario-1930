@@ -1,5 +1,5 @@
 // Simulación pura: sin DOM. Se puede correr en el navegador o en Node (tools/sim.mjs).
-import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST} from './config.js';
+import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,ESC} from './config.js';
 
 export let S=null;
 export function setS(x){S=x}
@@ -8,14 +8,14 @@ const H={toast(){},changed(){},ev(){},end(){},parte(){}};
 export function hooks(h){Object.assign(H,h)}
 const toast=(m,k='')=>H.toast(m,k);
 function fresh(seed=(Math.random()*2147483647)|0){
-  return {v:3,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+  return {v:4,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
     // Ciclo semanal: fase 'plan' (tiempo detenido), 'run' (corre la semana) o 'parte' (resumen y reflexión).
     ciclo:false,fase:null,sem:null,parte:null,partes:[],dCash:0,dStrike:0,idleCash:0,idleStrike:0,idleFree:0,
     cash:200000,crews:4,tur:1,refl:false,wm:1,
     a:Object.fromEntries(OB.map(o=>[o.id,o.id==='tierra'?4:0])),done:Object.fromEntries(OB.map(o=>[o.id,0])),
     grow:0,sown:false,stock:{cem:0,hie:0,ari:0},ord:[],pm:{cem:1,hie:1,ari:1},pmu:{cem:0,hie:0,ari:0},lagx:0,lagu:0,
     loans:[],spent:{sal:0,mat:0,otr:0},don:0,fat:0,buf:[],strike:0,lonas:0,bonus:0,heat:0,safety:false,acc:0,bad:0,unpaid:false,
-    wx:[],sel:'tierra',ev:null,evq:[],next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
+    esc:null,erre:null,wx:[],sel:'tierra',ev:null,evq:[],next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
 }
 function rng(){let t=(S.seed=(S.seed+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function wxGen(n){while(S.wx.length<=n){const i=S.wx.length,pv=S.wx[i-1];let p=(MB[dateOf(i).getMonth()]??.2)+(pv&&pv.r?.12:0);p=Math.min(.9,p);S.wx.push({p:Math.round(p*100)/100,r:rng()<p})}}
@@ -85,6 +85,14 @@ const EV={
     const cand=OB.filter(o=>o.mat==='h'&&o.id!=='cim'&&S.done[o.id]>0).sort((a,b)=>S.done[b.id]-S.done[a.id])[0];
     if(cand&&rng()<.6){const lost=Math.min(S.done[cand.id],cand.q*.1);S.done[cand.id]-=lost;toast(`El cemento falló: hay que demoler ${n0(lost)} m³ de ${cand.n}.`,'bad');log('evento',`Inspección: se demolieron ${n0(lost)} m³ de ${cand.n}`)}
     else{toast('El cemento pasó la prueba.');log('evento','Inspección: el cemento barato pasó la prueba')}}}]},
+ // Capa de la saga 1930 (ficción): la escultura que en la novela nunca se colocó. Las opciones dependen del tiempo que queda.
+ escultura:{saga:1,t:'La proa vacía',
+  get b(){return `La torre está terminada, pero su proa, que Scasso pensó como pedestal, está vacía. Ahí iba la <i>Alegoría de la Victoria</i> de José Luis Zorrilla de San Martín: una figura de unos 9 metros, con túnica y los brazos en alto. En 1930 no se colocó. En la novela <i>1930: El origen</i>, es uno de los huecos del pasado que Erre quiere reparar. ${S.d+ESC.lag<=INAU?'Todavía estás a tiempo.':'Ya no llega a tiempo para el 18 de julio.'}`},
+  get o(){const no={t:'Dejar la proa vacía',d:'Como en 1930: no dio el tiempo y la plata no alcanzó.',f(){S.esc={st:'no',d:S.d}}};
+   return S.d+ESC.lag<=INAU?[{t:'Encargar la escultura',d:`Pagás ${M(ESC.p)}. La fundición tarda ${ESC.lag} días y el montaje frena la obra: rinde ${Math.round(ESC.pen*100)}% menos durante ${ESC.dias} días.`,f(){pay(ESC.p,'otr');S.esc={st:'enc',d:S.d,u:S.d+ESC.lag}}},no]:[no]}},
+ erre:{saga:1,html:1,t:'Un sobre sin remitente',
+  b:`Llegó a la obra un sobre a tu nombre. Adentro hay una fotografía de la Torre de los Homenajes terminada, aunque todavía no se empezó, y una carta escrita a mano:<blockquote>Me llaman Erre. Viajo en el tiempo a través de las fotografías y necesito tu ayuda. En 1930 quedaron huecos: cosas que pudieron pasar y no pasaron. Te dejo anotados cuatro. Algunos se pueden reparar desde esta obra; otros, tal vez no. Mirá bien a tu alrededor: el pasado deja pistas.</blockquote>`,
+  o:[{t:'Guardar el sobre en la libreta',d:'La libreta de Erre queda arriba, al lado de «Acerca del juego».',f(){S.erre={d:S.d}}}]},
  estufas:{t:'Últimos días',b:'Faltan tres días para la inauguración. Con el frío de julio, el hormigón fresco tarda en secarse. En 1930 se usaron estufas.',
   o:[{t:'Usar estufas para secar el hormigón',d:'$ 6.000. El hormigón avanza 30% más rápido hasta el 18 de julio.',f(){pay(6000,'otr');S.heat=INAU+1}},{t:'No usar estufas',d:'Sin costo.',f(){}}]}
 };
@@ -143,6 +151,7 @@ function onDone(o){
   if(o.id==='campo'){S.sown=true;pay(1500,'otr');toast('Drenaje terminado: se sembró el césped.');log('hito','Drenaje terminado; se sembró el césped')}
   else{toast(`Terminada: ${o.n}.${fr?` ${fr} cuadrilla${fr>1?'s':''} quedan libres.`:''}`);log('hito',`Terminada: ${o.n}`)}
   if(o.id==='cim'){if(S.guide&&!S.unl.all)queue('L5');queue('empresas')}
+  if(o.id==='torre'){const m='Dato histórico: la torre tiene nueve balcones, uno por cada franja de la bandera.';toast(m,'hist');log('historia',m);if(!S.esc)queue('escultura')}
 }
 function snap(){S.snap.push({d:S.d,fecha:fsh(S.d),avance:Object.fromEntries(OB.map(o=>[o.id,Math.round(pct(o)*100)])),caja:Math.round(S.cash),cuadrillas:S.crews,turnos:S.tur,stock:{cem:Math.round(S.stock.cem),hie:Math.round(S.stock.hie*10)/10,ari:Math.round(S.stock.ari)}})}
 
@@ -184,6 +193,8 @@ function tick(){
     if(rng()<wk*(.0004+S.fat*.00002)*(S.tur===3?1.6:1)*(S.safety?.5:1))accident()}
   if(S.ready<0&&allDone()){S.ready=d;toast('¡El estadio está terminado! Podés inaugurarlo cuando quieras.','hist');log('hito','Estadio terminado')}
   for(const h of HIST)if(h.d===d){toast(h.m,'hist');log('historia',h.m)}
+  if(!S.erre&&d>=6)queue('erre');
+  if(S.esc&&S.esc.st==='enc'&&d>=S.esc.u){S.esc.st='puesta';S.esc.d=d;buf(-ESC.pen,ESC.dias);toast('Saga 1930 · Llegó la Alegoría de la Victoria y se monta en la proa. Reparaste un hueco del pasado.','saga');log('saga','Se colocó la escultura de Zorrilla en la proa de la torre')}
   if(d===MUND){if(allDone())toast('Empieza el Mundial y el estadio está pronto. Le ganaste a 1930.','hist');else toast('Empieza el Mundial. Como en 1930, los primeros partidos se juegan en Pocitos y el Parque Central mientras sigue la obra.','hist');log('historia','13 de julio: empieza el Mundial')}
   if(d===8&&!S.guide&&!S.tips.a&&!S.ord.length){S.tips.a=1;toast('Mientras se excava, pensá en los materiales: el hierro tarda casi un mes en llegar.','tip')}
   if(!S.guide&&!S.tips.b&&S.done.tierra>OBI.tierra.q*.75&&!S.stock.cem&&!S.ord.some(o=>o.m==='cem')){S.tips.b=1;toast('La excavación va por el 75%. Los cimientos necesitan cemento, hierro y áridos.','tip')}
@@ -300,9 +311,9 @@ function end(){
 // Registro anónimo para el docente (evidencia NEV). Sin datos personales.
 function exportData(reflexion={}){
   const r=result();
-  return {juego:'Centenario 1930 · prototipo NEV',version:3,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
+  return {juego:'Centenario 1930 · prototipo NEV',version:4,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
     resultado:{nivel:r.tier,capacidad:r.cap,terminado:r.ready>=0?fsh(r.ready):null,costo_total:Math.round(r.total),intereses:Math.round(r.interest),
-      dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length},
+      dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length,escultura:S.esc?S.esc.st:null,sobre_erre:!!S.erre},
     reflexion,decisiones:S.log,semanal:S.snap,partes:S.partes};
 }
 

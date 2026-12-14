@@ -14,7 +14,7 @@ function loop(t){
   flush();draw(t);requestAnimationFrame(loop);
 }
 function start(data){
-  setS(data&&data.v===3&&data.done?data:fresh());
+  setS(data&&data.v===4&&data.done?data:fresh());
   setPick(select);initUI();requestAnimationFrame(loop);
 }
 // Acceso para pruebas automáticas (consola o Playwright): window.__game
