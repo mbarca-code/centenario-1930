@@ -43,8 +43,8 @@ ro.observe(cv);
 function palette(){const o=palette0();o.hwD=o.hw.map(c=>mix(c,'#000000',.2));o.corD=mix(o.cor,'#000000',.18);return o}
 function palette0(){
   const m=getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255];const dark=(+m[0]+ +m[1]+ +m[2])<300;
-  return dark?{dark,vig:'rgba(8,4,6,.55)',gr:'#4b5a34',so:'#4e3a28',soD:'#37281b',dig:'#6e5236',wa:'#56768c',fd:'#5f4a30',fg:'#4f6b34',fg2:'#5a783b',ct:'#dccfb2',cl:'#b4a688',cr:'#8e8167',wd:'#9c6d3c',gh:'rgba(235,188,72,.5)',lb:'rgba(20,13,11,.94)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#35462a',tr2:'#425633',tk:'#3e2c1c',sh:'rgba(0,0,0,.32)',rain:'rgba(225,210,185,.45)',tint:'rgba(15,8,12,.32)',post:'#2e241b',glow:'255,214,140',fog:'#1f1814',lila:'#c3a3f5',brz:'#8a6a3a',brzD:'#5e4524',fl:['#3f4a2c','#4a3f2b','#45532f','#504b2f'],fur:'rgba(0,0,0,.28)',fen:'rgba(20,14,10,.55)',shw:'#9a8f7a',shr:'#55575a',trk:'#6e4630',pk:'#435230',pa:'#5e4b35',rd:'#4a3c2e',hw:['#8c7b62','#7d6a52','#9a8a70','#6f6a5c','#86705a'],rf:'#4a3d31',cor:'#a8987c',win:'#2a201a',lit:'#e9b860'}
-             :{dark,vig:'rgba(70,45,20,.32)',gr:'#97a267',so:'#8a6a45',soD:'#6c5134',dig:'#ad8a5c',wa:'#6f93a8',fd:'#a68559',fg:'#7d9853',fg2:'#8aa65e',ct:'#f0e6d0',cl:'#d5c6a5',cr:'#b0a081',wd:'#b88a52',gh:'rgba(90,60,20,.5)',lb:'rgba(20,13,11,.92)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#5d783c',tr2:'#6d8946',tk:'#5e4229',sh:'rgba(60,40,20,.22)',rain:'rgba(90,70,50,.45)',tint:'rgba(80,55,30,.16)',post:'#4a3b2c',glow:'255,226,160',fog:'#d9c8a0',lila:'#5d3f8f',brz:'#7a5a2e',brzD:'#4f3a1e',fl:['#a2a96f','#ad9263','#94a462','#b6a874'],fur:'rgba(70,50,30,.28)',fen:'rgba(90,68,42,.55)',shw:'#f1eadb',shr:'#9d9c95',trk:'#b07a52',pk:'#8e9c5e',pa:'#c4a676',rd:'#b0936a',hw:['#efe3c6','#e3cfa6','#d6be95','#eadbbd','#dcc7a2'],rf:'#9c8466',cor:'#f6eedb',win:'#5b4632',lit:'#5b4632'};
+  return dark?{dark,warn:'#ebbc48',vig:'rgba(8,4,6,.55)',gr:'#4b5a34',so:'#4e3a28',soD:'#37281b',dig:'#6e5236',wa:'#56768c',fd:'#5f4a30',fg:'#4f6b34',fg2:'#5a783b',ct:'#dccfb2',cl:'#b4a688',cr:'#8e8167',wd:'#9c6d3c',gh:'rgba(235,188,72,.5)',lb:'rgba(20,13,11,.94)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#35462a',tr2:'#425633',tk:'#3e2c1c',sh:'rgba(0,0,0,.32)',rain:'rgba(225,210,185,.45)',tint:'rgba(15,8,12,.32)',post:'#2e241b',glow:'255,214,140',fog:'#1f1814',lila:'#c3a3f5',brz:'#8a6a3a',brzD:'#5e4524',fl:['#3f4a2c','#4a3f2b','#45532f','#504b2f'],fur:'rgba(0,0,0,.28)',fen:'rgba(20,14,10,.55)',shw:'#9a8f7a',shr:'#55575a',trk:'#6e4630',pk:'#435230',pa:'#5e4b35',rd:'#4a3c2e',hw:['#8c7b62','#7d6a52','#9a8a70','#6f6a5c','#86705a'],rf:'#4a3d31',cor:'#a8987c',win:'#2a201a',lit:'#e9b860'}
+             :{dark,warn:'#ebbc48',vig:'rgba(70,45,20,.32)',gr:'#97a267',so:'#8a6a45',soD:'#6c5134',dig:'#ad8a5c',wa:'#6f93a8',fd:'#a68559',fg:'#7d9853',fg2:'#8aa65e',ct:'#f0e6d0',cl:'#d5c6a5',cr:'#b0a081',wd:'#b88a52',gh:'rgba(90,60,20,.5)',lb:'rgba(20,13,11,.92)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#5d783c',tr2:'#6d8946',tk:'#5e4229',sh:'rgba(60,40,20,.22)',rain:'rgba(90,70,50,.45)',tint:'rgba(80,55,30,.16)',post:'#4a3b2c',glow:'255,226,160',fog:'#d9c8a0',lila:'#5d3f8f',brz:'#7a5a2e',brzD:'#4f3a1e',fl:['#a2a96f','#ad9263','#94a462','#b6a874'],fur:'rgba(70,50,30,.28)',fen:'rgba(90,68,42,.55)',shw:'#f1eadb',shr:'#9d9c95',trk:'#b07a52',pk:'#8e9c5e',pa:'#c4a676',rd:'#b0936a',hw:['#efe3c6','#e3cfa6','#d6be95','#eadbbd','#dcc7a2'],rf:'#9c8466',cor:'#f6eedb',win:'#5b4632',lit:'#5b4632'};
 }
 // Viñeta de los bordes: se dibuja una sola vez en una capa aparte y se reutiliza en cada cuadro (rinde mejor en equipos modestos).
 // Ya no hay cielo: el terreno cubre toda la pantalla y se esfuma a lo lejos.
@@ -274,6 +274,40 @@ function shed(h){
   box(h.x0,h.y0,h.x1,h.y1,0,h.h,{t:p.shr,l:p.shw,r:mix(p.shw,'#000000',.2)});
   const c=(h.y0+h.y1)/2;poly([P(h.x1,c-.3,0),P(h.x1,c+.3,0),P(h.x1,c+.3,h.h*.7),P(h.x1,c-.3,h.h*.7)],p.win);
 }
+// Oficina de obra: casilla de madera de dos aguas en el obrador, del lado de la América, con un cartel siempre visible.
+// Al tocarla se abre la gestión de la obra. Su lugar y su forma son valores de juego.
+const OFI={x0:15.3,y0:-2.6,x1:17.9,y1:.9,h:1.5};
+let ofiOpen=false,ofiAl=false;export function setOfi(on){ofiOpen=on}
+// Aviso sobre la oficina (cuadrillas sin obra o material por agotarse): lo decide la interfaz.
+export function setOfiAlert(on){ofiAl=on}
+// Dónde quedó, en pantalla, la etiqueta de la obra elegida: la ficha chica se ancla ahí.
+export const ANC={id:null,x:0,y:0};
+function office(){
+  const p=PAL,o=OFI,wd={t:p.wd,l:mix(p.wd,'#000000',.12),r:mix(p.wd,'#000000',.3)};
+  box(o.x0,o.y0,o.x1,o.y1,0,o.h,wd,'ofi');
+  const cy=(o.y0+o.y1)/2,rz=o.h+.9,rf=p.dark?'#5a3b25':'#7c5434';
+  const R1=[P(o.x1+.15,o.y0-.15,o.h),P(o.x1+.15,o.y1+.15,o.h),P((o.x0+o.x1)/2,o.y1+.15,rz),P((o.x0+o.x1)/2,o.y0-.15,rz)];
+  const G=[P(o.x0-.15,o.y1+.15,o.h),P(o.x1+.15,o.y1+.15,o.h),P((o.x0+o.x1)/2,o.y1+.15,rz)];
+  poly(G,wd.l);poly(R1,rf,ofiOpen||hl==='ofi'?PAL.sel:null,2);HP.push(['ofi',R1],['ofi',G]);
+  poly([P(o.x1,cy-.35,0),P(o.x1,cy+.35,0),P(o.x1,cy+.35,o.h*.72),P(o.x1,cy-.35,o.h*.72)],p.win);
+  for(const y of [o.y0+.5,o.y1-.5])poly([P(o.x1,y-.25,.6),P(o.x1,y+.25,.6),P(o.x1,y+.25,1.1),P(o.x1,y-.25,1.1)],p.dark?p.lit:'#3b2c20');
+  grow('ofi',[...R1,...G,P(o.x0,o.y0,0),P(o.x1,o.y1,0)]);
+}
+// Cartel de la oficina: placa Art Deco con letra dorada, como las etiquetas de las obras pero fija.
+function ofiSign(){
+  const o=OFI,on=ofiOpen;ctx.font=`700 ${Math.max(11,Math.min(13,sc*.7))}px "Josefin Sans",sans-serif`;if('letterSpacing' in ctx)ctx.letterSpacing='1px';
+  const txt='OFICINA DE OBRA',w=ctx.measureText(txt).width+34,h=26;let[sx,sy]=P((o.x0+o.x1)/2,(o.y0+o.y1)/2,o.h+1.2);sy-=h/2+6;
+  if(sx<-w||sx>W+w||sy<-h||sy>H+h){if('letterSpacing' in ctx)ctx.letterSpacing='0px';return}
+  ctx.fillStyle=on?PAL.sel:PAL.lb;ctx.fillRect(sx-w/2,sy-h/2,w,h);ctx.strokeStyle=on?'#1c1305':PAL.lr;ctx.lineWidth=1;ctx.strokeRect(sx-w/2+2.5,sy-h/2+2.5,w-5,h-5);
+  ctx.fillStyle=on?'#1c1305':PAL.li;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,sx+7,sy+1);
+  // ícono: un plano enrollado (rombo con línea)
+  const ix=sx-w/2+13;ctx.beginPath();ctx.moveTo(ix,sy-5);ctx.lineTo(ix+5,sy);ctx.lineTo(ix,sy+5);ctx.lineTo(ix-5,sy);ctx.closePath();ctx.stroke();
+  ctx.strokeStyle=on?'#1c1305':PAL.li;ctx.stroke();
+  if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+  if(ofiAl&&!on){const bx=sx-w/2,by=sy-h/2;ctx.fillStyle=PAL.warn;ctx.beginPath();ctx.arc(bx,by,10,0,7);ctx.fill();ctx.strokeStyle='#1c1305';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#1c1305';ctx.font='800 13px Mulish,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',bx,by+1)}
+  LB.push(['ofi',sx-w/2,sy-h/2,sx+w/2,sy+h/2]);
+}
 // Pila de tablones y tirantes.
 function timber(x,y){if(!onS(x,y))return;const c={t:PAL.wd,l:mix(PAL.wd,'#000000',.15),r:mix(PAL.wd,'#000000',.3)};box(x,y,x+1.4,y+.7,0,.3,c);box(x+.15,y+.08,x+1.25,y+.62,.3,.25,c)}
 // Grúa de celosía: torre fina con zigzag y una pluma inclinada.
@@ -311,6 +345,7 @@ function label(id,x,y,z,t){
   ctx.fillStyle=on?PAL.sel:PAL.lb;ctx.fillRect(sx-w/2,sy-h/2,w,h);
   ctx.strokeStyle=on?'#1c1305':PAL.lr;ctx.lineWidth=1;ctx.strokeRect(sx-w/2+2.5,sy-h/2+2.5,w-5,h-5);
   ctx.fillStyle=on?'#1c1305':PAL.li;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,sx,sy+1.5);if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+  if(on){ANC.id=id;ANC.x=sx;ANC.y=sy-h/2}
   LB.push([id,sx-w/2,sy-h/2,sx+w/2,sy+h/2]);
 }
 let drops=[];
@@ -320,7 +355,7 @@ export function draw(t){
   const dt=Math.min(100,t-lastT);lastT=t;const e=Math.min(1,dt/90);for(const k of['x','y','z'])cam[k]+=(camT[k]-cam[k])*e;
   sc=sb*cam.z;
   if(!PAL||t-palT>1500){PAL=palette();palT=t}
-  const p=PAL;HB={};LB=[];HP=[];hl=S.sel;
+  const p=PAL;HB={};LB=[];HP=[];hl=S.sel;ANC.id=null;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   layers(p);ctx.fillStyle=p.fog;ctx.fillRect(0,0,W,H);fields(p);
   hl=null;
@@ -361,6 +396,7 @@ export function draw(t){
   for(const h of HOUSES)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>house(h)]);
   for(const h of OHOUSES)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>house(h)]);
   for(const h of SHEDS)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>shed(h)]);
+  items.push([(OFI.x0+OFI.x1+OFI.y0+OFI.y1)/2,()=>office()]);
   for(const[x,y]of TIMBER)items.push([x+y+1,()=>timber(x,y)]);
   for(const[x,y]of DERR)items.push([x+y,()=>derrick(x,y)]);
   const ng=tp<.85?Math.ceil(10*(1-tp/.85)):0;
@@ -389,6 +425,7 @@ export function draw(t){
   ctx.drawImage(VG,0,0,W,H);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
   const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
+  ofiSign();
   for(const o of OB){if(!vis(o))continue;if(o.id==='tierra'&&tp>=1&&S.sel!=='tierra')continue;if(o.id==='campo'&&tp<1)continue;if(o.id==='tierra'&&tp>=1)continue;if(showL(o)){const a=AN[o.id];label(o.id,a[0],a[1],o.id==='torre'?TW.H*Math.max(.1,Math.min(1,S.done.torre/OBI.torre.q/.8))+1:a[2],t)}}
 }
 function mix(a,b,f){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*Math.min(1,f)).toString(16).padStart(2,'0')).join('')}
@@ -413,7 +450,7 @@ cv.addEventListener('pointermove',e=>{
   if(drag){camPan(q[0]-pt.p[0],q[1]-pt.p[1]);cv.style.cursor='grabbing'}pt.p=q;
 });
 const up=e=>{const pt=PT.get(e.pointerId);if(!pt)return;PT.delete(e.pointerId);if(PT.size<2)pinch=0;
-  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id&&vis(OBI[id]))onPick(id)}
+  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}
   if(PT.size===0){drag=false;cv.style.cursor='grab'}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(!S||S.ph==='intro')return;e.preventDefault();const q=loc(e);camZoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),q[0],q[1])},{passive:false});

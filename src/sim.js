@@ -92,7 +92,7 @@ const EV={
    return S.d+ESC.lag<=INAU?[{t:'Encargar la escultura',d:`Pagás ${M(ESC.p)}. La fundición tarda ${ESC.lag} días y el montaje frena la obra: rinde ${Math.round(ESC.pen*100)}% menos durante ${ESC.dias} días.`,f(){pay(ESC.p,'otr');S.esc={st:'enc',d:S.d,u:S.d+ESC.lag}}},no]:[no]}},
  erre:{saga:1,html:1,t:'Un sobre sin remitente',
   b:`Llegó a la obra un sobre a tu nombre. Adentro hay una fotografía de la Torre de los Homenajes terminada, aunque todavía no se empezó, y una carta escrita a mano:<blockquote>Me llaman Erre. Viajo en el tiempo a través de las fotografías y necesito tu ayuda. En 1930 quedaron huecos: cosas que pudieron pasar y no pasaron. Te dejo anotados cuatro. Algunos se pueden reparar desde esta obra; otros, tal vez no. Mirá bien a tu alrededor: el pasado deja pistas.</blockquote>`,
-  o:[{t:'Guardar el sobre en la libreta',d:'La libreta de Erre queda arriba, al lado de «Acerca del juego».',f(){S.erre={d:S.d}}}]},
+  o:[{t:'Guardar el sobre en la libreta',d:'La libreta de Erre queda en los Cuadernos, arriba, junto al Libro de obra.',f(){S.erre={d:S.d}}}]},
  estufas:{t:'Últimos días',b:'Faltan tres días para la inauguración. Con el frío de julio, el hormigón fresco tarda en secarse. En 1930 se usaron estufas.',
   o:[{t:'Usar estufas para secar el hormigón',d:'$ 6.000. El hormigón avanza 30% más rápido hasta el 18 de julio.',f(){pay(6000,'otr');S.heat=INAU+1}},{t:'No usar estufas',d:'Sin costo.',f(){}}]}
 };
@@ -100,16 +100,16 @@ const LES=(t,b,li,k)=>({t,b:`${b}<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>
 EV.L2=LES('Etapa 2 · Los materiales','La excavación avanza. Antes de volcar hormigón tiene que haber materiales en la obra.',
  ['Receta: 1 m³ de hormigón armado lleva 7 bolsas de cemento, 0,9 m³ de arena y pedregullo y 60 kg de hierro.','Cada material tarda distinto: los áridos 2 días, el cemento 6 (viene de Buenos Aires) y el hierro 28 (es importado).','Los cimientos llevan 1.800 m³ de hormigón. ¿Cuánto cemento es eso? En la ficha de cada obra podés comprobar tu cálculo.'],'mats');
 EV.L3=LES('Etapa 3 · Hormigón, lluvia y turnos','La excavación pasó la mitad. Cuando termine se podrán hacer los cimientos y el drenaje del campo: preparate.',
- ['Con lluvia no se puede hormigonar. Mirá el pronóstico abajo de la obra.','Con reflectores se puede trabajar en 2 o 3 turnos: se avanza más, pero el turno noche rinde menos, cuesta más y cansa.','El césped tarda semanas en crecer después del drenaje, y en invierno crece más lento: conviene empezar temprano.','Desde ahora pueden aparecer imprevistos que te van a obligar a decidir.'],'tur');
+ ['Con lluvia no se puede hormigonar. Mirá el almanaque, arriba: muestra la lluvia de cada día.','Con reflectores se puede trabajar en 2 o 3 turnos: se avanza más, pero el turno noche rinde menos, cuesta más y cansa.','El césped tarda semanas en crecer después del drenaje, y en invierno crece más lento: conviene empezar temprano.','Desde ahora pueden aparecer imprevistos que te van a obligar a decidir.'],'tur');
 EV.L4=LES('Etapa 4 · La plata','La caja empieza a bajar.',
  ['En 1929 se pensaba gastar 200.000 pesos; la obra terminó costando unos 800.000.','Podés pedir empréstitos de $ 100.000. Tardan 12 días en llegar y cada uno paga un punto más de interés.','Si no hay plata para los jornales, la obra se para.'],'fin');
 EV.L5=LES('Etapa 5 · Las tribunas','Los cimientos están listos. Ahora se levanta el estadio.',
  ['Hay cuatro tribunas, la Torre de los Homenajes y los accesos. No alcanzan las cuadrillas para todo a la vez: elegí prioridades.','La torre se puede empezar cuando la Olímpica va por la mitad.','Para inaugurar hacen falta el campo listo, los accesos y tribunas terminadas para al menos 40.000 personas.'],'all');
 const MIS=[
- ['Etapa 1 de 5 · Excavar','Organizá a la gente: contratá cuadrillas y ponelas a excavar.',[['Poné el tiempo en marcha (Lento) o avanzá de a un día',()=>S.d>0],['Contratá cuadrillas hasta tener 8',()=>S.crews>=8],['Asigná 8 cuadrillas a la excavación',()=>S.a.tierra>=8||S.done.tierra>=OBI.tierra.q]]],
- ['Etapa 2 de 5 · Materiales','Pedí materiales antes de que termine la excavación.',[['Pedí cemento',()=>S.fl.cem],['Pedí hierro: tarda 28 días',()=>S.fl.hie],['Pedí arena y pedregullo',()=>S.fl.ari]]],
+ ['Etapa 1 de 5 · Excavar','Organizá a la gente: contratá cuadrillas y ponelas a excavar.',[['Poné el tiempo en marcha (Lento) o avanzá de a un día',()=>S.d>0],['Contratá cuadrillas en la Oficina de obra hasta tener 8',()=>S.crews>=8],['Asigná 8 cuadrillas a la excavación',()=>S.a.tierra>=8||S.done.tierra>=OBI.tierra.q]]],
+ ['Etapa 2 de 5 · Materiales','Pedí materiales en la Oficina de obra antes de que termine la excavación.',[['Pedí cemento',()=>S.fl.cem],['Pedí hierro: tarda 28 días',()=>S.fl.hie],['Pedí arena y pedregullo',()=>S.fl.ari]]],
  ['Etapa 3 de 5 · Hormigón y clima','Arrancá los cimientos y el campo de juego.',[['Asigná cuadrillas a los cimientos',()=>S.a.cim>0||S.done.cim>=OBI.cim.q],['Asigná cuadrillas al campo de juego',()=>S.a.campo>0||S.done.campo>=OBI.campo.q],['Probá trabajar en 2 turnos (con reflectores)',()=>S.tur>=2]]],
- ['Etapa 4 de 5 · La plata','Controlá en qué se va el dinero.',[['Mirá el panel Finanzas',()=>S.fl.fin],['Pedí un empréstito antes de quedarte sin caja',()=>S.loans.length>0]]],
+ ['Etapa 4 de 5 · La plata','Controlá en qué se va el dinero.',[['Tocá la caja, abajo a la derecha, para ver las finanzas',()=>S.fl.fin],['Pedí un empréstito antes de quedarte sin caja',()=>S.loans.length>0]]],
  ['Etapa 5 de 5 · Las tribunas','Repartí las cuadrillas y llegá a tiempo.',[['Trabajá en al menos dos tribunas',()=>OB.filter(o=>o.trib&&(S.a[o.id]>0||S.done[o.id]>=o.q)).length>=2],['Empezá la Torre de los Homenajes',()=>S.a.torre>0||S.done.torre>0],['Empezá los accesos y vestuarios',()=>S.a.acc>0||S.done.acc>0]]]
 ];
 const stageN=()=>!S.guide?-1:S.unl.all?4:S.unl.fin&&S.unl.tur?3:S.unl.tur?2:S.unl.mats?1:0;

@@ -1,9 +1,9 @@
 // Interfaz: paneles, diálogos y avisos. Lee el estado de sim.js y llama a sus acciones.
 import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,HUECOS} from './config.js';
-import {setInsets,camPan,camZoom,camHome} from './render.js';
+import {setInsets,camPan,camZoom,camHome,setOfi,setOfiAlert,ANC} from './render.js';
 import {S,setS,hooks,fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData} from './sim.js';
 const q=s=>document.querySelector(s);
-let dirty=true,logN=-1,tabNow='obras',faseAnt=null;
+let dirty=true,tabNow='obras';
 const pl=(n,s)=>`${n} ${s}${n===1?'':'s'}`;
 // Pronóstico honesto (ciclo semanal): el día siguiente al último conocido usa la probabilidad real,
 // que depende de si llovió el día anterior; los demás muestran la del mes, salvo que se haya anunciado un temporal.
@@ -29,29 +29,32 @@ function warnings(){
   const fr=freeC();if(fr>0)W.push(`${fr===1?'Hay 1 cuadrilla':`Hay ${fr} cuadrillas`} sin obra: cobran el jornal igual.`);
   return W.length?W.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="okw">Sin avisos: con este plan, la gente y los materiales alcanzan para toda la semana.</li>';
 }
-function forecast(){
-  const s=S.sem;let h='';
-  for(let i=s.d0;i<=s.d1;i++){const p=fcP(i,S.d-1);if(p==null)continue;
-    h+=`<li${p>=.35?' data-s="hi"':''}><small>${esc(dateOf(i).toLocaleDateString('es-UY',{weekday:'short'}))} ${dateOf(i).getDate()}</small><b>${Math.round(p*100)}%</b></li>`}
-  return `<p class="fct">Probabilidad de lluvia</p><ol class="fc">${h}</ol>`;
+// Almanaque de arriba: en el ciclo semanal, los días de la semana; en tiempo continuo, hoy y los días ya pronosticados.
+// Los días que ya pasaron muestran si llovió; los que vienen, la probabilidad de lluvia. No genera clima nuevo (no toca el azar).
+function almanac(){
+  const wk=S.ciclo&&S.sem&&S.ph==='play',now=wk&&S.fase==='plan'?S.d:Math.max(0,S.d-1);
+  const a=wk?S.sem.d0:now,b=wk?S.sem.d1:Math.min(now+4,S.wx.length-1);let h='';
+  for(let i=a;i<=b;i++){const w=S.wx[i];if(!w)continue;const dl=`${dateOf(i).toLocaleDateString('es-UY',{weekday:'short'})} ${dateOf(i).getDate()}`;
+    if(i<S.d)h+=`<li data-s="${w.r?'rain':'dry'}"${i===now?' data-now':''} title="${w.r?'Llovió':'Sin lluvia'}"><small>${esc(dl)}</small><b>${w.r?'☂\uFE0E':'☀\uFE0E'}</b><span class="sr">${w.r?'llovió':'sin lluvia'}</span></li>`;
+    else{const p=wk?fcP(i,S.d-1):w.p;h+=`<li${p>=.35?' data-s="hi"':''}${i===now?' data-now':''} title="Probabilidad de lluvia"><small>${esc(dl)}</small><b>${Math.round(p*100)}%</b></li>`}}
+  return h;
 }
 function vals(){
   const wk=S.ciclo&&S.ph==='play',f=S.fase,lock=wk&&f!=='plan';
   const V={lock},d=Math.min(Math.max(0,wk&&f==='plan'?S.d:S.d-1),INAU),fm=MUND-d,fi=INAU-d;
   V.wkS=wk?'':'hid';V.wkPlanS=wk&&f==='plan'?'':'hid';V.wkRunS=wk&&f==='run'?'':'hid';
-  V.spS=wk&&f!=='run'?'hid':'';V.stepsS=wk?'hid':'';V.wxS=wk&&f!=='run'?'hid':'';
+  V.spS=wk&&f!=='run'?'hid':'';V.stepsS=wk?'hid':'';
   if(wk&&S.sem){const s=S.sem,n=s.d1-s.d0+1,k=S.d-s.d0;
     V.wkT=f==='parte'&&S.parte?`Parte de la semana ${S.parte.semana}`:`Semana ${s.n} · ${f==='plan'?'planificación':'en marcha'}`;
     V.wkD=f==='parte'&&S.parte?`${S.parte.desde} al ${S.parte.hasta} · ${pl(S.parte.dias,'día')}`:`${fsh(s.d0)} al ${fsh(s.d1)} · ${pl(n,'día')}`;
     V.wkL=f==='run'?`Semana ${s.n} · ${k?`día ${k} de ${n}`:'arranca'}`:f==='plan'?`Semana ${s.n} · planificando`:'Parte de obra';
     V.toEnd=dateOf(s.d1).getDay()===0?'Hasta el domingo':`Hasta el ${fsh(s.d1)}`;
-    if(f==='plan'){V.fcH=forecast();V.warnH=warnings()}
+    if(f==='plan')V.warnH=warnings();
   }
-  V.fecha=fdate(d);
+  V.fecha=fdate(d);wxGen(S.d+4);V.almH=almanac();
   V.faltan=fm>0?`${fm} días para el Mundial · ${fi} para la inauguración`:fi>0?`Ya empezó el Mundial · ${fi} días para la inauguración`:'Día de la inauguración';
-  V.caja=V.caja2=M(S.cash);V.cajaS=S.cash<0?'bad':S.cash<15000?'warn':'';
-  wxGen(S.d+4);const w=S.wx[Math.max(0,S.d-1)];V.wx0=w?(w.r?'lluvia':'sin lluvia'):'';
-  const fb=Math.max(1,S.d);for(let i=1;i<=3;i++){const x=S.wx[fb+i-1],p=x&&(S.ciclo?fcP(fb+i-1,S.d-1):x.p);V['wx'+i]=x?`${fsh(fb+i-1)}: ${Math.round(p*100)}% lluvia`:''}
+  V.caja=V.caja2=M(S.cash);const short=wk&&f==='plan'&&S.sem&&S.cash+S.loans.filter(l=>!l.ok&&l.arr<=S.sem.d1).reduce((t,l)=>t+l.amt,0)<payDay()*(S.sem.d1-S.sem.d0+1);
+  V.cajaS=S.cash<0?'bad':S.cash<15000||short?'warn':'';
   for(let i=0;i<4;i++)V['sp'+i]=S.sp===i?'on':'';
   V.autoS=S.autoP?'on':'';V.autoT=S.autoP?'sí':'no';
   V.lkMats=S.unl.mats||!S.guide?'':'hid';V.lkFin=S.unl.fin||!S.guide?'':'hid';V.lkTur=S.unl.tur||!S.guide?'':'hid';
@@ -106,26 +109,29 @@ function vals(){
   V.loanInfo=S.loans.length>=MAXL?'No se aprueban más empréstitos':`Llega en 12 días · interés del ${Math.round(loanRate()*100)}%`;
   V.dloan=lock||S.loans.length>=MAXL;
   const pe=S.loans.filter(l=>!l.ok);V.pend=pe.length?'En trámite: '+pe.map(l=>`${M(l.amt)} llega el ${fsh(l.arr)}`).join(' · '):'';
+  // Ficha chica: cuánto dura el material que usa la obra elegida.
+  const so=OBI[S.sel];let fmh='';
+  if(so&&so.mat&&(S.unl.mats||!S.guide)&&!isDone(so)){const need=so.mat==='h'?REC:DREN;
+    for(const k in need){if(cn[k]>0){const dd=Math.floor(S.stock[k]/cn[k]),tr=S.ord.filter(x=>x.m===k).sort((a,b)=>a.arr-b.arr)[0];
+        fmh+=`<li${dd<3?' class="lo"':''}>${MAT[k].n}: alcanza para ${pl(dd,'día')}${tr?` · llega más el ${fsh(tr.arr)}`:''}</li>`}
+      else fmh+=`<li>${MAT[k].n}: ${fq(k,S.stock[k])} en depósito</li>`}}
+  V.fmat=fmh;V.fmatS=fmh?'':'hid';
+  // Aviso sobre la oficina: cuadrillas sin obra o un material que se acaba en menos de 3 días sin pedido en camino.
+  let low=false;for(const k in MAT){if(!(cn[k]>0)||(S.guide&&!S.unl.mats))continue;const dd=S.stock[k]/cn[k];if(dd<3&&!S.ord.some(x=>x.m===k&&x.arr<=S.d+dd+1))low=true}
+  const al=S.ph==='play'&&(fr>0||low);setOfiAlert(al);V.ofiS=al?'warn':'';
   V.code=S.code;
   return V;
 }
 export function bind(){
   const V=vals();
-  const lb=q('[data-a=libreta]');if(lb&&lb.hidden!==!S.erre)lb.hidden=!S.erre;
   for(const e of document.querySelectorAll('[data-k]')){const v=V[e.dataset.k];if(v!==undefined&&e.textContent!==v)e.textContent=v}
   for(const e of document.querySelectorAll('[data-w]')){const v=V[e.dataset.w];if(v!==undefined)e.style.width=v}
   for(const e of document.querySelectorAll('[data-h]')){const v=V[e.dataset.h];if(v!==undefined&&e._h!==v){e._h=v;e.innerHTML=v}}
   for(const e of document.querySelectorAll('[data-dis]')){const v=!!V[e.dataset.dis];if(e.disabled!==v)e.disabled=v}
   for(const e of document.querySelectorAll('[data-cls]')){const v=V[e.dataset.cls];if(v!==undefined&&e.dataset.s!==v){e.dataset.s=v;if(e.tagName==='BUTTON'&&e.closest('.sp,.seg'))e.setAttribute('aria-pressed',v==='on')}}
-  if(tabNow==='reg'&&logN!==S.log.length)renderLog();
-  // En el celular, al empezar cada planificación sube la hoja de paneles, con el pronóstico y los avisos arriba.
-  const fa=S.ph==='play'&&S.ciclo?S.fase:null;if(fa!==faseAnt){faseAnt=fa;if(fa==='plan'&&innerWidth<=760){fold(false);q('#side').scrollTop=0}}
   if(card.dataset.m==='parte'&&!modal.hidden&&S.fase!=='parte')hide(); // el parte ya se respondió (por ejemplo, desde una prueba automática)
 }
-function renderLog(){
-  logN=S.log.length;
-  q('#logl').innerHTML=S.log.slice(-200).reverse().map(l=>`<li${l.tipo==='reflexión'?' class="rf"':''}><em>${esc(l.fecha)}</em>${esc(l.detalle)}</li>`).join('')||'<li>Todavía no hay decisiones registradas.</li>';
-}
+const logHTML=()=>S.log.slice(-200).reverse().map(l=>`<li${l.tipo==='reflexión'?' class="rf"':''}><em>${esc(l.fecha)}</em>${esc(l.detalle)}</li>`).join('')||'<li>Todavía no hay decisiones registradas.</li>';
 function buildList(){
   q('#obl').innerHTML=OB.map(o=>`<li data-cls="vis_${o.id}"><button class="ob" data-a="sel" data-x="${o.id}" data-cls="sel_${o.id}"><span class="nm">${o.n}</span><span class="bar"><i data-w="w_${o.id}"></i></span><span class="mt"><b data-k="p_${o.id}"></b> · <span data-k="c_${o.id}"></span> · <span data-k="s_${o.id}"></span></span></button></li>`).join('');
   q('#matl').innerHTML=Object.entries(MAT).map(([k,m])=>`<div class="mat"><h3>${m.n}</h3><p class="small">${m.o} · <span data-k="lag_${k}"></span></p>
@@ -144,40 +150,81 @@ function buildDet(){
    <button data-a="as" data-x="${id}" data-dis="das_${id}" aria-label="Agregar una cuadrilla a ${o.n}">+</button></div>
    <p class="small" data-k="free"></p>${calc}`;
 }
+// Ventanas flotantes sobre el mapa: una por vez, ancladas a lo que las abre. Escape o la cruz las cierran.
+function win(id){
+  win.now=id;app.dataset.win=id||'';if(id&&fichaId)ficha(null);for(const w of document.querySelectorAll('.win'))w.hidden=w.id!=='w-'+id;setOfi(id==='ofi');
+  for(const b of document.querySelectorAll('[data-a=win]'))b.setAttribute('aria-expanded',String(b.dataset.x===id));
+  if(id==='fin'&&S){S.fl.fin=1;dirty=true}
+  if(id){const w=q('#w-'+id),f=w&&w.querySelector('.x');if(f)f.focus({preventScroll:true})}
+}
 function tab(t){
   tabNow=t;
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.x===t);
   for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+t;
-  if(t==='reg')renderLog();
-  if(t==='fin'&&S){S.fl.fin=1;dirty=true}
 }
 
-export function select(id){S.sel=id;buildDet();tab('obras');if(innerWidth<=760&&app.classList.contains('folded'))fold(false);dirty=true}
+// Ficha chica junto a la obra tocada en el mapa: avance, cuadrillas y materiales, sin abrir la oficina.
+let fichaId=null;
+function ficha(id){
+  fichaId=id;const f=q('#ficha');if(!id){f.hidden=true;return}
+  const o=OBI[id];
+  f.innerHTML=`<button class="x" data-a="close-ficha" aria-label="Cerrar la ficha">×</button><b class="fn">${o.n}</b>
+   <span class="bar"><i data-w="w_${id}"></i></span><p class="fp"><b data-k="p_${id}"></b> · <span data-k="q_${id}"></span></p>
+   <p class="st" data-k="s_${id}" data-cls="st_${id}"></p>
+   <div class="asg"><button data-a="un" data-x="${id}" data-dis="dun_${id}" aria-label="Quitar una cuadrilla de ${o.n}">−</button>
+   <div><b data-k="cm_${id}"></b><small data-k="rate_${id}"></small></div>
+   <button data-a="as" data-x="${id}" data-dis="das_${id}" aria-label="Agregar una cuadrilla a ${o.n}">+</button></div>
+   <ul class="fm" data-h="fmat" data-cls="fmatS"></ul>
+   <div class="fr"><span class="small" data-k="free"></span><button class="btn" data-a="ficha-ofi">Ver en la oficina</button></div>`;
+  f.hidden=false;f.style.visibility='hidden';dirty=true;
+}
+// Cada cuadro: la ficha sigue a la etiqueta de su obra cuando la cámara se mueve.
+export function place(){
+  const f=q('#ficha');if(f.hidden)return;
+  const r=q('#cv').getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,g=10,top=Math.max(q('.top').getBoundingClientRect().bottom,q('.hud.t').getBoundingClientRect().bottom)+g,bot=q('.hud.b').getBoundingClientRect().top-g;
+  let x,y;
+  if(ANC.id===fichaId){x=r.left+ANC.x-w/2;y=r.top+ANC.y-h-g;if(y<top)y=r.top+ANC.y+24+g+g}
+  else{x=(innerWidth-w)/2;y=bot-h}
+  x=Math.max(g,Math.min(innerWidth-w-g,x));y=Math.max(top,Math.min(bot-h,y));
+  f.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;f.style.visibility='';
+}
+// Desde el mapa: la casilla abre la oficina; una obra abre su ficha chica; tocar el suelo la cierra.
+export function select(id){
+  if(id==='ofi'){ficha(null);win(win.now==='ofi'?null:'ofi');return}
+  if(!id){if(fichaId){ficha(null);dirty=true}return}
+  win(null);S.sel=id;buildDet();ficha(id);
+}
+// Desde la lista de la oficina: la obra se muestra en la misma ventana.
+function selList(id){ficha(null);S.sel=id;buildDet();tab('obras');win('ofi');q('#w-ofi').scrollTop=0;dirty=true}
 // Sello de lo que viene de la saga de libros 1930 (ficción), para no confundirlo con la historia.
 const SAGA='<span class="saga" title="Ficción tomada de la saga de libros 1930">Saga 1930</span>';
 export function toast(m,k=''){const el=document.createElement('div');el.className='toast '+k;el.textContent=m;const box=q('#toasts');box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.remove(),5200)}
-// Paneles plegables y encuadre del estadio en el área libre de la pantalla.
+// Encuadre del estadio en el área libre de la pantalla.
 const app=q('#app');
 // Mientras el panel se desliza, el estadio se reencuadra en cada cuadro para acompañarlo.
-function fold(on){app.classList.toggle('folded',on);for(const b of document.querySelectorAll('[data-a=fold]'))b.setAttribute('aria-expanded',String(!on));
-  const t0=performance.now(),step=()=>{insets();if(performance.now()-t0<420)requestAnimationFrame(step)};step()}
 function insets(){
-  const desk=innerWidth>760,bar=q('.top').getBoundingClientRect(),hb=q('.hud.b').getBoundingClientRect(),mis=q('.mis').getBoundingClientRect(),side=q('#side').getBoundingClientRect();
-  setInsets({l:0,t:desk?bar.bottom:Math.max(bar.bottom,mis.bottom),r:desk?Math.max(0,innerWidth-side.left):0,b:Math.max(0,innerHeight-hb.top)});
+  const desk=innerWidth>760,bar=q('.top').getBoundingClientRect(),hb=q('.hud.b').getBoundingClientRect(),m=q('.mis');
+  // En el celular, la misión va justo debajo del almanaque (su alto cambia según el texto de la semana).
+  const mt=desk?'':Math.round(q('.hud.t').getBoundingClientRect().bottom+8)+'px';if(m.style.top!==mt)m.style.top=mt;
+  const mis=m.getBoundingClientRect();
+  setInsets({l:0,t:desk?bar.bottom:Math.max(bar.bottom,mis.bottom),r:0,b:Math.max(0,innerHeight-hb.top)});
 }
 function uact(a,x,y){
-  if(a==='fold'){fold(!app.classList.contains('folded'));return}
   if(a==='cam'){if(x==='in')camZoom(1.3,undefined,undefined,false);else if(x==='out')camZoom(1/1.3,undefined,undefined,false);else camHome();return}
   if(a==='about'){show(`<button class="x" data-a="close" aria-label="Cerrar">×</button>`+q('#about').innerHTML+SIG,true,'about');return}
-  if(a==='libreta'){libreta();return}
+  if(a==='win'){win(win.now===x?null:x);return}
+  if(a==='close-win'){win(null);return}
+  if(a==='cuad'){cuadernos(x);return}
   if(a==='close'){hide();return}
   if(a==='tab'){tab(x);return}
-  if(a==='sel'){select(x);return}
+  if(a==='sel'){selList(x);return}
+  if(a==='close-ficha'){ficha(null);return}
+  if(a==='ficha-ofi'){const id=fichaId;ficha(null);selList(id);return}
   act(a,x,y);dirty=true;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;uact(b.dataset.a,b.dataset.x,b.dataset.y)});
 // Escape cierra los diálogos que solo informan (Acerca del juego, cómo funciona la semana).
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden&&['about','ciclo','libreta'].includes(card.dataset.m)){hide();dirty=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.hidden&&fichaId){ficha(null);return}if(e.key==='Escape'&&modal.hidden&&win.now){win(null);return}if(e.key==='Escape'&&!modal.hidden&&['about','ciclo','cuad'].includes(card.dataset.m)){hide();dirty=true}});
 document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input')||S.ph!=='play'||S.ev||!modal.hidden)return;if(e.key===' '&&!e.target.closest('button')){e.preventDefault();
   if(S.ciclo&&S.fase==='plan')uact('semana');else if(!S.ciclo||S.fase==='run')uact('sp',S.sp?0:S.spPrev||1)}});
 
@@ -191,13 +238,17 @@ function huecoSt(id){
   if(id==='esc'){const e=S.esc;if(e&&e.st==='puesta')return['ok','Reparado: la escultura está en la proa'];if(e&&e.st==='enc')return['run',`En camino: llega el ${fsh(e.u)}`];if(e&&e.st==='no')return['no','Quedó como en 1930'];return['run','Pista: terminá la Torre de los Homenajes']}
   return['','Sin pistas todavía'];
 }
-function libreta(){
-  show(`<button class="x" data-a="close" aria-label="Cerrar">×</button><span class="kick">Libreta</span>${SAGA}<h2 id="mt">Los huecos de Erre</h2>
-  <p>Cuatro cosas que pudieron pasar en 1930 y no pasaron. Algunas se pueden reparar desde la obra.</p>
-  <ol class="huecos">${HUECOS.map(h=>{const[k,t]=huecoSt(h.id);return`<li data-s="${k}"><b>${h.t}</b><span>${h.d}</span><em>${t}</em></li>`}).join('')}</ol>`,false,'libreta');
+// Cuadernos: el Libro de obra (el registro de decisiones) y, desde que llega el sobre, la Libreta de Erre.
+function cuadernos(t){
+  if(t!=='erre'&&t!=='libro')t='libro';if(t==='erre'&&!S.erre)t='libro';
+  const tb=(id,l)=>`<button role="tab" data-a="cuad" data-x="${id}" aria-selected="${t===id}">${l}</button>`;
+  const body=t==='libro'?`<h2 id="mt">Libro de obra</h2><p class="small">Cada decisión queda anotada con su fecha. El libro es anónimo: solo lleva el código de partida, <b>${esc(S.code)}</b>. Al final se puede copiar para el docente.</p><ol id="logl">${logHTML()}</ol>`
+   :`${SAGA}<h2 id="mt">Los huecos de Erre</h2><p>Cuatro cosas que pudieron pasar en 1930 y no pasaron. Algunas se pueden reparar desde la obra.</p>
+  <ol class="huecos">${HUECOS.map(h=>{const[k,s]=huecoSt(h.id);return`<li data-s="${k}"><b>${h.t}</b><span>${h.d}</span><em>${s}</em></li>`}).join('')}</ol>`;
+  show(`<button class="x" data-a="close" aria-label="Cerrar">×</button><span class="kick">Cuadernos</span>${S.erre?`<nav class="tabs ctabs" role="tablist">${tb('libro','Libro de obra')}${tb('erre','Libreta de Erre')}</nav>`:''}${body}`,false,'cuad');
 }
 const card=q('#card'),modal=q('#modal');
-function show(html,wide,m=''){card.dataset.m=m;card.className='card'+(wide?' wide':'');card.innerHTML=html;modal.hidden=false;card.scrollTop=0;const f=card.querySelector('button');if(f)f.focus({preventScroll:true})}
+function show(html,wide,m=''){if(fichaId)ficha(null);card.dataset.m=m;card.className='card'+(wide?' wide':'');card.innerHTML=html;modal.hidden=false;card.scrollTop=0;const f=card.querySelector('button');if(f)f.focus({preventScroll:true})}
 function hide(){modal.hidden=true}
 // Cabecera y firma de las pantallas de inicio y final, con los logos de 1930 y de Ceibal.
 const MAST=`<div class="mast"><img src="assets/logo-1930.png" width="640" height="224" alt="1930"><span>Centenario · La obra contra el reloj</span></div>`;
@@ -207,7 +258,7 @@ function openIntro(){
   <p>Uruguay va a organizar la primera Copa del Mundo y prometió un gran estadio de hormigón, proyectado por el arquitecto Juan Antonio Scasso. Hoy empiezan las excavaciones en un terreno baldío del Parque de los Aliados, hoy Parque Batlle.</p>
   <p>Vos dirigís la obra. Lo ideal es terminar antes del <b>13 de julio de 1930</b>, cuando empieza el Mundial. El límite es el <b>18 de julio</b>, centenario de la Jura de la Constitución: ese día debuta Uruguay.</p>
   <p>Arrancás con <b>$ 200.000</b>, lo que se pensaba gastar en 1929, y 4 cuadrillas excavando.</p>
-  <p>Con la guía, el juego se aprende por etapas: primero la gente, después los materiales, el clima y los turnos, la plata y, al final, las tribunas. Arriba del panel vas a ver siempre qué hacer.</p>
+  <p>Con la guía, el juego se aprende por etapas: primero la gente, después los materiales, el clima y los turnos, la plata y, al final, las tribunas. Arriba a la izquierda vas a ver siempre qué hacer. La obra se maneja desde la <b>Oficina de obra</b>, la casilla con cartel en el mapa, y la plata desde la <b>caja</b>, abajo a la derecha.</p>
   <fieldset class="tmode"><legend>¿Cómo pasa el tiempo?</legend>
    <label><input type="radio" name="tiempo" value="sem" checked><span><b>Por semanas</b> (recomendado). Cada lunes el tiempo se detiene y planificás cuadrillas, pedidos y turnos, con el pronóstico a la vista. Después la semana corre sola y el domingo recibís el parte de obra.</span></label>
    <label><input type="radio" name="tiempo" value="con"><span><b>Tiempo continuo.</b> El tiempo corre día a día, en Lento, Normal o Rápido, y podés cambiar todo en cualquier momento.</span></label>
@@ -235,7 +286,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[dat
   if(a==='ch')choose(+b.dataset.x);
   else if(a==='start'){const t=card.querySelector('input[name=tiempo]:checked');hide();begin(b.dataset.x!=='f',!t||t.value==='sem');if(S.ciclo&&!S.ev)openCiclo()}
   else if(a==='parteok'){const o=card.querySelector('input[name=pq]:checked'),t=card.querySelector('#pqt');hide();act('parte',{op:o?+o.value:undefined,txt:t?t.value:''})}
-  else if(a==='again'){setS(fresh());logN=-1;buildDet();openIntro()}
+  else if(a==='again'){setS(fresh());buildDet();openIntro()}
   else if(a==='copy'){const t=exportTxt();q('#exp').value=t;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copiado'},()=>{q('#exp').select();b.textContent='Seleccionado: copialo con Ctrl+C'})}
   dirty=true;
 },true);
@@ -308,8 +359,7 @@ function exportTxt(){
 }
 export function flush(){if(dirty){dirty=false;bind()}}
 export function initUI(){
-  // En el celular los paneles arrancan plegados, para ver el estadio; en la computadora, abiertos.
-  fold(innerWidth<=760);new ResizeObserver(insets).observe(q('.hud.b'));new ResizeObserver(insets).observe(q('.mis'));addEventListener('resize',insets);
+  new ResizeObserver(insets).observe(q('.hud.b'));new ResizeObserver(insets).observe(q('.mis'));new ResizeObserver(insets).observe(q('.hud.t'));addEventListener('resize',insets);
   // Al cerrarse el último imprevisto, si la semana ya terminó se muestra el parte.
   hooks({toast,changed(){dirty=true},ev:id=>id?openEv(id):S.fase==='parte'?openParte():hide(),end:openEnd,parte(){if(!S.ev)openParte()}});
   buildList();buildDet();

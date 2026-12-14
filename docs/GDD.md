@@ -45,7 +45,7 @@ Inspirado en el ritmo de día y noche de The Wagon Road. Las semanas van de lune
    - los hechos de la semana;
    - **una pregunta de reflexión**, elegida según lo que más pesó en la semana (falta de material, falta de plata, lluvia, cuadrillas ociosas o, si no pasó nada de eso, "¿salió como la planificaste?"). Se responde con una de cuatro opciones de un clic y un "¿por qué?" opcional, con la nota de no escribir datos personales. Se puede seguir sin responder.
 
-   La respuesta queda en el registro de decisiones (resaltada en la pestaña Registro) y en la exportación para el docente, dentro de `partes`. Es anónima, como el resto.
+   La respuesta queda en el registro de decisiones (resaltada en el Libro de obra, dentro de Cuadernos) y en la exportación para el docente, dentro de `partes`. Es anónima, como el resto.
 
 Al empezar una partida por semanas, un diálogo corto explica los tres tiempos. En el modo guía, la misión de la etapa 1 cambia para terminar con «Empezar la semana», y las explicaciones de cada etapa esperan a la planificación del lunes, cuando ya se pueden usar sus controles.
 
@@ -53,7 +53,16 @@ Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un pu
 
 ### Pantalla y mapa
 
-- **Pantalla completa:** el estadio ocupa toda la ventana. La barra, la misión, las fichas de fecha y caja, y los paneles flotan encima. Los paneles se pliegan con una transición (en el celular, son una hoja que sube desde abajo).
+- **Pantalla completa:** el mapa ocupa toda la ventana y no hay columna fija. Pensado primero para la computadora; en el celular, las ventanas suben como hojas desde abajo.
+- **Cada cosa se gestiona donde está:**
+  - **Almanaque** (arriba al centro): la fecha, los días que faltan y la lluvia de cada día de la semana (los que pasaron, si llovió; los que vienen, la probabilidad).
+  - **Caja** (abajo a la derecha): al tocarla se abre la ventana de Finanzas (caja, gastos, deuda y empréstitos).
+  - **Oficina de obra** (un galpón con cartel en el obrador, al este del estadio, y un botón abajo): su ventana tiene Obras, Personal y Materiales.
+  - **Ficha chica de la obra:** al tocar una obra en el mapa aparece al lado, con el avance, las cuadrillas (− y +) y cuánto dura el material. «Ver en la oficina» abre la ficha completa.
+  - **Cuadernos** (arriba): el Libro de obra (el registro de decisiones) y, desde que llega el sobre, la Libreta de Erre.
+  - **Cartel de la semana** (abajo a la izquierda, junto a «Empezar la semana»): los avisos de planificación.
+- **Avisos sin leer todo:** un «!» dorado sobre la oficina (en el mapa y en su botón) cuando hay cuadrillas sin obra o un material se acaba en menos de 3 días sin pedido en camino, y sobre la caja cuando la plata baja de $ 15.000 o no alcanza para los jornales de la semana.
+- **Ventanas flotantes, una por vez:** se cierran con la cruz, con Escape o tocando de nuevo su botón. Con una ventana abierta, los botones de la cámara se corren a su izquierda.
 - **Cámara:** arrastrar para moverse, rueda o pellizco para el zoom, botones y teclado. No gira. El límite de la cámara es el borde del mapa.
 - **Mapa del entorno:** sigue la historia y las fotos de la obra en 1930: el Campo Chivero entre chacras, caminos de tierra, el obrador con galpones, maderas y grúas, el parque con la pista de atletismo, y la ciudad de casas bajas al fondo. Chivas que se van con la excavación y público los domingos. La disposición es de juego, no un plano (detalle y fuentes en `docs/HISTORIA.md`).
 - **El terreno cubre toda la pantalla:** fuera de la zona navegable siguen las chacras y la ciudad, cada vez más esfumadas.

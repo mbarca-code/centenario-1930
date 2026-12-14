@@ -21,16 +21,15 @@
         <p>La obra contra el reloj · prototipo jugable del Acto 1</p>
       </div>
     </div>
-    <div class="org"><button class="about libreta" data-a="libreta" hidden>Libreta<span class="xl"> de Erre</span></button><button class="about" data-a="about">Acerca<span class="xl"> del juego</span></button><span>Prototipo · propuesta para el NEV</span><i class="lceibal" role="img" aria-label="Ceibal"></i></div>
+    <div class="org"><button class="about libreta" data-a="cuad">Cuadernos</button><button class="about" data-a="about">Acerca<span class="xl"> del juego</span></button><span>Prototipo · propuesta para el NEV</span><i class="lceibal" role="img" aria-label="Ceibal"></i></div>
   </div>
 </header>
 
-<main class="app" id="app">
+<main class="app folded" id="app">
   <section class="stage" aria-label="Obra del estadio">
     <div class="view"><canvas id="cv" role="img" aria-label="Vista isométrica de la obra del estadio. Tocá una parte del estadio para seleccionarla; arrastrá para moverte y usá la rueda o dos dedos para acercar."></canvas><div id="toasts" aria-live="polite"></div></div>
     <div class="hud t">
-      <div class="chip"><b data-k="fecha"></b><span data-k="faltan"></span><span class="wkl" data-k="wkL" data-cls="wkS"></span></div>
-      <div class="chip cash"><span>Caja</span><b data-k="caja" data-cls="cajaS"></b></div>
+      <div class="chip alm"><div class="almd"><b data-k="fecha"></b><span data-k="faltan"></span><span class="wkl" data-k="wkL" data-cls="wkS"></span></div><ol class="almw" data-h="almH" aria-label="Almanaque: lluvia de cada día"></ol></div>
     </div>
     <div class="hud b">
       <div class="chip sp" role="group" aria-label="Velocidad del tiempo" data-cls="spS">
@@ -47,7 +46,8 @@
       <div class="chip steps" data-cls="wkRunS"><button data-a="step" data-x="7" data-k="toEnd"></button></div>
       <button class="inaug" data-a="semana" data-cls="wkPlanS">Empezar la semana</button>
       <button class="inaug" data-a="inaug" data-cls="inaugS">Inaugurar ahora</button>
-      <div class="chip wx" data-cls="wxS"><span>Hoy: <b data-k="wx0" style="display:inline"></b></span><span data-k="wx1"></span><span data-k="wx2"></span><span data-k="wx3"></span></div>
+      <button class="chip ofib" data-a="win" data-x="ofi" data-cls="ofiS" aria-controls="w-ofi" aria-expanded="false" title="Abrir la Oficina de obra (también podés tocar la casilla en el mapa)">Oficina de obra</button>
+      <button class="chip cash" data-a="win" data-x="fin" aria-controls="w-fin" aria-expanded="false" data-cls="cajaS" title="Abrir las finanzas"><span>Caja <i class="tw">▴ Finanzas</i></span><b data-k="caja"></b></button>
     </div>
     <div class="camc" role="group" aria-label="Cámara">
       <button data-a="cam" data-x="in" aria-label="Acercar" title="Acercar (+)">+</button>
@@ -57,24 +57,12 @@
   </section>
 
   <div class="mis" aria-live="polite"><small data-k="misE"></small><p data-k="misT"></p><ul><li data-k="mi0" data-cls="mc0"></li><li data-k="mi1" data-cls="mc1"></li><li data-k="mi2" data-cls="mc2"></li></ul></div>
-  <button class="unfold" data-a="fold" aria-controls="side" aria-expanded="false">Paneles</button>
-  <aside class="side" id="side" aria-label="Paneles de gestión">
-    <div class="sideh"><b>Paneles</b><button class="fold" data-a="fold" aria-controls="side" aria-expanded="true">Plegar</button></div>
-    <div class="wkc" data-cls="wkS" aria-live="polite">
-      <div class="wkh"><b data-k="wkT"></b><span data-k="wkD"></span></div>
-      <div data-cls="wkPlanS">
-        <div data-h="fcH"></div>
-        <ul class="warn" data-h="warnH"></ul>
-        <button class="go wkgo" data-a="semana">Empezar la semana</button>
-      </div>
-      <p class="small" data-cls="wkRunS">El plan queda fijo hasta el lunes. Si aparece un imprevisto, vas a tener que decidir.</p>
-    </div>
+  <div class="win ofi" id="w-ofi" role="dialog" aria-labelledby="w-ofi-t" hidden>
+    <div class="winh"><b id="w-ofi-t">Oficina de obra</b><button class="x" data-a="close-win" aria-label="Cerrar">×</button></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-a="tab" data-x="obras" aria-selected="true">Obras</button>
       <button role="tab" data-a="tab" data-x="pers" aria-selected="false">Personal</button>
       <button role="tab" data-a="tab" data-x="mats" aria-selected="false" data-cls="lkMats">Materiales</button>
-      <button role="tab" data-a="tab" data-x="fin" aria-selected="false" data-cls="lkFin">Finanzas</button>
-      <button role="tab" data-a="tab" data-x="reg" aria-selected="false">Registro</button>
     </nav>
     <div class="pane" id="p-obras" role="tabpanel"><div id="det"></div><h3>Todas las obras</h3><ul class="obl" id="obl"></ul></div>
     <div class="pane" id="p-pers" role="tabpanel" hidden>
@@ -105,7 +93,14 @@
       <p class="rec">1 m³ de hormigón armado = 7 bolsas de cemento + 0,9 m³ de arena y pedregullo + 60 kg de hierro</p>
       <div id="matl"></div>
     </div>
-    <div class="pane" id="p-fin" role="tabpanel" hidden>
+  </div>
+  <div class="ficha" id="ficha" role="dialog" aria-label="Ficha de la obra" hidden></div>
+  <div class="chip wkc" data-cls="wkPlanS" aria-live="polite">
+    <div class="wkh"><b data-k="wkT"></b><span data-k="wkD"></span></div>
+    <ul class="warn" data-h="warnH"></ul>
+  </div>
+  <div class="win" id="w-fin" role="dialog" aria-labelledby="w-fin-t" hidden>
+    <div class="winh"><b id="w-fin-t">Finanzas</b><button class="x" data-a="close-win" aria-label="Cerrar">×</button></div>
       <div class="kp">
         <div><small>Caja</small><b data-k="caja2"></b></div>
         <div><small>Gastado</small><b data-k="gast"></b></div>
@@ -117,17 +112,12 @@
         <div><span>Materiales</span><span class="bar"><i data-w="wMat"></i></span><span data-k="vMat"></span></div>
         <div><span>Otros</span><span class="bar"><i data-w="wOtr"></i></span><span data-k="vOtr"></span></div>
       </div>
-      <h3>Empréstito</h3>
+      <div data-cls="lkFin"><h3>Empréstito</h3>
       <p class="small">Como en 1929, el Estado puede financiar la obra con un empréstito. Cada nuevo pedido paga un punto más de interés.</p>
       <div class="row"><button class="btn y" data-a="loan" data-dis="dloan">Pedir $ 100.000<small data-k="loanInfo"></small></button></div>
-      <p class="small" data-k="pend"></p>
+      <p class="small" data-k="pend"></p></div>
       <p class="note">En 1929 se pensaba gastar 200.000 pesos; la obra terminó costando unos 800.000 pesos oro.</p>
-    </div>
-    <div class="pane" id="p-reg" role="tabpanel" hidden>
-      <p class="small">Cada decisión queda registrada con su fecha. El registro es anónimo: solo lleva un código de partida, <b data-k="code"></b>. Al final se puede copiar para el docente.</p>
-      <ol id="logl"></ol>
-    </div>
-  </aside>
+  </div>
 </main>
 
 <div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
