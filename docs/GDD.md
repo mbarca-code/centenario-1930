@@ -67,6 +67,17 @@ Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un pu
 - **Mapa del entorno:** sigue la historia y las fotos de la obra en 1930: el Campo Chivero entre chacras, caminos de tierra, el obrador con galpones, maderas y grúas, el parque con la pista de atletismo, y la ciudad de casas bajas al fondo. Chivas que se van con la excavación y público los domingos. La disposición es de juego, no un plano (detalle y fuentes en `docs/HISTORIA.md`).
 - **El terreno cubre toda la pantalla:** fuera de la zona navegable siguen las chacras y la ciudad, cada vez más esfumadas.
 
+### Capa de la saga 1930 (implementada)
+
+El juego es también una pata transmedia de la saga de libros *1930* (Desafío Profundo). Todo lo que viene de la saga lleva el sello lila **Saga 1930**, y los hechos históricos que aparecen junto a la ficción van aparte, con fuente.
+
+- **El sobre de Erre (día 6):** una carta de Erre, el viajero del tiempo de la saga, con los cuatro huecos de 1930. Quedan en la Libreta de Erre, dentro de Cuadernos.
+- **Hueco a) La escultura de la torre:** al terminar la torre, decidir si se encarga la *Alegoría de la Victoria* de Zorrilla (histórica, nunca colocada): cuesta plata y frena la obra.
+- **Hueco b) El arco de Pocitos:** tres fotos de Erre escondidas en el mapa, que se encuentran recorriéndolo con la cámara. Cada una trae un fragmento de ficción y un dato histórico (el primer partido y el primer gol del Mundial, la demolición del Estadio Pocitos). Con las tres, el 13 de julio se decide si se manda una cuadrilla a salvar el arco.
+- **Huecos c) y d) El tercer puesto y Alemania:** no se reparan desde la obra; se muestran con su dato histórico.
+- **Final:** la pantalla de cierre muestra cómo quedó cada hueco, cuántos de los dos reparables se repararon y una última carta de Erre que remite a los libros.
+- **Qué se aprende:** separar historia de ficción (trabajo con fuentes), y que reparar un hueco cuesta tiempo y plata justo cuando más faltan: se entiende por qué en 1930 no pasó.
+
 ### Otras ideas pendientes
 - Revisar con partidas reales qué preguntas del parte salen más: con los bots, la de cuadrillas ociosas sale en más de la mitad de las semanas.
 - Dibujar la pendiente del terreno hacia la tribuna América (hoy las tribunas están sobre suelo plano).
@@ -86,6 +97,7 @@ Alternativa de bajo costo: hacer la construcción del Acto 2 en Minecraft Educat
 
 ## Riesgos y cuidados
 - Propiedad intelectual: no usar marcas de FIFA ni el proyecto oficial de la reforma. Los logos de 1930 y de Ceibal se usan siempre con la leyenda "Prototipo · propuesta para el NEV"; antes de cualquier uso público, confirmarlo con Legales de Ceibal.
-- Fotos de época: el juego no las muestra, solo se inspira en ellas. Si algún día se muestran, pedir permiso (fuente en `docs/HISTORIA.md`).
+- Personajes de la saga: Erre y los huecos son de la saga *1930* (Ceibal y UTEC). Antes de cualquier uso público, confirmarlo con el equipo de 1930.
+- Fotos de época: el juego no las muestra, solo se inspira en ellas (las fotos de Erre son dibujos del juego). Si algún día se muestran, pedir permiso (fuente en `docs/HISTORIA.md`).
 - Datos de menores: el registro se mantiene anónimo y local.
 - Evitar que la economía tape el aprendizaje: cada número tiene que poder explicarse.

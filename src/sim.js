@@ -1,5 +1,5 @@
 // Simulación pura: sin DOM. Se puede correr en el navegador o en Node (tools/sim.mjs).
-import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,ESC} from './config.js';
+import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,ESC,FOTOS,ARCO} from './config.js';
 
 export let S=null;
 export function setS(x){S=x}
@@ -8,14 +8,14 @@ const H={toast(){},changed(){},ev(){},end(){},parte(){}};
 export function hooks(h){Object.assign(H,h)}
 const toast=(m,k='')=>H.toast(m,k);
 function fresh(seed=(Math.random()*2147483647)|0){
-  return {v:4,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+  return {v:5,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
     // Ciclo semanal: fase 'plan' (tiempo detenido), 'run' (corre la semana) o 'parte' (resumen y reflexión).
     ciclo:false,fase:null,sem:null,parte:null,partes:[],dCash:0,dStrike:0,idleCash:0,idleStrike:0,idleFree:0,
     cash:200000,crews:4,tur:1,refl:false,wm:1,
     a:Object.fromEntries(OB.map(o=>[o.id,o.id==='tierra'?4:0])),done:Object.fromEntries(OB.map(o=>[o.id,0])),
     grow:0,sown:false,stock:{cem:0,hie:0,ari:0},ord:[],pm:{cem:1,hie:1,ari:1},pmu:{cem:0,hie:0,ari:0},lagx:0,lagu:0,
     loans:[],spent:{sal:0,mat:0,otr:0},don:0,fat:0,buf:[],strike:0,lonas:0,bonus:0,heat:0,safety:false,acc:0,bad:0,unpaid:false,
-    esc:null,erre:null,wx:[],sel:'tierra',ev:null,evq:[],next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
+    esc:null,erre:null,fotos:[],arco:null,wx:[],sel:'tierra',ev:null,evq:[],next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
 }
 function rng(){let t=(S.seed=(S.seed+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function wxGen(n){while(S.wx.length<=n){const i=S.wx.length,pv=S.wx[i-1];let p=(MB[dateOf(i).getMonth()]??.2)+(pv&&pv.r?.12:0);p=Math.min(.9,p);S.wx.push({p:Math.round(p*100)/100,r:rng()<p})}}
@@ -93,6 +93,12 @@ const EV={
  erre:{saga:1,html:1,t:'Un sobre sin remitente',
   b:`Llegó a la obra un sobre a tu nombre. Adentro hay una fotografía de la Torre de los Homenajes terminada, aunque todavía no se empezó, y una carta escrita a mano:<blockquote>Me llaman Erre. Viajo en el tiempo a través de las fotografías y necesito tu ayuda. En 1930 quedaron huecos: cosas que pudieron pasar y no pasaron. Te dejo anotados cuatro. Algunos se pueden reparar desde esta obra; otros, tal vez no. Mirá bien a tu alrededor: el pasado deja pistas.</blockquote>`,
   o:[{t:'Guardar el sobre en la libreta',d:'La libreta de Erre queda en los Cuadernos, arriba, junto al Libro de obra.',f(){S.erre={d:S.d}}}]},
+ // Capa de la saga: el arco del primer gol (13 de julio, Pocitos). Solo aparece si se encontraron las tres fotos de Erre.
+ arco:{saga:1,t:'El arco de Pocitos',
+  get b(){return `Este 13 de julio se jugó en el Estadio Pocitos el primer partido del Mundial, y ahí se hizo el primer gol de la historia de los Mundiales. Las fotos de Erre muestran lo que viene después: el arco de ese gol se desarma y nadie sabe adónde va. En la novela <i>1930: El origen</i>, es uno de los huecos del pasado. Si mandás gente, lo pueden traer y guardar en el obrador. Pero faltan pocos días para el 18 de julio.`},
+  get o(){return[{t:'Mandar una cuadrilla a buscar el arco',d:`Pagás ${M(ARCO.p)} de carro y la obra rinde ${Math.round(ARCO.pen*100)}% menos durante ${ARCO.dias} días.`,
+     f(){pay(ARCO.p,'otr');buf(-ARCO.pen,ARCO.dias);S.arco={st:'guardado',d:S.d};toast('Saga 1930 · El arco del primer gol quedó guardado en el obrador. Reparaste un hueco del pasado.','saga')}},
+    {t:'No mandar a nadie',d:'Como en 1930: la obra no puede parar y el arco se pierde.',f(){S.arco={st:'no',d:S.d}}}]}},
  estufas:{t:'Últimos días',b:'Faltan tres días para la inauguración. Con el frío de julio, el hormigón fresco tarda en secarse. En 1930 se usaron estufas.',
   o:[{t:'Usar estufas para secar el hormigón',d:'$ 6.000. El hormigón avanza 30% más rápido hasta el 18 de julio.',f(){pay(6000,'otr');S.heat=INAU+1}},{t:'No usar estufas',d:'Sin costo.',f(){}}]}
 };
@@ -120,6 +126,10 @@ function autoPause(m){
   if(S.autoP&&S.sp){S.sp=0;S.halt=true;toast('Pausa: '+m,'tip')}else if(S.autoP)S.halt=true}
 const POOL=['vapor','suba','barato','reclamo','temporal','prensa','colecta','aridos'];
 function delay(n){for(const o of S.ord)if(o.m!=='ari')o.arr+=n}
+// Las tres fotos de Erre: cada una abre un fragmento (ficción) y un dato histórico (con fuente en docs/HISTORIA.md).
+FOTOS.forEach((f,i)=>{EV['foto'+i]={saga:1,html:1,t:f.t,get b(){return `${f.b}<p class="small"><b>Dato histórico:</b> ${f.h}</p>`},
+  get o(){const n=S.fotos.length,N=FOTOS.length;return[{t:'Guardar la foto en la libreta',d:n<N?`Llevás ${n} de ${N}. Las otras están escondidas en el mapa.`:S.d>=MUND?'Tenés las tres. Ya sabés qué pasa con el arco.':'Tenés las tres. Ahora hay que esperar al 13 de julio, el día del primer partido.',f(){}}]}}});
+
 function queue(id){if(!S.evq.includes(id)&&S.ev!==id)S.evq.push(id)}
 function pickEv(){const ok=POOL.filter(id=>(!EV[id].c||EV[id].c())&&(S.seen[id]||0)<2);return ok.length?ok[Math.floor(rng()*ok.length)]:null}
 // Abre el próximo evento de la cola. En el ciclo semanal, las explicaciones de etapa esperan
@@ -194,6 +204,7 @@ function tick(){
   if(S.ready<0&&allDone()){S.ready=d;toast('¡El estadio está terminado! Podés inaugurarlo cuando quieras.','hist');log('hito','Estadio terminado')}
   for(const h of HIST)if(h.d===d){toast(h.m,'hist');log('historia',h.m)}
   if(!S.erre&&d>=6)queue('erre');
+  if(d>=MUND&&S.fotos.length===FOTOS.length&&!S.arco)queue('arco');
   if(S.esc&&S.esc.st==='enc'&&d>=S.esc.u){S.esc.st='puesta';S.esc.d=d;buf(-ESC.pen,ESC.dias);toast('Saga 1930 · Llegó la Alegoría de la Victoria y se monta en la proa. Reparaste un hueco del pasado.','saga');log('saga','Se colocó la escultura de Zorrilla en la proa de la torre')}
   if(d===MUND){if(allDone())toast('Empieza el Mundial y el estadio está pronto. Le ganaste a 1930.','hist');else toast('Empieza el Mundial. Como en 1930, los primeros partidos se juegan en Pocitos y el Parque Central mientras sigue la obra.','hist');log('historia','13 de julio: empieza el Mundial')}
   if(d===8&&!S.guide&&!S.tips.a&&!S.ord.length){S.tips.a=1;toast('Mientras se excava, pensá en los materiales: el hierro tarda casi un mes en llegar.','tip')}
@@ -253,6 +264,8 @@ function act(a,x,y){
   else if(a==='buy'){order(x,+y)}
   else if(a==='loan'){loan()}
   else if(a==='inaug'){if(allDone())end()}
+  else if(a==='foto'){const i=+x;if(S.ph!=='play'||!S.erre||!FOTOS[i]||S.fotos.includes(i))return;S.fotos.push(i);log('saga',`Encontró una foto de Erre (${S.fotos.length} de ${FOTOS.length})`);
+    queue('foto'+i);if(S.fotos.length===FOTOS.length&&S.d>=MUND&&!S.arco)queue('arco');pump()}
   H.changed();
 }
 function result(){
@@ -311,9 +324,9 @@ function end(){
 // Registro anónimo para el docente (evidencia NEV). Sin datos personales.
 function exportData(reflexion={}){
   const r=result();
-  return {juego:'Centenario 1930 · prototipo NEV',version:4,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
+  return {juego:'Centenario 1930 · prototipo NEV',version:5,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
     resultado:{nivel:r.tier,capacidad:r.cap,terminado:r.ready>=0?fsh(r.ready):null,costo_total:Math.round(r.total),intereses:Math.round(r.interest),
-      dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length,escultura:S.esc?S.esc.st:null,sobre_erre:!!S.erre},
+      dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length,escultura:S.esc?S.esc.st:null,sobre_erre:!!S.erre,fotos_erre:S.fotos.length,arco:S.arco?S.arco.st:null},
     reflexion,decisiones:S.log,semanal:S.snap,partes:S.partes};
 }
 

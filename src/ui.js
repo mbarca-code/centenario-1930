@@ -1,5 +1,5 @@
 // Interfaz: paneles, diálogos y avisos. Lee el estado de sim.js y llama a sus acciones.
-import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,HUECOS} from './config.js';
+import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,HUECOS,FOTOS} from './config.js';
 import {setInsets,camPan,camZoom,camHome,setOfi,setOfiAlert,ANC} from './render.js';
 import {S,setS,hooks,fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData} from './sim.js';
 const q=s=>document.querySelector(s);
@@ -191,6 +191,7 @@ export function place(){
 // Desde el mapa: la casilla abre la oficina; una obra abre su ficha chica; tocar el suelo la cierra.
 export function select(id){
   if(id==='ofi'){ficha(null);win(win.now==='ofi'?null:'ofi');return}
+  if(id&&id.startsWith('foto')){ficha(null);win(null);act('foto',id.slice(4));dirty=true;return}
   if(!id){if(fichaId){ficha(null);dirty=true}return}
   win(null);S.sel=id;buildDet();ficha(id);
 }
@@ -236,7 +237,16 @@ document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input,sele
 // Libreta de Erre (capa de la saga): los cuatro huecos de 1930 y cómo va cada uno en esta partida.
 function huecoSt(id){
   if(id==='esc'){const e=S.esc;if(e&&e.st==='puesta')return['ok','Reparado: la escultura está en la proa'];if(e&&e.st==='enc')return['run',`En camino: llega el ${fsh(e.u)}`];if(e&&e.st==='no')return['no','Quedó como en 1930'];return['run','Pista: terminá la Torre de los Homenajes']}
-  return['','Sin pistas todavía'];
+  if(id==='arco'){const a=S.arco,n=S.fotos.length,N=FOTOS.length;if(a&&a.st==='guardado')return['ok','Reparado: el arco está guardado en el obrador'];if(a&&a.st==='no')return['no','Quedó como en 1930'];
+    if(n>=N)return['run',S.d>=MUND?'Pista completa: decidí qué hacer con el arco':'Pista completa: esperá al 13 de julio'];return['run',`Pista: buscá en el mapa las fotos de Erre (${n} de ${N})`]}
+  return['','No se repara desde la obra'];
+}
+// Al final de la partida: cómo quedó cada hueco (capa de la saga). Lo que todavía estaba "en camino" se cuenta como no reparado.
+function huecoFin(id){
+  if(id==='esc'){const e=S.esc;if(e&&e.st==='puesta')return['ok','Reparado: la Alegoría de la Victoria está en la proa'];if(e&&e.st==='enc')return['no','La escultura no llegó a tiempo'];if(e)return['no','Quedó como en 1930: la proa vacía'];return['no','La torre no se terminó: la proa nunca estuvo lista']}
+  if(id==='arco'){const a=S.arco,n=S.fotos.length,N=FOTOS.length;if(a&&a.st==='guardado')return['ok','Reparado: el arco del primer gol está guardado'];if(a)return['no','Quedó como en 1930: el arco se perdió'];
+    return['no',n<N?`Encontraste ${n} de ${N} fotos de Erre: el arco se perdió`:'Tenías las tres fotos, pero la obra terminó antes del 13 de julio']}
+  return['','No se repara desde la obra'];
 }
 // Cuadernos: el Libro de obra (el registro de decisiones) y, desde que llega el sobre, la Libreta de Erre.
 function cuadernos(t){
@@ -343,6 +353,7 @@ function openEnd(){
   <h3>¿Cuánto costó?</h3>
   <div class="cmp">${bar('Plan de 1929',200000)}${bar('Costo real de 1930 (aprox.)',800000)}${bar('Tu obra, con intereses',r.total,1)}</div>
   <p class="small">Los precios del juego son aproximados: la comparación sirve para discutir sobrecostos, no para medir exactitud.</p>
+  ${S.erre?huecosFin():''}
   <h3>Para pensar</h3>
   <label for="r1">¿Qué decisión cambiarías si volvieras a empezar? ¿Por qué?</label><textarea id="r1" rows="2"></textarea>
   <label for="r2">¿Qué recurso te limitó más: el tiempo, la plata, los materiales o la lluvia?</label><textarea id="r2" rows="2"></textarea>
@@ -352,6 +363,15 @@ function openEnd(){
   <div class="row"><button class="btn y" data-a="copy">Copiar registro</button><button class="btn" data-a="again">Jugar de nuevo</button></div>
   <textarea id="exp" class="exp" readonly aria-label="Registro en formato JSON"></textarea>${SIG}`,true,'end');
   q('#exp').value=exportTxt();
+}
+// Cierre de la saga: los cuatro huecos y una última carta de Erre (texto nuevo del juego, con el sello de ficción).
+function huecosFin(){
+  const L=HUECOS.map(h=>{const[s,t]=huecoFin(h.id);return{h,s,t}}),ok=L.filter(x=>x.s==='ok').length;
+  return `<h3>Los huecos de Erre ${SAGA}</h3>
+  <p>Reparaste <b>${ok} de 2</b> huecos que se podían reparar desde la obra.</p>
+  <ol class="huecos">${L.map(({h,s,t})=>`<li data-s="${s}"><b>${h.t}</b><span>${h.d}</span><em>${t}</em></li>`).join('')}</ol>
+  <blockquote class="erre">${ok===2?'Lo lograste: dos huecos menos en 1930.':ok?'Un hueco menos. No es poco: en 1930 no hubo tiempo ni plata para ninguno.':'No pudimos reparar ninguno. Ahora sabés por qué en 1930 tampoco se pudo.'} Los otros dos no se arreglan con hormigón: un partido que no se jugó y un equipo que no viajó. Esos huecos se cuentan en otra parte de la historia. Nos vemos en las fotos. <span>— Erre</span></blockquote>
+  <p class="small">El tercer puesto y la ausencia de Alemania son hechos históricos; que sean «huecos» y la carta de Erre vienen de la saga de libros 1930.</p>`;
 }
 function exportTxt(){
   const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};

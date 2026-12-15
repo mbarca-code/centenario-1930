@@ -23,6 +23,11 @@ Lo impulsa Manuel Barca (Laboratorio de Medios, Ceibal) como propuesta para el *
 
 - Los hechos históricos (fechas, Scasso, tres turnos, cemento de Buenos Aires, lluvias, partidos en Pocitos y Parque Central, estufas, costos) están en `docs/HISTORIA.md` con fuente. **No inventar hechos históricos.** Si un dato nuevo es histórico, agregalo ahí con su fuente; si no hay fuente, es "valor de juego" y se dice así.
 - Cantidades, precios, rendimientos, capacidades y eventos aleatorios son **valores de juego** para balancear. Están en `src/config.js`.
+- **De la saga 1930 (ficción):** el juego es también una pata transmedia de la saga de libros *1930* (Desafío Profundo, de Ana Solari). Erre, sus huecos del pasado, las fotos que deja como pistas y sus cartas son ficción. Están en la tabla "De la saga 1930" de `docs/HISTORIA.md`. Reglas:
+  - todo lo que viene de la saga lleva el sello lila **Saga 1930** (`saga:1` en los eventos de `src/sim.js`, constante `SAGA` en `src/ui.js`);
+  - se puede ampliar la saga con texto nuevo, pero nunca presentarla como historia ni contradecir los libros;
+  - si una pieza de la saga tiene un hecho histórico de fondo (el primer gol en Pocitos, la escultura de Zorrilla), ese hecho va aparte, como "Dato histórico", con su fuente en `docs/HISTORIA.md`;
+  - Erre y los personajes son de la saga (Ceibal y UTEC): antes de cualquier uso público, confirmarlo con el equipo de 1930.
 - No usar marcas de FIFA (nombre oficial del torneo, logos, trofeo) ni copiar el proyecto arquitectónico oficial de la reforma 2030. "Mundial" y "Copa del Mundo de 1930" en contexto histórico están bien.
 
 ## Arquitectura

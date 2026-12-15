@@ -320,3 +320,11 @@ details p{font-size:14px}
 .app[data-win=fin] .camc{right:calc(min(400px,100% - 2*var(--gap)) + 2*var(--gap))}
 @media(max-width:760px){.app[data-win=ofi] .camc,.app[data-win=fin] .camc{display:none}}
 @media(prefers-reduced-motion:reduce){.camc{transition:none}}
+/* Pantalla final: los huecos de Erre */
+.huecos li[data-s=ok]{border-left-color:var(--ok)}.huecos li[data-s=no]{border-left-color:var(--line)}
+blockquote.erre{margin:10px 0;padding:10px 14px;border-left:3px solid var(--lila);background:var(--lilabg);font-style:italic}
+blockquote.erre span{display:block;margin-top:4px;font-style:normal;font-weight:700;color:var(--lila)}
+.sagab{margin-top:14px;padding:10px 14px;border-left:3px solid var(--lila);background:var(--lilabg)}
+.sagab h3{display:flex;align-items:center;gap:8px;margin:0 0 4px}.sagab p{margin:0}
+/* Acerca del juego: la columna de fuentes deja lugar a la cruz, que queda fija arriba a la derecha */
+@media(min-width:801px){.card[data-m=about] .fg>div:last-child{padding-right:36px}}

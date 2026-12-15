@@ -1,5 +1,5 @@
 // Dibujo isométrico en canvas 2D. Solo lee el estado; no lo modifica.
-import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST} from './config.js';
+import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,FOTOS} from './config.js';
 import {S,vis,pct,isDone,depsOk} from './sim.js';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let onPick=()=>{};
@@ -282,6 +282,23 @@ let ofiOpen=false,ofiAl=false;export function setOfi(on){ofiOpen=on}
 export function setOfiAlert(on){ofiAl=on}
 // Dónde quedó, en pantalla, la etiqueta de la obra elegida: la ficha chica se ancla ahí.
 export const ANC={id:null,x:0,y:0};
+// Capa de la saga: las fotos de Erre tiradas en el mapa. Una tarjeta sepia en el suelo con un brillo lila
+// (quieto si se pidió reducir el movimiento). Aparecen cuando llega el sobre y desaparecen al encontrarlas.
+function fotos(t){
+  if(!S.erre||S.ph==='intro')return;
+  FOTOS.forEach((f,i)=>{if(S.fotos.includes(i))return;const{x,y}=f;
+    const c=[P(x-.55,y-.4,.03),P(x+.55,y-.4,.03),P(x+.55,y+.4,.03),P(x-.55,y+.4,.03)],[cx,cy]=P(x,y,0);
+    if(cx<-60||cx>W+60||cy<-60||cy>H+60)return;
+    const pu=RM.matches?.6:.5+.5*Math.sin(t/450+i*2),r=Math.max(10,sc*1.1)*(1+(RM.matches?0:.25*pu));
+    ctx.strokeStyle=`rgba(${PAL.dark?'195,163,245':'93,63,143'},${.35+.45*pu})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,r,r*.55,0,0,7);ctx.stroke();
+    poly(c,'#efe2c4','#3b2c20',1);
+    const k=[P(x-.42,y-.28,.04),P(x+.42,y-.28,.04),P(x+.42,y+.28,.04),P(x-.42,y+.28,.04)];poly(k,'#8a6a45');
+    HP.push(['foto'+i,[P(x-1.2,y-1.2,0),P(x+1.2,y-1.2,0),P(x+1.2,y+1.2,0),P(x-1.2,y+1.2,0)]]);});
+}
+// El arco del primer gol, guardado al lado de la oficina si se lo salvó (capa de la saga).
+function arcoGuardado(){const x=16.6,y0=1.8,y1=4.4,h=.85,a=P(x,y0,0),b=P(x,y0,h),c=P(x,y1,h),d=P(x,y1,0);
+  ctx.strokeStyle=PAL.dark?'#f1e6d0':'#fbf6ea';ctx.lineWidth=Math.max(2,sc*.12);ctx.lineCap='square';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();ctx.lineCap='butt';
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.beginPath();const e=P(x+.6,y0,0),g=P(x+.6,y1,0);ctx.moveTo(b[0],b[1]);ctx.lineTo(e[0],e[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(g[0],g[1]);ctx.moveTo(e[0],e[1]);ctx.lineTo(g[0],g[1]);ctx.stroke()}
 function office(){
   const p=PAL,o=OFI,wd={t:p.wd,l:mix(p.wd,'#000000',.12),r:mix(p.wd,'#000000',.3)};
   box(o.x0,o.y0,o.x1,o.y1,0,o.h,wd,'ofi');
@@ -416,6 +433,7 @@ export function draw(t){
       else{const g=f.q.map(([x,y])=>P(x,y,0)),u=f.q.map(([x,y])=>P(x,y,FACH));grow('acc',[...g,...u]);HP.push(['acc',g],['acc',u])}
       if(pr<1){ctx.save();ctx.setLineDash([4,4]);poly(f.q.map(([x,y])=>P(x,y,FACH)),null,PAL.gh);ctx.restore()}}])}
   for(const id of ['tierra','cim','campo','torre','acc','oli','ame','col','ams'])crew(id,t,items);
+  if(S.arco&&S.arco.st==='guardado')items.push([16.6+3.1,arcoGuardado]);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
   const w=S.wx[Math.max(0,S.d-1)];
   if(w&&w.r&&S.ph!=='intro'){ctx.fillStyle=p.tint;ctx.fillRect(0,0,W,H);
@@ -423,6 +441,7 @@ export function draw(t){
     ctx.strokeStyle=p.rain;ctx.lineWidth=1;ctx.beginPath();const sp=RM.matches?0:t/900;
     for(const d of drops){const x=d[0]*W,y=((d[1]+sp)%1)*H;ctx.moveTo(x,y);ctx.lineTo(x-3,y+12)}ctx.stroke()}
   ctx.drawImage(VG,0,0,W,H);
+  fotos(t);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
   const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
   ofiSign();
@@ -450,7 +469,7 @@ cv.addEventListener('pointermove',e=>{
   if(drag){camPan(q[0]-pt.p[0],q[1]-pt.p[1]);cv.style.cursor='grabbing'}pt.p=q;
 });
 const up=e=>{const pt=PT.get(e.pointerId);if(!pt)return;PT.delete(e.pointerId);if(PT.size<2)pinch=0;
-  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}
+  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||(id&&id.startsWith('foto'))||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}
   if(PT.size===0){drag=false;cv.style.cursor='grab'}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(!S||S.ph==='intro')return;e.preventDefault();const q=loc(e);camZoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),q[0],q[1])},{passive:false});

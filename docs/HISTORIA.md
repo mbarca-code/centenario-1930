@@ -40,6 +40,12 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 | En 1930 ya existía la pista municipal de atletismo junto a la obra | pista de atletismo en el mapa | fotos aéreas de la obra (febrero a julio de 1930, con crédito a Mario Maiarú) y de la inauguración, en el sitio del Estadio Centenario |
 | Alrededor de la obra había caminos de tierra, galpones, pilas de madera, grúas de celosía, terrenos loteados con alambrado, casas blancas bajas dispersas y la ciudad al fondo | obrador, caminos, casas y ciudad del mapa | fotos de época de la obra: vista aérea de 1930, tribuna Colombes (8 de marzo de 1930) y tribuna América (17 de junio de 1930), en el sitio del Estadio Centenario |
 | Se trabajó en tres turnos, día y noche, y el público se acercaba a alentar a los obreros | público mirando la obra los domingos | novela *1930: El origen* (ficción histórica, fuente secundaria); que sea los domingos es valor de juego |
+| El primer partido del Mundial se jugó el 13 de julio de 1930 en el Estadio Pocitos: Francia 4, México 1 | foto de Erre "Una foto en el pasto", decisión "El arco de Pocitos" | FIFA; ESPN |
+| En ese partido, Lucien Laurent (Francia) hizo el primer gol de la historia de los Mundiales, a los 19 minutos | foto de Erre "Otra foto, entre los árboles" | FIFA; El Observador |
+| El Estadio Pocitos era la cancha de Peñarol; se demolió y la ciudad creció encima | foto de Erre "La última foto" | Wikipedia; C5N (no coinciden en el año de la demolición, por eso el juego no lo da) |
+| El lugar exacto del primer gol se buscó durante décadas (lo ubicó el arquitecto Héctor Benech en 2002) y hoy lo recuerda un monumento | foto de Erre "La última foto" | Le Temps; El Observador; EcuRed |
+| En 1930 no hubo partido por el tercer puesto: Estados Unidos y Yugoslavia perdieron sus semifinales 6 a 1 (con Argentina y Uruguay). Es el único Mundial sin ese partido | hueco c) en la libreta y en la pantalla final | Wikipedia (1930 FIFA World Cup); *1930: El origen* (epílogo). El motivo no está confirmado en fuentes oficiales: el juego no lo da |
+| Alemania no participó: como otras selecciones europeas, no quiso hacer el viaje de semanas en barco. De Europa solo fueron Francia, Bélgica, Rumania y Yugoslavia | hueco d) en la libreta y en la pantalla final | FIFA (Cuando viajar a un Mundial era una epopeya); Semana; ESPN |
 
 ## Fuentes
 
@@ -54,6 +60,16 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 - Ministerio de Educación y Cultura: [95 aniversario del Estadio Centenario](https://www.gub.uy/ministerio-educacion-cultura/comunicacion/noticias/95-aniversario-del-estadio-centenario) (2025)
 - El Observador: [Veredas rotas y un parque en olvido](https://www.elobservador.com.uy/nota/veredas-rotas-y-un-parque-en-olvido-2016917500) (2016)
 - Ana Solari, *1930: El origen* (Ceibal, Desafío Profundo, 2024): [PDF en el sitio de UTEC](https://1930.utec.edu.uy/wp-content/uploads/1930_EL_ORIGEN_w.pdf). Es ficción histórica: se usa solo donde coincide con las otras fuentes.
+- FIFA: [Lucien Laurent, el autor del primer gol](https://inside.fifa.com/es/news/lucien-laurent-el-autor-del-primer-gol)
+- ESPN: [Cuál fue el primer partido del Mundial 1930](https://espndeportes.espn.com/futbol/mundial/nota/_/id/7157026/cual-fue-primer-partido-mundial-1930-uruguay-copa-del-mundo)
+- El Observador: [El arco de Pocitos en el que se marcó el primer gol de los Mundiales](https://www.elobservador.com.uy/mundial-2026/el-arco-pocitos-el-que-se-marco-el-primer-gol-los-mundiales-la-historia-lucien-laurent-el-goleador-que-uruguay-1930-abrio-la-cuenta-los-2720-tantos-el-momento-n6047066)
+- Le Temps: [Football: Pocitos pavés, première page](https://www.letemps.ch/articles/football-pocitos-paves-premiere-page)
+- C5N: [El estadio perdido en Uruguay](https://www.c5n.com/deportes/el-estadio-perdido-uruguay-que-paso-la-cancha-donde-se-hizo-el-primer-gol-la-historia-los-mundiales-n227351)
+- Wikipedia: [Estadio Pocitos](https://en.wikipedia.org/wiki/Estadio_Pocitos); EcuRed: [Pocitos](https://www.ecured.cu/Pocitos)
+- Wikipedia: [1930 FIFA World Cup](https://en.wikipedia.org/wiki/1930_FIFA_World_Cup)
+- FIFA: [Cuando viajar a un Mundial era una epopeya](https://inside.fifa.com/es/news/cuando-viajar-a-un-mundial-era-una-epopeya-2771107)
+- Semana: [Uruguay 1930. Campeón: Uruguay](https://www.semana.com/uruguay-1930/116580-3/)
+- ESPN: [World Cup History: 1930](https://www.espn.co.uk/football/story/_/id/37363905/1930)
 - Fotos de época de la obra (1930): sitio oficial del Estadio Centenario, [Historia](https://www.estadiocentenario.com.uy/es/institucional/historia/). Una tiene crédito a Mario Maiarú. El juego no muestra las fotos: solo se inspira en ellas para el mapa. Si algún día se muestran, pedir permiso. Dos de las fotos reunidas son de décadas posteriores y no se usaron.
 
 ## Pendiente de verificar
@@ -71,12 +87,15 @@ Elementos tomados de la saga de libros *1930* (Desafío Profundo). No son hechos
 | Erre, un viajero del tiempo que viaja a través de fotografías y repara "huecos" del pasado | carta "Un sobre sin remitente" (día 6) y libreta de Erre | Ana Solari, *1930: El origen*. La carta del juego es un texto nuevo, no una cita de la novela |
 | Los cuatro huecos de 1930 que anota Erre: el partido por el tercer puesto, la escultura de Zorrilla, el arco del Field de Pocitos y la ausencia de Alemania | libreta de Erre | *1930: El origen*. Los hechos de fondo (sin tercer puesto, sin Alemania, primer gol en Pocitos) se documentan con fuente histórica cuando el juego los use (pasos 3 y 4) |
 | Colocar la escultura es "reparar un hueco del pasado", como hace Erre | decisión "La proa vacía" y aviso al colocarla | *1930: El origen* (idea ampliada por el juego). La escultura en sí es histórica: ver la tabla de hechos |
+| Erre deja fotografías como pistas (en la novela, los chicos las miran con lupa) | las tres fotos escondidas en el mapa | *1930: El origen*. Lo que muestra cada foto y lo que dice al dorso es texto nuevo del juego |
+| "Nunca apareció el arco del Field de Pocitos" | hueco b) de la libreta y decisión "El arco de Pocitos" | *1930: El origen*. No encontramos ninguna fuente histórica sobre qué pasó con el arco: salvarlo y guardarlo en el obrador es ficción del juego. El epílogo de la novela ubica la cancha donde hoy cruzan Coronel Alegre y Charrúa (no lo usamos en pantalla hasta confirmarlo con otra fuente) |
+| La última carta de Erre en la pantalla final ("los otros dos no se arreglan con hormigón") y que el tercer puesto y Alemania sean "huecos" | pantalla final, sección "Los huecos de Erre" | Los huecos salen de *1930: El origen*; la carta es texto nuevo del juego |
 
 ## Valores de juego (no históricos)
 
 Volumen de hormigón por obra, rendimiento por cuadrilla, precios, plazos de entrega exactos, capacidad por tribuna, probabilidades de lluvia, eventos aleatorios y sus efectos. Están en `src/config.js` y `src/sim.js`.
 
-En el estadio (`src/render.js`): las medidas del óvalo (una superelipse con lados algo rectos, para que entre el campo), el ancho de los huecos de las esquinas, la altura de las tribunas y de la torre (unas 3,5 veces la Olímpica; a escala real, 100 metros no entrarían en la pantalla), la escultura simplificada a partir del boceto, y las alas de la proa tomadas de la reconstrucción de Daniel Thul. El costo de la escultura y los días de fundición y montaje están en `ESC`, en `src/config.js`. En el mapa: la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano.
+En el estadio (`src/render.js`): las medidas del óvalo (una superelipse con lados algo rectos, para que entre el campo), el ancho de los huecos de las esquinas, la altura de las tribunas y de la torre (unas 3,5 veces la Olímpica; a escala real, 100 metros no entrarían en la pantalla), la escultura simplificada a partir del boceto, y las alas de la proa tomadas de la reconstrucción de Daniel Thul. El costo de la escultura y los días de fundición y montaje están en `ESC`, en `src/config.js`. En el mapa: la disposición exacta (distancias, dónde va cada galpón, camino, casa y chacra), la cantidad de chivas y de público, que el público vaya los domingos y que las chivas se vayan a medida que avanza la excavación. El mapa sigue lo que muestran las fotos (qué había y de qué lado), pero no es un plano. Las posiciones de las fotos de Erre, el costo de salvar el arco ($ 1.500 de carro y 10% menos de rendimiento durante 2 días) y su dibujo junto a la oficina también son de juego.
 
 ## Contexto 2030 (para el Acto 2)
 

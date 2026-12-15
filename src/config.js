@@ -34,12 +34,25 @@ const OB=[
 ];
 // Escultura de la torre (capa de la saga 1930): costo y días de fundición son valores de juego.
 const ESC={p:15000,lag:30,dias:5,pen:.15};
+// Capa de la saga: las tres fotos que Erre dejó en el mapa (posición en el plano del juego) y lo que cuesta salvar el arco (valores de juego).
+// Lo que ve cada foto y lo que dice al dorso es ficción; el dato histórico de cada una tiene fuente en docs/HISTORIA.md.
+const FOTOS=[
+ {x:-23.5,y:-11,t:'Una foto en el pasto',
+  b:'Es una foto vieja, de bordes gastados: una cancha chica con una tribuna de madera y gente apretada contra el alambrado. Al dorso, con la letra de Erre: <i>«Pocitos, 13 de julio de 1930»</i>.',
+  h:'El primer partido de la historia de los Mundiales se jugó el 13 de julio de 1930 en el Estadio Pocitos, la cancha de Peñarol. Francia le ganó 4 a 1 a México.'},
+ {x:13,y:24.5,t:'Otra foto, entre los árboles',
+  b:'Un jugador acaba de patear y la pelota ya está adentro. Alguien marcó el arco con un círculo de tinta. Al dorso: <i>«Minuto 19. Mirá el arco, no la pelota.»</i>',
+  h:'En el primer partido del Mundial, Francia contra México en el Estadio Pocitos, el mediocampista francés Lucien Laurent hizo el primer gol de los Mundiales, a los 19 minutos.'},
+ {x:24,y:-24,t:'La última foto',
+  b:'Una esquina de Pocitos, muchos años después: ya no hay cancha, ni tribuna, ni arcos; hay calles y casas. Al dorso: <i>«El arco nunca apareció. El 13 de julio, cuando termine el partido, todavía se puede salvar.»</i>',
+  h:'El Estadio Pocitos se demolió y la ciudad creció encima. El lugar exacto del primer gol se buscó durante décadas; hoy lo recuerda un monumento en el barrio.'}];
+const ARCO={p:1500,dias:2,pen:.1};
 // Los cuatro huecos de 1930 que anota Erre en la novela 1930: El origen (capa de la saga). Ver docs/HISTORIA.md.
 const HUECOS=[
  {id:'esc',t:'La escultura de la torre',d:'La proa de la Torre de los Homenajes quedó vacía: la Alegoría de la Victoria nunca se colocó.'},
  {id:'arco',t:'El arco del Field de Pocitos',d:'En la cancha de Pocitos se hizo el primer gol de la historia de los Mundiales. Según Erre, ese arco nunca apareció.'},
- {id:'tercer',t:'El partido por el tercer puesto',d:'En 1930 no se jugó: es el único Mundial sin ese partido.'},
- {id:'ale',t:'Alemania',d:'No participó en el primer Mundial.'}
+ {id:'tercer',t:'El partido por el tercer puesto',d:'En 1930 no se jugó: Estados Unidos y Yugoslavia perdieron sus semifinales 6 a 1 y no hubo partido entre ellos. Es el único Mundial sin ese partido.'},
+ {id:'ale',t:'Alemania',d:'No participó en el primer Mundial: como otras selecciones europeas, no hizo el viaje de semanas en barco. De Europa solo vinieron Francia, Bélgica, Rumania y Yugoslavia.'}
 ];
 const OBI=Object.fromEntries(OB.map(o=>[o.id,o]));
 const MB={8:.17,9:.17,10:.15,11:.14,0:.14,1:.15,2:.17,3:.2,4:.23,5:.27,6:.29};
@@ -48,4 +61,4 @@ const HIST=[
  {d:di(1930,5,23),m:'Dato histórico: hoy, en 1930, la tribuna América todavía parecía un montón de escombros.'}
 ];
 
-export {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,ESC,HUECOS};
+export {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,ESC,FOTOS,ARCO,HUECOS};
