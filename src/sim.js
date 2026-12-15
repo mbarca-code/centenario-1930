@@ -95,10 +95,14 @@ const EV={
   o:[{t:'Guardar el sobre en la libreta',d:'La libreta de Erre queda en los Cuadernos, arriba, junto al Libro de obra.',f(){S.erre={d:S.d}}}]},
  // Capa de la saga: el arco del primer gol (13 de julio, Pocitos). Solo aparece si se encontraron las tres fotos de Erre.
  arco:{saga:1,t:'El arco de Pocitos',
-  get b(){return `Este 13 de julio se jugó en el Estadio Pocitos el primer partido del Mundial, y ahí se hizo el primer gol de la historia de los Mundiales. Las fotos de Erre muestran lo que viene después: el arco de ese gol se desarma y nadie sabe adónde va. En la novela <i>1930: El origen</i>, es uno de los huecos del pasado. Si mandás gente, lo pueden traer y guardar en el obrador. Pero faltan pocos días para el 18 de julio.`},
-  get o(){return[{t:'Mandar una cuadrilla a buscar el arco',d:`Pagás ${M(ARCO.p)} de carro y la obra rinde ${Math.round(ARCO.pen*100)}% menos durante ${ARCO.dias} días.`,
-     f(){pay(ARCO.p,'otr');buf(-ARCO.pen,ARCO.dias);S.arco={st:'guardado',d:S.d};toast('Saga 1930 · El arco del primer gol quedó guardado en el obrador. Reparaste un hueco del pasado.','saga')}},
-    {t:'No mandar a nadie',d:'Como en 1930: la obra no puede parar y el arco se pierde.',f(){S.arco={st:'no',d:S.d}}}]}},
+  // Si se inaugura antes del 13 de julio, la decisión llega igual, antes de inaugurar: se deja a alguien encargado para ese día.
+  get b(){return S.d<MUND
+   ?`El 13 de julio se va a jugar en el Estadio Pocitos el primer partido del Mundial, y ahí se va a hacer el primer gol de la historia de los Mundiales. Las fotos de Erre muestran lo que pasa después: el arco de ese gol se desarma y nadie sabe adónde va. En la novela <i>1930: El origen</i>, es uno de los huecos del pasado. Antes de inaugurar, podés dejar una cuadrilla encargada de ir a buscarlo ese día y guardarlo en el obrador.`
+   :`Este 13 de julio se jugó en el Estadio Pocitos el primer partido del Mundial, y ahí se hizo el primer gol de la historia de los Mundiales. Las fotos de Erre muestran lo que viene después: el arco de ese gol se desarma y nadie sabe adónde va. En la novela <i>1930: El origen</i>, es uno de los huecos del pasado. Si mandás gente, lo pueden traer y guardar en el obrador. Pero faltan pocos días para el 18 de julio.`},
+  get o(){const pre=S.d<MUND,ok=()=>toast('Saga 1930 · El arco del primer gol quedó guardado en el obrador. Reparaste un hueco del pasado.','saga');
+   return[pre?{t:'Dejar una cuadrilla encargada del arco',d:`Pagás ${M(ARCO.p)} de carro. La obra ya está terminada, así que no la frena.`,f(){pay(ARCO.p,'otr');S.arco={st:'guardado',d:S.d};ok()}}
+     :{t:'Mandar una cuadrilla a buscar el arco',d:`Pagás ${M(ARCO.p)} de carro y la obra rinde ${Math.round(ARCO.pen*100)}% menos durante ${ARCO.dias} días.`,f(){pay(ARCO.p,'otr');buf(-ARCO.pen,ARCO.dias);S.arco={st:'guardado',d:S.d};ok()}},
+    {t:'No mandar a nadie',d:pre?'Como en 1930: nadie lo va a buscar y el arco se pierde.':'Como en 1930: la obra no puede parar y el arco se pierde.',f(){S.arco={st:'no',d:S.d}}}]}},
  estufas:{t:'Últimos días',b:'Faltan tres días para la inauguración. Con el frío de julio, el hormigón fresco tarda en secarse. En 1930 se usaron estufas.',
   o:[{t:'Usar estufas para secar el hormigón',d:'$ 6.000. El hormigón avanza 30% más rápido hasta el 18 de julio.',f(){pay(6000,'otr');S.heat=INAU+1}},{t:'No usar estufas',d:'Sin costo.',f(){}}]}
 };
@@ -132,7 +136,7 @@ FOTOS.forEach((f,i)=>{EV['foto'+i]={saga:1,html:1,t:f.t,get b(){return `${f.b}<p
 
 // Cada aviso guarda el día en que pasó: dentro de tick() es el día que se está jugando (S.d todavía no avanzó);
 // fuera de tick(), el día que muestra el almanaque (el lunes si se está planificando, si no el último día jugado).
-let ticking=false;
+let ticking=false,endAfter=false; // endAfter: inaugurar apenas se responda la decisión del arco
 const today=()=>ticking||(S.ciclo&&S.fase==='plan')?S.d:Math.max(0,S.d-1);
 function queue(id){if(!S.evq.includes(id)&&S.ev!==id){S.evq.push(id);(S.evd||(S.evd={}))[id]=today()}}
 function pickEv(){const ok=POOL.filter(id=>(!EV[id].c||EV[id].c())&&(S.seen[id]||0)<2);return ok.length?ok[Math.floor(rng()*ok.length)]:null}
@@ -237,6 +241,7 @@ function choose(i){
   const e=EV[S.ev],o=e&&e.o[i];if(!o)return false;
   o.f();if(e.after)e.after();
   log(e.les?'etapa':'decisión',e.les?e.t:`${e.t}: ${o.t}`);S.ev=null;
+  if(endAfter&&!S.evq.length){endAfter=false;S.evOpen=0;end();return true}
   if(!pump()){S.sp=S.ciclo&&S.fase!=='run'?0:(S.wasSp||0);S.evOpen=0;H.ev(null)}
   H.changed();return true;
 }
@@ -267,7 +272,9 @@ function act(a,x,y){
   else if(a==='refl'){if(!S.refl&&S.cash>=REFL){S.refl=true;pay(REFL,'otr');log('personal','Instaló reflectores para trabajar de noche');toast('Reflectores instalados: ya se puede trabajar en 2 o 3 turnos.')}}
   else if(a==='buy'){order(x,+y)}
   else if(a==='loan'){loan()}
-  else if(a==='inaug'){if(allDone())end()}
+  else if(a==='inaug'){if(!allDone())return;
+    // Con las tres fotos de Erre y sin decidir el arco, primero llega esa decisión y después se inaugura.
+    if(S.fotos.length===FOTOS.length&&!S.arco){endAfter=true;queue('arco');pump();return}end()}
   else if(a==='foto'){const i=+x;if(S.ph!=='play'||!S.erre||!FOTOS[i]||S.fotos.includes(i))return;S.fotos.push(i);log('saga',`Encontró una foto de Erre (${S.fotos.length} de ${FOTOS.length})`);
     queue('foto'+i);if(S.fotos.length===FOTOS.length&&S.d>=MUND&&!S.arco)queue('arco');pump()}
   H.changed();
