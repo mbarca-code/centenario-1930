@@ -232,6 +232,10 @@ const OUTCREEK=[[17,-7],[20.5,-9.2],[24,-8.4],[27.5,-11],[31,-10.6],[MH,-12.5]];
 const SHEDS=[[-8,-20.9,-5,-18.7],[-2,-20.9,1.4,-18.7],[6,-20.9,8.8,-18.7],[-6,18.7,-3.2,20.9],[4,18.7,7.2,20.9],[18.7,-6,20.9,-3],[18.7,5,20.9,8.6],[-20.9,4,-18.7,7]].map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,h:1+.25*(i%3)}));
 const TIMBER=[[-19.6,-12],[19.4,12],[-12,19.6],[12,-19.8],[20,-12.6],[-19.8,12.5]];
 const DERR=[[19.9,1.4],[-3.4,-20.2]];
+// Barraca: el comercio de materiales del barrio, frente a la entrada de la obra, del otro lado del camino.
+// Local con frontis y, delante, el patio de acopio a la vista. Su lugar y su forma son valores de juego.
+const BAR={x0:1.5,y0:-27.7,x1:6.3,y1:-26.2,h:1.9,py:-24.5,lx1:7.2};
+let barOpen=false,barAl=false;export function setBar(on){barOpen=on}export function setBarAlert(on){barAl=on}
 (function(){
   let n=1;const r=()=>hsh(n++*1.618+.5);
   // Muestras de los caminos, para no plantar árboles encima.
@@ -253,6 +257,9 @@ const DERR=[[19.9,1.4],[-3.4,-20.2]];
   const lots=(ax,u0,u1,t0,t1)=>{let t=t0;while(t<t1-1){const w=Math.min(t1-t,3+r()*4);INPARC.push(ax==='x'?{x0:t,y0:u0,x1:t+w,y1:u1,t:r()<.5?0:3,fen:r()<.7}:{x0:u0,y0:t,x1:u1,y1:t+w,t:r()<.5?0:3,fen:r()<.7});t+=w}};
   lots('x',-27.5,-24.1,-27.5,RR-.5);lots('y',-27.5,-24.1,-23.5,27.5);
   for(let x=-27.5;x<-1;){const w=4+r()*4;INPARC.push({x0:x,y0:24.3,x1:Math.min(-1,x+w),y1:MH-.6,t:Math.floor(r()*4),fen:r()<.6});x+=w}
+  // Lugar de la barraca: se recortan los lotes que la pisan.
+  for(let i=INPARC.length-1;i>=0;i--){const c=INPARC[i];if(c.y1<BAR.y0-.3||c.y0>BAR.py+.3||c.x1<BAR.x0-.5||c.x0>BAR.lx1+.5)continue;
+    const L={...c,x1:BAR.x0-.5},Rg={...c,x0:BAR.lx1+.5};INPARC.splice(i,1);if(L.x1-L.x0>1)INPARC.push(L);if(Rg.x1-Rg.x0>1)INPARC.push(Rg)}
   for(let i=0;i<4;i++){const x=-24+i*5.5+r()*2,y=27+r()*4;HOUSES.push({x0:x,y0:y,x1:x+2.2,y1:y+1.8,h:1.1+r()*.5,c:Math.floor(r()*5),k:r()})}
   // Afuera de la zona navegable, hasta 105 de distancia y cada vez más esfumado:
   // atrás, la ciudad de casas bajas en manzanas; adelante y a los costados, chacras con alguna casa.
@@ -470,6 +477,51 @@ function office(){
   for(const y of [o.y0+.5,o.y1-.5]){poly([P(o.x1,y-.25,.6),P(o.x1,y+.25,.6),P(o.x1,y+.25,1.1),P(o.x1,y-.25,1.1)],p.dark?p.lit:'#3b2c20');const g=P(o.x1,y,.85);halo(g[0],g[1],sc*1.3,.7)}
   grow('ofi',[...R1,...G,P(o.x0,o.y0,0),P(o.x1,o.y1,0)]);
 }
+function barraca(){
+  const p=PAL,b=BAR,mx=(b.x0+b.x1)/2,on=barOpen||hl==='bar';
+  if(!onS(mx,b.y1))return;
+  // Patio de tierra apisonada, con alambrado bajo y portón abierto hacia el camino.
+  const pat=[[b.x0-.2,b.y1],[b.lx1,b.y1],[b.lx1,b.py],[b.x0-.2,b.py]];flat(pat,mix(p.rd,'#000000',.06),'bar');
+  // Local: paredes revocadas, cornisa y techo de chapa.
+  const wall={t:p.rf,l:p.hw[1],r:p.hwD[1]};box(b.x0,b.y0,b.x1,b.y1,0,b.h,wall,'bar');
+  box(b.x0-.1,b.y0-.1,b.x1+.1,b.y1+.1,b.h,.2,{t:p.rf,l:p.cor,r:p.corD});
+  // Frontis escalonado sobre la fachada, como los comercios de la época.
+  const zf=b.h+.2,F=[P(b.x0,b.y1+.1,zf),P(b.x1,b.y1+.1,zf),P(b.x1,b.y1+.1,zf+.3),P(mx+1.1,b.y1+.1,zf+.3),P(mx+1.1,b.y1+.1,zf+.55),P(mx+.5,b.y1+.1,zf+.55),P(mx+.5,b.y1+.1,zf+.8),P(mx-.5,b.y1+.1,zf+.8),P(mx-.5,b.y1+.1,zf+.55),P(mx-1.1,b.y1+.1,zf+.55),P(mx-1.1,b.y1+.1,zf+.3),P(b.x0,b.y1+.1,zf+.3)];
+  poly(F,p.hw[1],on?PAL.sel:p.corD,on?2:1);HP.push(['bar',F]);
+  // Portón ancho y dos ventanas a cada lado; de noche, la luz de adentro.
+  const fy=b.y1+.005,door=[P(mx-.55,fy,0),P(mx+.55,fy,0),P(mx+.55,fy,1.35),P(mx-.55,fy,1.35)];poly(door,p.dark?'#2a1d12':'#4a3524');
+  for(const x of[b.x0+.6,b.x1-.6]){poly([P(x-.3,fy,.7),P(x+.3,fy,.7),P(x+.3,fy,1.3),P(x-.3,fy,1.3)],p.dark?p.lit:p.win);const g=P(x,fy,1);halo(g[0],g[1],sc*1.2,.6)}
+  for(const y of[b.y0+.45,b.y1-.45])poly([P(b.x1,y-.22,.75),P(b.x1,y+.22,.75),P(b.x1,y+.22,1.25),P(b.x1,y-.22,1.25)],p.dark?p.lit:p.win);
+  // Acopio: ladrillos, bolsas de portland, un montón de arena y tablones.
+  const brick={t:'#b8613d',l:'#97482a',r:'#7c3a22'};
+  box(b.x0+.2,b.y1+.5,b.x0+1.1,b.y1+1.1,0,.5,brick);box(b.x0+1.3,b.y1+.5,b.x0+2.2,b.y1+1.1,0,.35,brick);
+  const bag={t:'#ddd5c4',l:'#c2b9a6',r:'#a59c89'};box(b.x0+2.6,b.y1+.45,b.x0+3.6,b.y1+1.05,0,.25,bag);box(b.x0+2.75,b.y1+.55,b.x0+3.45,b.y1+.95,.25,.22,bag);
+  {// Montón de arena: una loma baja (la base proyectada y una curva por arriba).
+    const cx=b.x1+.2,cy=b.y1+.95,r=.7,base=[];for(let k=0;k<16;k++){const a=k/16*6.283;base.push(P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,0))}
+    let lo=base[0],hi=base[0];for(const q of base){if(q[0]<lo[0])lo=q;if(q[0]>hi[0])hi=q}const top=P(cx,cy,.55);
+    ctx.beginPath();ctx.moveTo(base[0][0],base[0][1]);base.forEach(q=>ctx.lineTo(q[0],q[1]));ctx.closePath();ctx.fillStyle='#b8925a';ctx.fill();
+    ctx.beginPath();ctx.moveTo(lo[0],lo[1]);ctx.quadraticCurveTo(top[0],top[1]-(top[1]-Math.min(lo[1],hi[1]))*.9,hi[0],hi[1]);ctx.closePath();ctx.fillStyle='#c9a46a';ctx.fill()}
+  timber(b.x0+.4,b.y1+1.25);
+  // Alambrado: postes bajos al borde del patio, con el portón abierto en el medio.
+  ctx.strokeStyle=p.fen||'#6b5a44';ctx.lineWidth=1;ctx.beginPath();
+  for(const[x0,x1]of[[b.x0-.2,mx-.9],[mx+.9,b.lx1]]){const a=P(x0,b.py,.35),c=P(x1,b.py,.35);ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);for(let x=x0;x<=x1+.01;x+=.7){const u=P(x,b.py,0),v=P(x,b.py,.45);ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1])}}
+  {const a=P(b.lx1,b.y1,.35),c=P(b.lx1,b.py,.35);ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1])}
+  ctx.stroke();
+}
+// Cartel de la barraca: la misma placa que la oficina, con un ícono de ladrillos.
+function barSign(){
+  const b=BAR,on=barOpen;ctx.font=`700 ${Math.max(11,Math.min(13,sc*.7))}px "Josefin Sans",sans-serif`;if('letterSpacing' in ctx)ctx.letterSpacing='1px';
+  const txt='BARRACA',w=ctx.measureText(txt).width+34,h=26;let[sx,sy]=P((b.x0+b.x1)/2,b.y1,b.h+1.5);sy-=h/2+6;
+  if(sx<-w||sx>W+w||sy<-h||sy>H+h){if('letterSpacing' in ctx)ctx.letterSpacing='0px';return}
+  ctx.fillStyle=on?PAL.sel:PAL.lb;ctx.fillRect(sx-w/2,sy-h/2,w,h);ctx.strokeStyle=on?'#1c1305':PAL.lr;ctx.lineWidth=1;ctx.strokeRect(sx-w/2+2.5,sy-h/2+2.5,w-5,h-5);
+  ctx.fillStyle=on?'#1c1305':PAL.li;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,sx+7,sy+1);
+  // ícono: tres ladrillos trabados
+  const ix=sx-w/2+13;ctx.strokeStyle=on?'#1c1305':PAL.li;ctx.strokeRect(ix-6,sy-4.5,6,4);ctx.strokeRect(ix,sy-4.5,6,4);ctx.strokeRect(ix-3,sy+.5,6,4);
+  if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+  if(barAl&&!on){const bx=sx-w/2,by=sy-h/2;ctx.fillStyle=PAL.warn;ctx.beginPath();ctx.arc(bx,by,10,0,7);ctx.fill();ctx.strokeStyle='#1c1305';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#1c1305';ctx.font='800 13px Mulish,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',bx,by+1)}
+  LB.push(['bar',sx-w/2,sy-h/2,sx+w/2,sy+h/2]);
+}
 // Halo de luz: un degradé redondo hecho una sola vez por tema y estampado donde haga falta. Solo de noche (tema oscuro).
 let GLW=null,glwK='';
 function halo(x,y,r,a=1){if(!PAL.dark||r<1)return;const k=PAL.glow;if(glwK!==k){glwK=k;GLW=document.createElement('canvas');GLW.width=GLW.height=64;const g=GLW.getContext('2d'),rg=g.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,`rgba(${k},.75)`);rg.addColorStop(.4,`rgba(${k},.25)`);rg.addColorStop(1,`rgba(${k},0)`);g.fillStyle=rg;g.fillRect(0,0,64,64)}
@@ -566,6 +618,7 @@ function shStatic(){
   for(const h of [...HOUSES,...OHOUSES.filter(o=>o.a>.5)])add((h.x0+h.x1)/2,(h.y0+h.y1)/2,shPoly(rectQ(h.x0-.1,h.y0-.1,h.x1+.1,h.y1+.1),0,h.h+.22));
   for(const h of SHEDS)add((h.x0+h.x1)/2,(h.y0+h.y1)/2,shPoly(rectQ(h.x0,h.y0,h.x1,h.y1),0,h.h));
   {const o=OFI,m=(o.x0+o.x1)/2,rz=o.h+.9,pts=[];for(const[x,y]of rectQ(o.x0-.15,o.y0-.15,o.x1+.15,o.y1+.15))pts.push([x,y],[x+o.h*SUN,y-o.h*SUN]);for(const y of[o.y0-.15,o.y1+.15])pts.push([m+rz*SUN,y-rz*SUN]);add(m,(o.y0+o.y1)/2,hull(pts))}
+  {const b=BAR;add((b.x0+b.x1)/2,(b.y0+b.y1)/2,shPoly(rectQ(b.x0-.1,b.y0-.1,b.x1+.1,b.y1+.1),0,b.h+.5))}
   for(const[x,y]of TIMBER)add(x,y,shPoly(rectQ(x,y,x+1.4,y+.7),0,.55));
   for(const[x,y]of DERR)add(x,y,shPoly([[x-.3,y],[x+.3,y]],0,7.5));
   for(const[x,y]of LAMPS)add(x,y,shPoly([[x-.08,y],[x+.08,y]],0,6.5));
@@ -638,6 +691,7 @@ export function draw(t){
   for(const h of OHOUSES)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>house(h)]);
   for(const h of SHEDS)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>shed(h)]);
   items.push([(OFI.x0+OFI.x1+OFI.y0+OFI.y1)/2,()=>office()]);
+  items.push([(BAR.x0+BAR.x1+BAR.y0+BAR.y1)/2,()=>barraca()]);
   for(const[x,y]of TIMBER)items.push([x+y+1,()=>timber(x,y)]);
   for(const[x,y]of BRAS)items.push([x+y+.3,()=>brasero(x,y)]);
   for(const[x,y]of DERR)items.push([x+y,()=>derrick(x,y)]);
@@ -674,7 +728,7 @@ export function draw(t){
   fotos(t);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
   const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
-  ofiSign();
+  ofiSign();barSign();
   for(const o of OB){if(!vis(o))continue;if(o.id==='tierra'&&tp>=1&&S.sel!=='tierra')continue;if(o.id==='campo'&&tp<1)continue;if(o.id==='tierra'&&tp>=1)continue;if(showL(o)){const a=AN[o.id];label(o.id,a[0],a[1],o.id==='torre'?TW.H*Math.max(.1,Math.min(1,S.done.torre/OBI.torre.q/.8))+1:a[2],t)}}
 }
 function mix(a,b,f){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*Math.min(1,f)).toString(16).padStart(2,'0')).join('')}
@@ -699,7 +753,7 @@ cv.addEventListener('pointermove',e=>{
   if(drag){camPan(q[0]-pt.p[0],q[1]-pt.p[1]);cv.style.cursor='grabbing'}pt.p=q;
 });
 const up=e=>{const pt=PT.get(e.pointerId);if(!pt)return;PT.delete(e.pointerId);if(PT.size<2)pinch=0;
-  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||(id&&id.startsWith('foto'))||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}
+  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||id==='bar'||(id&&id.startsWith('foto'))||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}
   if(PT.size===0){drag=false;cv.style.cursor='grab'}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(!S||S.ph==='intro')return;e.preventDefault();const q=loc(e);camZoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),q[0],q[1])},{passive:false});

@@ -57,13 +57,14 @@ Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un pu
 - **Cada cosa se gestiona donde está:**
   - **Almanaque** (arriba al centro): la fecha, los días que faltan y la lluvia de cada día de la semana (los que pasaron, si llovió; los que vienen, la probabilidad, con un ícono de pronóstico: despejado, algo nublado, nublado, lluvia o tormenta). Tocar uno de los días que vienen adelanta el juego hasta ese día: corre a la velocidad máxima y pausa al llegar. Un imprevisto lo frena en el medio; pausar a mano lo cancela. En el modo semanal, si se está planificando, arranca la semana (no pasa del domingo).
   - **Caja** (abajo a la derecha): al tocarla se abre la ventana de Finanzas (caja, gastos, deuda y empréstitos).
-  - **Oficina de obra** (un galpón con cartel en el obrador, al este del estadio, y un botón abajo): su ventana tiene Obras, Personal y Materiales.
+  - **Oficina de obra** (un galpón con cartel en el obrador, al este del estadio, y un botón abajo): su ventana tiene Obras y Personal.
+  - **Barraca** (el comercio de materiales del barrio, frente a la entrada de la obra, del otro lado del camino, y un botón abajo): su ventana tiene los materiales (pedidos, existencias y entregas). En el modo con guía se abre en la etapa 2.
   - **Ficha chica de la obra:** al tocar una obra en el mapa aparece al lado, con el avance, las cuadrillas (− y +) y cuánto dura el material. «Ver en la oficina» abre la ficha completa.
   - **Cuadernos** (arriba): el Libro de obra (el registro de decisiones) y, desde que llega el sobre, la Libreta de Erre.
   - **Cartel de la semana** (abajo a la izquierda, junto a «Empezar la semana»): los avisos de planificación.
 - **Íconos con nombre:** los controles de tiempo y de cámara son solo íconos; la caja, la oficina, Cuadernos, Acerca del juego y las pestañas de la oficina llevan ícono y una palabra. Al pasar el mouse (o al llegar con el teclado) aparece el nombre completo. Los íconos son de Font Awesome Free 6, la familia del banco de íconos de Ceibal.
 - **Dibujo pulido:** sombras con sol del noreste, textura de papel antiguo, pasto y tierra, hormigón con juntas y madera con tablas; escalones, baranda, ventanas y andamios en el estadio; cargadores, carretillas, polvo, humo de braseros y la bandera de Uruguay flameando; lluvia con charcos que se secan en dos días y, en el tema oscuro, faroles y ventanas encendidas. Si la computadora va lenta, el juego apaga solo los adornos (modo liviano; también con `?liviano` en la dirección).
-- **Avisos sin leer todo:** un «!» dorado sobre la oficina (en el mapa y en su botón) cuando hay cuadrillas sin obra o un material se acaba en menos de 3 días sin pedido en camino, y sobre la caja cuando la plata baja de $ 15.000 o no alcanza para los jornales de la semana.
+- **Avisos sin leer todo:** un «!» dorado sobre la oficina (en el mapa y en su botón) cuando hay cuadrillas sin obra; sobre la barraca cuando un material se acaba en menos de 3 días sin pedido en camino; y sobre la caja cuando la plata baja de $ 15.000 o no alcanza para los jornales de la semana.
 - **Ventanas flotantes, una por vez:** se cierran con la cruz, con Escape o tocando de nuevo su botón. Con una ventana abierta, los botones de la cámara se corren a su izquierda.
 - **Cámara:** arrastrar para moverse, rueda o pellizco para el zoom, botones y teclado. No gira. El límite de la cámara es el borde del mapa.
 - **Mapa del entorno:** sigue la historia y las fotos de la obra en 1930: el Campo Chivero entre chacras, caminos de tierra, el obrador con galpones, maderas y grúas, el parque con la pista de atletismo, y la ciudad de casas bajas al fondo. Chivas que se van con la excavación y público los domingos. La disposición es de juego, no un plano (detalle y fuentes en `docs/HISTORIA.md`).
@@ -84,7 +85,8 @@ El juego es también una pata transmedia de la saga de libros *1930* (Desafío P
 - Revisar con partidas reales qué preguntas del parte salen más: con los bots, la de cuadrillas ociosas sale en más de la mitad de las semanas.
 - Dibujar la pendiente del terreno hacia la tribuna América (hoy las tribunas están sobre suelo plano).
 - Manipulación directa: arrastrar cuadrillas sobre el estadio.
-- Camiones que llegan con los materiales; grúas y andamios; sonido de obra (con opción de apagarlo).
+- **Sonido (en curso):** ya hay sonidos de interfaz generados por código (botones, ventanas, monedas, campana de la semana, imprevistos, cartas de Erre, parte y final), con botón de silencio, volumen y tecla M. Faltan el ambiente (viento, pájaros, lluvia), los sonidos de la obra según la cámara y la música del Drive de 1930.
+- Camiones que llegan con los materiales desde la barraca.
 - Replays a partir del registro de acciones (requisito del game-polish-kit).
 - Más textos de contexto histórico en el parte semanal (prensa de la época).
 - Versión para docentes: guía de uso y preguntas para discutir en clase.

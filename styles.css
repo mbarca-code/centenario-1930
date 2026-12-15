@@ -315,7 +315,7 @@ details p{font-size:14px}
 .wkc .warn{margin-top:6px}
 .hud.b .ofib{cursor:pointer;color:var(--acc);font:700 12px/1.2 var(--deco);text-transform:uppercase;letter-spacing:.1em;min-height:44px;margin-left:auto}
 .hud.b .ofib[aria-expanded=true]{border-color:var(--orn);background:var(--bg)}
-.hud.b .ofib~.cash{margin-left:0}
+.hud.b .ofib~.cash,.hud.b .ofib~.barb{margin-left:0}
 .ctabs{margin:0 0 10px;padding:0 0 6px}
 @media(max-width:760px){.win.ofi{top:calc(var(--barH) + var(--gap) + 70px);left:var(--gap);right:var(--gap);width:auto}.wkc{bottom:calc(var(--gap) + 110px)}}
 
@@ -337,9 +337,10 @@ details p{font-size:14px}
 .wkc .warn{max-height:32vh;overflow:auto}
 /* Con una ventana abierta, los botones de la cámara se corren a su izquierda (en el celular se esconden) */
 .camc{transition:right .2s ease}
-.app[data-win=ofi] .camc{right:calc(min(460px,100% - 2*var(--gap)) + 2*var(--gap))}
+.app[data-win=ofi] .camc,.app[data-win=bar] .camc{right:calc(min(460px,100% - 2*var(--gap)) + 2*var(--gap))}
 .app[data-win=fin] .camc{right:calc(min(400px,100% - 2*var(--gap)) + 2*var(--gap))}
-@media(max-width:760px){.app[data-win=ofi] .camc,.app[data-win=fin] .camc{display:none}}
+.win.ofi .bari{color:var(--mute);font-size:13px;margin:0 0 4px}
+@media(max-width:760px){.app[data-win=bar] .camc,.app[data-win=ofi] .camc,.app[data-win=fin] .camc{display:none}}
 @media(prefers-reduced-motion:reduce){.camc{transition:none}}
 /* Pantalla final: los huecos de Erre */
 .huecos li[data-s=ok]{border-left-color:var(--ok)}.huecos li[data-s=no]{border-left-color:var(--line)}
@@ -349,3 +350,14 @@ blockquote.erre span{display:block;margin-top:4px;font-style:normal;font-weight:
 .sagab h3{display:flex;align-items:center;gap:8px;margin:0 0 4px}.sagab p{margin:0}
 /* Acerca del juego: la columna de fuentes deja lugar a la cruz, que queda fija arriba a la derecha */
 @media(min-width:801px){.card[data-m=about] .fg>div:last-child{padding-right:36px}}
+
+/* Sonido: botón de silencio y volumen (el control deslizante aparece al pasar el mouse o con el teclado) */
+.snd{display:flex;align-items:center;flex-direction:row-reverse}
+.sndb{padding:6px 10px}
+.sndb[aria-pressed=true]{color:#cdbb9b;border-color:rgba(205,187,155,.45)}
+.sndv{width:0;margin:0;opacity:0;accent-color:var(--gold);pointer-events:none;transition:width .18s,opacity .18s,margin .18s}
+.snd:hover .sndv,.snd:focus-within .sndv{width:92px;margin-right:8px;opacity:1;pointer-events:auto}
+@media(hover:none),(max-width:760px){.sndv{display:none}}
+@media(prefers-reduced-motion:reduce){.sndv{transition:none}}
+/* Celular: Oficina y Barraca solo con ícono, para que la barra de abajo entre en una fila con la caja */
+@media(max-width:760px){.hud.b .ofib>span{display:none}.hud.b .ofib{padding:0 12px;min-width:44px;justify-content:center}}

@@ -1,6 +1,7 @@
 // Interfaz: paneles, diálogos y avisos. Lee el estado de sim.js y llama a sus acciones.
 import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,HUECOS,FOTOS} from './config.js';
-import {setInsets,camPan,camZoom,camHome,setOfi,setOfiAlert,ANC} from './render.js';
+import {setInsets,camPan,camZoom,camHome,setOfi,setOfiAlert,setBar,setBarAlert,ANC} from './render.js';
+import {sfx,sound,unlock} from './audio.js';
 import {S,setS,hooks,fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData} from './sim.js';
 const q=s=>document.querySelector(s);
 let dirty=true,tabNow='obras';
@@ -125,9 +126,10 @@ function vals(){
         fmh+=`<li${dd<3?' class="lo"':''}>${MAT[k].n}: alcanza para ${pl(dd,'día')}${tr?` · llega más el ${fsh(tr.arr)}`:''}</li>`}
       else fmh+=`<li>${MAT[k].n}: ${fq(k,S.stock[k])} en depósito</li>`}}
   V.fmat=fmh;V.fmatS=fmh?'':'hid';
-  // Aviso sobre la oficina: cuadrillas sin obra o un material que se acaba en menos de 3 días sin pedido en camino.
+  // Avisos sobre el mapa: la oficina, si hay cuadrillas sin obra; la barraca, si un material se acaba en menos de 3 días sin pedido en camino.
   let low=false;for(const k in MAT){if(!(cn[k]>0)||(S.guide&&!S.unl.mats))continue;const dd=S.stock[k]/cn[k];if(dd<3&&!S.ord.some(x=>x.m===k&&x.arr<=S.d+dd+1))low=true}
-  const al=S.ph==='play'&&(fr>0||low);setOfiAlert(al);V.ofiS=al?'warn':'';
+  const al=S.ph==='play'&&fr>0,bl=S.ph==='play'&&low;setOfiAlert(al);setBarAlert(bl);V.ofiS=al?'warn':'';
+  V.barS=S.guide&&!S.unl.mats?'hid':bl?'warn':'';
   V.code=S.code;
   return V;
 }
@@ -161,15 +163,15 @@ function buildDet(){
 }
 // Ventanas flotantes sobre el mapa: una por vez, ancladas a lo que las abre. Escape o la cruz las cierran.
 function win(id){
-  win.now=id;app.dataset.win=id||'';if(id&&fichaId)ficha(null);for(const w of document.querySelectorAll('.win'))w.hidden=w.id!=='w-'+id;setOfi(id==='ofi');
+  win.now=id;app.dataset.win=id||'';if(id&&fichaId)ficha(null);for(const w of document.querySelectorAll('.win'))w.hidden=w.id!=='w-'+id;setOfi(id==='ofi');setBar(id==='bar');
   for(const b of document.querySelectorAll('[data-a=win]'))b.setAttribute('aria-expanded',String(b.dataset.x===id));
   if(id==='fin'&&S){S.fl.fin=1;dirty=true}
   if(id){const w=q('#w-'+id),f=w&&w.querySelector('.x');if(f)f.focus({preventScroll:true})}
 }
 function tab(t){
   tabNow=t;
-  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.x===t);
-  for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+t;
+  for(const b of document.querySelectorAll('#w-ofi .tabs button'))b.setAttribute('aria-selected',b.dataset.x===t);
+  for(const p of document.querySelectorAll('#w-ofi .pane'))p.hidden=p.id!=='p-'+t;
 }
 
 // Ficha chica junto a la obra tocada en el mapa: avance, cuadrillas y materiales, sin abrir la oficina.
@@ -199,7 +201,10 @@ export function place(){
 }
 // Desde el mapa: la casilla abre la oficina; una obra abre su ficha chica; tocar el suelo la cierra.
 export function select(id){
+  sfx(id==='ofi'||id==='bar'?(win.now===id?'close':'open'):'click');
   if(id==='ofi'){ficha(null);win(win.now==='ofi'?null:'ofi');return}
+  // Barraca: en el modo con guía se abre recién en la etapa de los materiales.
+  if(id==='bar'){ficha(null);if(S.guide&&!S.unl.mats){toast('La barraca abre cuando la guía llegue a los materiales.');return}win(win.now==='bar'?null:'bar');return}
   if(id&&id.startsWith('foto')){ficha(null);win(null);act('foto',id.slice(4));dirty=true;return}
   if(!id){if(fichaId){ficha(null);dirty=true}return}
   win(null);S.sel=id;buildDet();ficha(id);
@@ -208,7 +213,7 @@ export function select(id){
 function selList(id){ficha(null);S.sel=id;buildDet();tab('obras');win('ofi');q('#w-ofi').scrollTop=0;dirty=true}
 // Sello de lo que viene de la saga de libros 1930 (ficción), para no confundirlo con la historia.
 const SAGA='<span class="saga" title="Ficción tomada de la saga de libros 1930">Saga 1930</span>';
-export function toast(m,k=''){const el=document.createElement('div');el.className='toast '+k;el.textContent=m;const box=q('#toasts');box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.remove(),5200)}
+export function toast(m,k=''){sfx('toast');const el=document.createElement('div');el.className='toast '+k;el.textContent=m;const box=q('#toasts');box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.remove(),5200)}
 // Encuadre del estadio en el área libre de la pantalla.
 const app=q('#app');
 // Mientras el panel se desliza, el estadio se reencuadra en cada cuadro para acompañarlo.
@@ -220,6 +225,8 @@ function insets(){
   setInsets({l:0,t:desk?bar.bottom:Math.max(bar.bottom,mis.bottom),r:0,b:Math.max(0,innerHeight-hb.top)});
 }
 function uact(a,x,y){
+  if(a==='snd'){sound.toggle();sndUI();return}
+  sfx(a==='buy'||a==='loan'?'coin':a==='semana'?'semana':a==='win'?(win.now===x?'close':'open'):a==='close-win'||a==='close'||a==='close-ficha'?'close':a==='about'||a==='cuad'?'open':'click');
   if(a==='cam'){if(x==='in')camZoom(1.3,undefined,undefined,false);else if(x==='out')camZoom(1/1.3,undefined,undefined,false);else camHome();return}
   if(a==='about'){show(`<button class="x" data-a="close" aria-label="Cerrar">×</button>`+q('#about').innerHTML+SIG,true,'about');return}
   if(a==='win'){win(win.now===x?null:x);return}
@@ -236,6 +243,13 @@ function uact(a,x,y){
   if(a==='ficha-ofi'){const id=fichaId;ficha(null);selList(id);return}
   act(a,x,y);dirty=true;
 }
+// Sonido: el navegador lo habilita recién con el primer gesto. La M silencia; el control deslizante ajusta el volumen.
+for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,unlock,{capture:true,passive:true});
+function sndUI(){const b=q('.sndb'),v=q('.sndv');if(!b)return;const m=sound.mute;b.setAttribute('aria-pressed',String(m));
+  b.dataset.tip=m?'Sonido: silenciado (M)':'Sonido: activado (M)';b.querySelector('use').setAttribute('href',m?'#i-mute':'#i-vol');v.value=m?0:sound.vol;if(tipFor===b)tipShow(b)}
+document.addEventListener('input',e=>{if(e.target.matches('.sndv')){sound.setVol(+e.target.value);sndUI()}});
+document.addEventListener('change',e=>{if(e.target.matches('.sndv'))sfx('click')});
+document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.target.closest?.('textarea,input,select')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){unlock();sound.toggle();sndUI()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;uact(b.dataset.a,b.dataset.x,b.dataset.y)});
 // Escape cierra los diálogos que solo informan (Acerca del juego, cómo funciona la semana).
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.hidden&&fichaId){ficha(null);return}if(e.key==='Escape'&&modal.hidden&&win.now){win(null);return}if(e.key==='Escape'&&!modal.hidden&&['about','ciclo','cuad'].includes(card.dataset.m)){hide();dirty=true}});
@@ -293,7 +307,7 @@ function openIntro(){
   <p>Uruguay va a organizar la primera Copa del Mundo y prometió un gran estadio de hormigón, proyectado por el arquitecto Juan Antonio Scasso. Hoy empiezan las excavaciones en un terreno baldío del Parque de los Aliados, hoy Parque Batlle.</p>
   <p>Vos dirigís la obra. Lo ideal es terminar antes del <b>13 de julio de 1930</b>, cuando empieza el Mundial. El límite es el <b>18 de julio</b>, centenario de la Jura de la Constitución: ese día debuta Uruguay.</p>
   <p>Arrancás con <b>$ 200.000</b>, lo que se pensaba gastar en 1929, y 4 cuadrillas excavando.</p>
-  <p>Con la guía, el juego se aprende por etapas: primero la gente, después los materiales, el clima y los turnos, la plata y, al final, las tribunas. Arriba a la izquierda vas a ver siempre qué hacer. La obra se maneja desde la <b>Oficina de obra</b>, la casilla con cartel en el mapa, y la plata desde la <b>caja</b>, abajo a la derecha.</p>
+  <p>Con la guía, el juego se aprende por etapas: primero la gente, después los materiales, el clima y los turnos, la plata y, al final, las tribunas. Arriba a la izquierda vas a ver siempre qué hacer. La obra se maneja desde la <b>Oficina de obra</b>, la casilla con cartel en el mapa; los materiales se piden en la <b>barraca</b>, frente a la entrada; y la plata se maneja desde la <b>caja</b>, abajo a la derecha.</p>
   <fieldset class="tmode"><legend>¿Cómo pasa el tiempo?</legend>
    <label><input type="radio" name="tiempo" value="sem" checked><span><b>Por semanas</b> (recomendado). Cada lunes el tiempo se detiene y planificás cuadrillas, pedidos y turnos, con el pronóstico a la vista. Después la semana corre sola y el domingo recibís el parte de obra.</span></label>
    <label><input type="radio" name="tiempo" value="con"><span><b>Tiempo continuo.</b> El tiempo corre día a día, en Lento, Normal o Rápido, y podés cambiar todo en cualquier momento.</span></label>
@@ -314,6 +328,7 @@ function openCiclo(){
 }
 function openEv(id){
   const e=EV[id];if(!e){hide();return}
+  sfx(e.saga?'saga':e.les?'etapa':'alerta');
   show(`<span class="kick">${e.les?'Nueva etapa':fdate(Math.min(S.evd?.[id]??S.d,INAU))}</span>${e.saga?SAGA:''}<h2 id="mt">${e.t}</h2>${e.les||e.html?`<div>${e.b}</div>`:`<p>${e.b}</p>`}<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-a="ch" data-x="${i}"><b>${o.t}</b>${o.d?`<span>${o.d}</span>`:''}</button>`).join('')}</div>`);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[data-a=start],[data-a=again],[data-a=copy],[data-a=parteok]');if(!b)return;if(b.dataset.a==='start'&&S.ph!=='intro')return;e.stopPropagation();
@@ -329,6 +344,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[dat
 // Las jornadas perdidas cuentan cuadrillas por día: 3 cuadrillas paradas 2 días son 6 jornadas.
 function openParte(){
   const p=S.parte;if(!p)return;
+  sfx('parte');
   const av=Object.values(p.avance),j=p.jornadas_perdidas,dp=p.dias_perdidos,g=p.gasto,mx=Math.max(1,g.jornales,g.materiales,g.otros);
   const avH=av.length?`<ul class="pav">${av.map(o=>`<li><span>${esc(o.obra)}</span><span class="bar"><i style="width:${o.de}%"></i><i class="nw" style="left:${o.de}%;width:${Math.max(0,o.a-o.de)}%"></i></span><b>${o.de}% → ${o.a}%</b></li>`).join('')}</ul>`
     :'<p>Ninguna obra avanzó esta semana.</p>';
@@ -359,6 +375,7 @@ function openParte(){
 }
 function openEnd(){
   const r=result();
+  sfx('fin',r.tier);
   const T={A:['Le ganaste a 1930','Terminaste el estadio antes de que empezara el Mundial. En la historia real no se llegó: los primeros partidos se jugaron en Pocitos y el Parque Central.'],
            B:['Inauguración el 18 de julio, como en la historia','El estadio abre con el campo listo y tribunas suficientes. '+(r.all?'Y está completo.':'Algunas partes quedan sin terminar, como pasó en 1930.')],
            C:['El estadio no llegó','El campo, los accesos o las tribunas no están en condiciones. El partido inaugural se juega en otra cancha.']}[r.tier];
@@ -421,7 +438,7 @@ export function initUI(){
   new ResizeObserver(insets).observe(q('.hud.b'));new ResizeObserver(insets).observe(q('.mis'));new ResizeObserver(insets).observe(q('.hud.t'));addEventListener('resize',insets);
   // Al cerrarse el último imprevisto, si la semana ya terminó se muestra el parte.
   hooks({toast,changed(){dirty=true},ev:id=>id?openEv(id):S.fase==='parte'?openParte():hide(),end:openEnd,parte(){if(!S.ev)openParte()}});
-  buildList();buildDet();
+  buildList();buildDet();sndUI();
   if(S.ph==='intro')openIntro();else if(S.ev)openEv(S.ev);else if(S.ph==='end')openEnd();else if(S.fase==='parte')openParte();
   dirty=true;
 }

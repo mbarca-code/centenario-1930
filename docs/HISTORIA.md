@@ -74,6 +74,8 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 
 ## Pendiente de verificar
 
+- **La barraca:** en Montevideo «barraca» es hoy el nombre de los comercios de materiales de construcción, pero no encontré una fuente que describa cómo eran en 1930 ni cuál abastecía la obra. El local del juego (frente a la entrada, con frontis y patio de acopio) es valor de juego. Pistas para buscar: el estudio del Instituto de Historia de la FADU sobre los permisos de construcción de Montevideo (1907-1931) y el Archivo de la Ciudad.
+
 - **Las esquinas en 1930:** el hueco con portones está confirmado en el estadio actual; falta una fuente de 1930 que lo muestre.
 - **Capacidad en 1930:** ninguna fuente da una cifra. Las capacidades por tribuna del juego (90.000 lugares en total) son valores de juego.
 - **Puntos cardinales de los laterales:** Wikipedia se contradice entre el texto y un pie de foto.
