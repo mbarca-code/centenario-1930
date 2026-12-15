@@ -85,11 +85,12 @@ function texTile(kind){
   const wrap=f=>{for(const dx of[-n,0,n])for(const dy of[-n,0,n])f(dx,dy)};
   const blot=(cnt,r0,r1,rgb,al)=>{for(let i=0;i<cnt;i++){const cx=r()*n,cy=r()*n,rr=r0+r()*(r1-r0);wrap((dx,dy)=>{const g=x.createRadialGradient(cx+dx,cy+dy,0,cx+dx,cy+dy,rr);g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(cx+dx-rr,cy+dy-rr,rr*2,rr*2)})}};
   if(kind==='g'){
-    blot(34,16,46,'0,0,0',.16);blot(26,12,34,'255,250,215',.12);
+    // Manchas chicas y suaves: pasto desparejo, no nubes. Unas pocas medianas muy tenues dan variación.
+    blot(10,12,20,'0,0,0',.05);blot(130,3,9,'0,0,0',.10);blot(100,3,8,'255,250,215',.08);
     // Matas: trazos cortos más oscuros y más claros.
-    x.lineWidth=1.2;x.lineCap='round';for(let i=0;i<520;i++){const cx=r()*n,cy=r()*n,l=2+r()*3,a=-.4+r()*.8;x.strokeStyle=i%3?'rgba(0,0,0,.16)':'rgba(255,250,215,.16)';wrap((dx,dy)=>{x.beginPath();x.moveTo(cx+dx,cy+dy);x.lineTo(cx+dx+Math.sin(a)*l,cy+dy-Math.cos(a)*l);x.stroke()})}
+    x.lineWidth=1.1;x.lineCap='round';for(let i=0;i<1100;i++){const cx=r()*n,cy=r()*n,l=2+r()*3,a=-.4+r()*.8;x.strokeStyle=i%3?'rgba(0,0,0,.15)':'rgba(255,250,215,.14)';wrap((dx,dy)=>{x.beginPath();x.moveTo(cx+dx,cy+dy);x.lineTo(cx+dx+Math.sin(a)*l,cy+dy-Math.cos(a)*l);x.stroke()})}
   }else{
-    blot(26,14,40,'40,24,10',.18);blot(18,10,30,'255,236,200',.12);
+    blot(8,12,20,'40,24,10',.06);blot(110,4,10,'40,24,10',.12);blot(80,3,9,'255,236,200',.08);
     // Vetas: líneas onduladas, como la tierra removida.
     x.lineCap='round';for(let i=0;i<16;i++){let px=r()*n,py=r()*n,ang=r()*6.283;const pts=[[px,py]];for(let k=0;k<10;k++){ang+=(r()-.5)*.9;px+=Math.cos(ang)*12;py+=Math.sin(ang)*12;pts.push([px,py])}
       x.strokeStyle=i%4?'rgba(40,24,10,.22)':'rgba(255,236,200,.18)';x.lineWidth=.8+r()*1.4;wrap((dx,dy)=>{x.beginPath();pts.forEach(([a,b],j)=>j?x.lineTo(a+dx,b+dy):x.moveTo(a+dx,b+dy));x.stroke()})}
@@ -322,9 +323,10 @@ function puddles(p,tp){
     ctx.globalAlpha=.65*k;poly(pts,p.wa);ctx.globalAlpha=.35*k;poly(pts.slice(1,5),null,p.wet,1);ctx.globalAlpha=1}
 }
 function fields(p){
-  const Q=(x0,y0,x1,y1)=>[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)];
+  const Q=(x0,y0,x1,y1)=>[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],band=[[],[],[],[]];
   for(const c of FIELDS){
     if(!onS(c.x0+7,c.y0+7))continue;
+    if(!c.u&&c.f<.8)band[Math.min(3,c.f/.2|0)].push(c);
     if(c.k!==p.fog){c.rc=mix(p.rd,p.fog,c.f*.95);if(c.u)c.bc=mix(p.hw[1],p.fog,c.f*.95);else for(const s of c.st)s.cc=mix(p.fl[s.t],p.fog,c.f*.95);c.k=p.fog}
     poly(Q(c.x0,c.y0,c.x0+14,c.y0+14),c.rc);
     // Manzana de ciudad: de cerca, las casas se dibujan aparte; de lejos, solo la mancha clara de los techos.
@@ -337,6 +339,13 @@ function fields(p){
       if(s.fen)poly(q,null,p.fen,1);ctx.globalAlpha=1;
     }
   }
+  // Textura de pasto sobre las chacras, por franjas de distancia (una sola pasada por franja).
+  if(LITE||TEX.a<=0)return;
+  ctx.fillStyle=TEX.g;
+  band.forEach((cs,b)=>{if(!cs.length)return;ctx.globalAlpha=TEX.a*(1-(b*.2+.1))*.9;ctx.beginPath();
+    for(const c of cs){const q=Q(c.x0,c.y0,c.x0+14,c.y0+14);ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath()}
+    ctx.fill()});
+  ctx.globalAlpha=1;
 }
 // ¿Cae en pantalla? Lo que queda afuera no se dibuja (rinde mejor en equipos modestos).
 const onS=(x,y)=>{const[a,b]=P(x,y,0),m=sc*5;return a>-m&&a<W+m&&b>-m*.3&&b<H+m*1.2};
@@ -588,10 +597,10 @@ export function draw(t){
   if(!PAL||t-palT>1500){PAL=palette();palT=t}
   const p=PAL;HB={};LB=[];HP=[];hl=S.sel;ANC.id=null;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  layers(p);ctx.fillStyle=p.fog;ctx.fillRect(0,0,W,H);fields(p);
+  layers(p);ctx.fillStyle=p.fog;ctx.fillRect(0,0,W,H);texFrame();fields(p);
   hl=null;
   const sq=(a,c)=>flat([[-a,-a],[a,-a],[a,a],[-a,a]],c),sqP=a=>[[-a,-a],[a,-a],[a,a],[-a,a]];
-  texFrame();sq(MH,p.pk);tex(sqP(MH),'g');
+  sq(MH,p.pk);tex(sqP(MH),'g');
   for(const c of INPARC){const q=[[c.x0,c.y0],[c.x1,c.y0],[c.x1,c.y1],[c.x0,c.y1]].map(([x,y])=>P(x,y,0));poly(q,p.fl[c.t],c.fen?p.fen:null,1)}
   sq(21.6,mix(p.dig,p.pk,.4));tex(sqP(21.6),'s',.8);
   ctx.lineCap='round';ctx.lineJoin='round';
