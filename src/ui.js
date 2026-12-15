@@ -289,7 +289,7 @@ function openCiclo(){
 }
 function openEv(id){
   const e=EV[id];if(!e){hide();return}
-  show(`<span class="kick">${e.les?'Nueva etapa':fdate(Math.min(S.d,INAU))}</span>${e.saga?SAGA:''}<h2 id="mt">${e.t}</h2>${e.les||e.html?`<div>${e.b}</div>`:`<p>${e.b}</p>`}<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-a="ch" data-x="${i}"><b>${o.t}</b>${o.d?`<span>${o.d}</span>`:''}</button>`).join('')}</div>`);
+  show(`<span class="kick">${e.les?'Nueva etapa':fdate(Math.min(S.evd?.[id]??S.d,INAU))}</span>${e.saga?SAGA:''}<h2 id="mt">${e.t}</h2>${e.les||e.html?`<div>${e.b}</div>`:`<p>${e.b}</p>`}<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-a="ch" data-x="${i}"><b>${o.t}</b>${o.d?`<span>${o.d}</span>`:''}</button>`).join('')}</div>`);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[data-a=start],[data-a=again],[data-a=copy],[data-a=parteok]');if(!b)return;if(b.dataset.a==='start'&&S.ph!=='intro')return;e.stopPropagation();
   const a=b.dataset.a;

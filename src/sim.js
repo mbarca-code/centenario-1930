@@ -8,14 +8,14 @@ const H={toast(){},changed(){},ev(){},end(){},parte(){}};
 export function hooks(h){Object.assign(H,h)}
 const toast=(m,k='')=>H.toast(m,k);
 function fresh(seed=(Math.random()*2147483647)|0){
-  return {v:5,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+  return {v:6,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
     // Ciclo semanal: fase 'plan' (tiempo detenido), 'run' (corre la semana) o 'parte' (resumen y reflexión).
     ciclo:false,fase:null,sem:null,parte:null,partes:[],dCash:0,dStrike:0,idleCash:0,idleStrike:0,idleFree:0,
     cash:200000,crews:4,tur:1,refl:false,wm:1,
     a:Object.fromEntries(OB.map(o=>[o.id,o.id==='tierra'?4:0])),done:Object.fromEntries(OB.map(o=>[o.id,0])),
     grow:0,sown:false,stock:{cem:0,hie:0,ari:0},ord:[],pm:{cem:1,hie:1,ari:1},pmu:{cem:0,hie:0,ari:0},lagx:0,lagu:0,
     loans:[],spent:{sal:0,mat:0,otr:0},don:0,fat:0,buf:[],strike:0,lonas:0,bonus:0,heat:0,safety:false,acc:0,bad:0,unpaid:false,
-    esc:null,erre:null,fotos:[],arco:null,wx:[],sel:'tierra',ev:null,evq:[],next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
+    esc:null,erre:null,fotos:[],arco:null,wx:[],sel:'tierra',ev:null,evq:[],evd:{},next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
 }
 function rng(){let t=(S.seed=(S.seed+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function wxGen(n){while(S.wx.length<=n){const i=S.wx.length,pv=S.wx[i-1];let p=(MB[dateOf(i).getMonth()]??.2)+(pv&&pv.r?.12:0);p=Math.min(.9,p);S.wx.push({p:Math.round(p*100)/100,r:rng()<p})}}
@@ -130,7 +130,11 @@ function delay(n){for(const o of S.ord)if(o.m!=='ari')o.arr+=n}
 FOTOS.forEach((f,i)=>{EV['foto'+i]={saga:1,html:1,t:f.t,get b(){return `${f.b}<p class="small"><b>Dato histórico:</b> ${f.h}</p>`},
   get o(){const n=S.fotos.length,N=FOTOS.length;return[{t:'Guardar la foto en la libreta',d:n<N?`Llevás ${n} de ${N}. Las otras están escondidas en el mapa.`:S.d>=MUND?'Tenés las tres. Ya sabés qué pasa con el arco.':'Tenés las tres. Ahora hay que esperar al 13 de julio, el día del primer partido.',f(){}}]}}});
 
-function queue(id){if(!S.evq.includes(id)&&S.ev!==id)S.evq.push(id)}
+// Cada aviso guarda el día en que pasó: dentro de tick() es el día que se está jugando (S.d todavía no avanzó);
+// fuera de tick(), el día que muestra el almanaque (el lunes si se está planificando, si no el último día jugado).
+let ticking=false;
+const today=()=>ticking||(S.ciclo&&S.fase==='plan')?S.d:Math.max(0,S.d-1);
+function queue(id){if(!S.evq.includes(id)&&S.ev!==id){S.evq.push(id);(S.evd||(S.evd={}))[id]=today()}}
 function pickEv(){const ok=POOL.filter(id=>(!EV[id].c||EV[id].c())&&(S.seen[id]||0)<2);return ok.length?ok[Math.floor(rng()*ok.length)]:null}
 // Abre el próximo evento de la cola. En el ciclo semanal, las explicaciones de etapa esperan
 // a la planificación del lunes, cuando ya se pueden usar sus controles.
@@ -166,7 +170,7 @@ function onDone(o){
 function snap(){S.snap.push({d:S.d,fecha:fsh(S.d),avance:Object.fromEntries(OB.map(o=>[o.id,Math.round(pct(o)*100)])),caja:Math.round(S.cash),cuadrillas:S.crews,turnos:S.tur,stock:{cem:Math.round(S.stock.cem),hie:Math.round(S.stock.hie*10)/10,ari:Math.round(S.stock.ari)}})}
 
 function tick(){
-  const d=S.d;wxGen(d+4);const w=S.wx[d];
+  ticking=true;const d=S.d;wxGen(d+4);const w=S.wx[d];
   if(w.r)S.rainDays++;
   for(const k in S.pmu)if(S.pmu[k]&&d>=S.pmu[k]){S.pm[k]=1;S.pmu[k]=0}
   if(S.lagu&&d>=S.lagu){S.lagx=0;S.lagu=0}
@@ -220,7 +224,7 @@ function tick(){
     if(!S.unl.all&&S.done.cim>=OBI.cim.q)queue('L5');
   }
   if(d>=S.next){if(S.unl.tur){const e=pickEv();if(e)queue(e)}S.next=d+15+Math.floor(rng()*12)}
-  S.d++;H.changed();
+  ticking=false;S.d++;H.changed();
   if(S.ciclo&&S.fase==='run'&&weekEnd(d)&&d<INAU)closeWeek();
   if(S.d>INAU){end();return}
   pump();
