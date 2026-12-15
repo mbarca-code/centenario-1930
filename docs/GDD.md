@@ -85,7 +85,11 @@ El juego es también una pata transmedia de la saga de libros *1930* (Desafío P
 - Revisar con partidas reales qué preguntas del parte salen más: con los bots, la de cuadrillas ociosas sale en más de la mitad de las semanas.
 - Dibujar la pendiente del terreno hacia la tribuna América (hoy las tribunas están sobre suelo plano).
 - Manipulación directa: arrastrar cuadrillas sobre el estadio.
-- **Sonido (en curso):** ya hay sonidos de interfaz generados por código (botones, ventanas, monedas, campana de la semana, imprevistos, cartas de Erre, parte y final), con botón de silencio, volumen y tecla M. Faltan el ambiente (viento, pájaros, lluvia), los sonidos de la obra según la cámara y la música del Drive de 1930.
+- **Sonido:** botón de silencio, volumen y tecla M; se suspende con la pestaña oculta. Cuatro capas:
+  - **Interfaz**, generada por código: botones, ventanas, monedas, campana de la semana, imprevistos, cartas de Erre, parte y final.
+  - **Ambiente**, generado por código y según el clima del día: viento que sube y baja, pájaros (a veces un benteveo) y lluvia.
+  - **Obra**, generada por código: picos y palas en la excavación, hormigonera en lo de hormigón, martillos y serrucho en lo que se encofra. Cada obra suena desde su lugar, más fuerte cuanto más cerca está la cámara, y solo con cuadrillas trabajando y el tiempo corriendo.
+  - **Música** del proyecto 1930: «Eleven oriental» en el inicio; «Quirky Tango» y «Eleven oriental» alternadas durante la partida; la versión electrónica en el final (guardada también para el Acto 2). Se baja después del primer clic y no se baja con el sonido apagado.
 - Camiones que llegan con los materiales desde la barraca.
 - Replays a partir del registro de acciones (requisito del game-polish-kit).
 - Más textos de contexto histórico en el parte semanal (prensa de la época).

@@ -35,6 +35,8 @@ export function camZoom(f,sx=ax,sy=ay,now=true){
   const k0=sb*camT.z,ix=camT.x+(sx-ax)/k0,iy=camT.y+(sy-ay)/k0;
   camT.z*=f;clampCam(camT);const k1=sb*camT.z;camT.x=ix-(sx-ax)/k1;camT.y=iy-(sy-ay)/k1;clampCam(camT);if(now)Object.assign(cam,camT);
 }
+// Para el sonido: dónde mira la cámara (solo lectura).
+export function camNow(){return cam}
 export function camHome(){Object.assign(camT,HOME);if(RM.matches)Object.assign(cam,camT)}
 export function setInsets(o){INS=o;fit()}
 const ro=new ResizeObserver(fit);

@@ -41,11 +41,11 @@ src/config.js     constantes, fechas, obras, materiales, formatos. Sin estado.
 src/sim.js        simulación pura: estado S, tick(), act(), eventos, etapas, resultado. SIN DOM.
 src/ui.js         ventanas (oficina, barraca, finanzas, cuadernos), ficha de obra, diálogos y avisos. Lee S y llama a act()/choose()/begin().
 src/render.js     dibujo isométrico en canvas 2D. Solo lee S. Su azar (texturas, charcos, animaciones) es fijo y aparte de rng(); tiene modo liviano automático (?liviano lo fuerza).
-src/audio.js      sonido (Web Audio). Solo lee el estado; su azar va aparte de rng(). Botón de silencio, volumen y tecla M.
+src/audio.js      sonido (Web Audio): interfaz, ambiente y obra generados por código, y la música. Solo lee el estado (y la cámara); su azar va aparte de rng(). Botón de silencio, volumen y tecla M.
 src/main.js       arranque y bucle (requestAnimationFrame).
 tools/sim.mjs     juega partidas completas sin navegador con bots y resume el balance.
 docs/             diseño, historia y decisiones.
-assets/           logos de 1930 y de Ceibal, y tipografías (Josefin Sans y Mulish, licencia OFL).
+assets/           logos de 1930 y de Ceibal, tipografías (Josefin Sans y Mulish, licencia OFL) y la música (musica/, del proyecto 1930, permiso por confirmar).
 ```
 
 Reglas:
