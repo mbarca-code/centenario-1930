@@ -226,6 +226,18 @@ function uact(a,x,y){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;uact(b.dataset.a,b.dataset.x,b.dataset.y)});
 // Escape cierra los diálogos que solo informan (Acerca del juego, cómo funciona la semana).
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.hidden&&fichaId){ficha(null);return}if(e.key==='Escape'&&modal.hidden&&win.now){win(null);return}if(e.key==='Escape'&&!modal.hidden&&['about','ciclo','cuad'].includes(card.dataset.m)){hide();dirty=true}});
+// Texto al pasar el mouse (o al llegar con el teclado) sobre los botones con ícono.
+const tipEl=document.createElement('div');tipEl.className='tip';tipEl.setAttribute('aria-hidden','true');tipEl.hidden=true;document.body.append(tipEl);
+let tipFor=null;
+function tipShow(b){tipFor=b;tipEl.textContent=b.dataset.tip;tipEl.hidden=false;
+  const r=b.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight,side=b.closest('.camc');
+  let x,y;if(side){x=r.left-w-8;y=r.top+r.height/2-h/2}else{x=r.left+r.width/2-w/2;y=r.top-h-8;if(y<6)y=r.bottom+8}
+  x=Math.max(6,Math.min(innerWidth-w-6,x));y=Math.max(6,y);tipEl.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
+function tipHide(){tipFor=null;tipEl.hidden=true}
+document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(b&&e.pointerType!=='touch')tipShow(b);else if(!b&&tipFor)tipHide()});
+document.addEventListener('focusin',e=>{const b=e.target.closest('[data-tip]');if(b&&b.matches(':focus-visible'))tipShow(b);else if(tipFor)tipHide()});
+document.addEventListener('focusout',()=>{if(tipFor)tipHide()});
+document.addEventListener('pointerdown',()=>{if(tipFor)tipHide()},true);
 document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input')||S.ph!=='play'||S.ev||!modal.hidden)return;if(e.key===' '&&!e.target.closest('button')){e.preventDefault();
   if(S.ciclo&&S.fase==='plan')uact('semana');else if(!S.ciclo||S.fase==='run')uact('sp',S.sp?0:S.spPrev||1)}});
 

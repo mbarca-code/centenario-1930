@@ -61,6 +61,7 @@ Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un pu
   - **Ficha chica de la obra:** al tocar una obra en el mapa aparece al lado, con el avance, las cuadrillas (− y +) y cuánto dura el material. «Ver en la oficina» abre la ficha completa.
   - **Cuadernos** (arriba): el Libro de obra (el registro de decisiones) y, desde que llega el sobre, la Libreta de Erre.
   - **Cartel de la semana** (abajo a la izquierda, junto a «Empezar la semana»): los avisos de planificación.
+- **Íconos con nombre:** los controles de tiempo y de cámara son solo íconos; la caja, la oficina, Cuadernos, Acerca del juego y las pestañas de la oficina llevan ícono y una palabra. Al pasar el mouse (o al llegar con el teclado) aparece el nombre completo. Los íconos son de Font Awesome Free 6, la familia del banco de íconos de Ceibal.
 - **Avisos sin leer todo:** un «!» dorado sobre la oficina (en el mapa y en su botón) cuando hay cuadrillas sin obra o un material se acaba en menos de 3 días sin pedido en camino, y sobre la caja cuando la plata baja de $ 15.000 o no alcanza para los jornales de la semana.
 - **Ventanas flotantes, una por vez:** se cierran con la cruz, con Escape o tocando de nuevo su botón. Con una ventana abierta, los botones de la cámara se corren a su izquierda.
 - **Cámara:** arrastrar para moverse, rueda o pellizco para el zoom, botones y teclado. No gira. El límite de la cámara es el borde del mapa.
