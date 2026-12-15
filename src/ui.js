@@ -31,17 +31,21 @@ function warnings(){
 }
 // Almanaque de arriba: en el ciclo semanal, los días de la semana; en tiempo continuo, hoy y los días ya pronosticados.
 // Los días que ya pasaron muestran si llovió; los que vienen, la probabilidad de lluvia. No genera clima nuevo (no toca el azar).
+// Ícono de pronóstico según la probabilidad de lluvia (el 35% coincide con el resaltado del almanaque).
+// La tormenta anunciada llega con 85%: por eso se reconoce desde el 80%.
+const wxIc=p=>p>=.8?['bolt','tormenta']:p>=.6?['rain','lluvia']:p>=.35?['cloud','nublado']:p>=.2?['csun','algo nublado']:['sun','despejado'];
+const icW=id=>`<svg class="ic wxi" aria-hidden="true" focusable="false"><use href="#i-w-${id}"/></svg>`;
 function almanac(){
   const wk=S.ciclo&&S.sem&&S.ph==='play',now=wk&&S.fase==='plan'?S.d:Math.max(0,S.d-1);
   const a=wk?S.sem.d0:now,b=wk?S.sem.d1:Math.min(now+4,S.wx.length-1);let h='';
   const go=S.ph==='play'&&!S.ev&&(!wk||S.fase!=='parte');
   for(let i=a;i<=b;i++){const w=S.wx[i];if(!w)continue;const dl=`${dateOf(i).toLocaleDateString('es-UY',{weekday:'short'})} ${dateOf(i).getDate()}`;
-    if(i<S.d)h+=`<li data-s="${w.r?'rain':'dry'}"${i===now?' data-now':''} title="${w.r?'Llovió':'Sin lluvia'}"><small>${esc(dl)}</small><b>${w.r?'☂\uFE0E':'☀\uFE0E'}</b><span class="sr">${w.r?'llovió':'sin lluvia'}</span></li>`;
-    else{const p=wk?fcP(i,S.d-1):w.p,in_=`<small>${esc(dl)}</small><b>${Math.round(p*100)}%</b>`;
+    if(i<S.d)h+=`<li data-s="${w.r?'rain':'dry'}"${i===now?' data-now':''} title="${w.r?'Llovió':'Sin lluvia'}"><small>${esc(dl)}</small>${icW(w.r?'rain':'sun')}<span class="sr">${w.r?'llovió':'sin lluvia'}</span></li>`;
+    else{const p=wk?fcP(i,S.d-1):w.p,[ic,wd]=wxIc(p),pc=Math.round(p*100),in_=`<small>${esc(dl)}</small>${icW(ic)}<b>${pc}%</b><span class="sr">${wd}</span>`;
       // Los días que vienen son botones: adelantan el juego hasta ese día.
-      if(go&&i>now){const dn=dateOf(i).toLocaleDateString('es-UY',{weekday:'long',day:'numeric'}),t=`Adelantar hasta el ${dn} · ${Math.round(p*100)}% de lluvia`;
+      if(go&&i>now){const dn=dateOf(i).toLocaleDateString('es-UY',{weekday:'long',day:'numeric'}),t=`Adelantar hasta el ${dn} · ${wd}, ${pc}% de lluvia`;
         h+=`<li${p>=.35?' data-s="hi"':''}><button class="almgo" data-a="hasta" data-x="${i}" data-tip="${esc(t)}" aria-label="${esc(t)}">${in_}</button></li>`}
-      else h+=`<li${p>=.35?' data-s="hi"':''}${i===now?' data-now':''} title="Probabilidad de lluvia">${in_}</li>`}}
+      else h+=`<li${p>=.35?' data-s="hi"':''}${i===now?' data-now':''} title="${wd[0].toUpperCase()+wd.slice(1)}, ${pc}% de lluvia">${in_}</li>`}}
   return h;
 }
 function vals(){
