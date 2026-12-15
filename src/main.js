@@ -1,7 +1,7 @@
 // Arranque y bucle principal.
 import {SPD} from './config.js';
 import {S,setS,fresh,tick,act,choose,begin,end} from './sim.js';
-import {initUI,flush,select,place} from './ui.js';
+import {initUI,flush,select,place,goCheck} from './ui.js';
 import {draw,setPick} from './render.js';
 
 const MODAL=document.getElementById('modal');
@@ -10,7 +10,8 @@ function loop(t){
   const dt=Math.min(250,t-last);last=t;
   // En el ciclo semanal el tiempo solo corre durante la ejecución de la semana.
   // Con un diálogo abierto (por ejemplo, "Acerca del juego") el tiempo no corre.
-  if(S.ph==='play'&&!S.ev&&S.sp>0&&(!S.ciclo||S.fase==='run')&&MODAL.hidden){acc+=dt;const iv=SPD[S.sp];let n=0;while(acc>=iv&&n<4&&S.ph==='play'&&!S.ev){acc-=iv;tick();n++}}else acc=0;
+  goCheck();
+  if(S.ph==='play'&&!S.ev&&S.sp>0&&(!S.ciclo||S.fase==='run')&&MODAL.hidden){acc+=dt;const iv=SPD[S.sp];let n=0;while(acc>=iv&&n<4&&S.ph==='play'&&!S.ev){acc-=iv;tick();n++;if(goCheck()){acc=0;break}}}else acc=0;
   flush();draw(t);place();requestAnimationFrame(loop);
 }
 function start(data){

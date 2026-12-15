@@ -274,6 +274,11 @@ details p{font-size:14px}
 .almw li b{display:block;font:700 15px/1.3 var(--deco);letter-spacing:0;text-transform:none;color:var(--ink)}
 .almw li[data-s=hi]{background:color-mix(in srgb,var(--warn) 18%,var(--pan));box-shadow:0 -2px 0 var(--warn) inset}
 .almw li[data-s=rain] b{color:var(--warn)}.almw li[data-s=dry],.almw li[data-s=rain]{opacity:.75}
+.almw li:has(.almgo){padding:0}
+.almgo{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;padding:4px 2px 3px;cursor:pointer;border-radius:2px;text-align:center}
+.almgo small{color:var(--mute)}
+.almgo:hover,.almgo:focus-visible{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:0 -2px 0 var(--acc) inset}
+.almgo:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .almw li[data-now]{outline:2px solid var(--acc);outline-offset:-2px;opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(min-width:761px){.hud.t{left:calc(2*var(--gap) + min(330px,calc(100% - 2*var(--gap))))}}

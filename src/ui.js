@@ -34,9 +34,14 @@ function warnings(){
 function almanac(){
   const wk=S.ciclo&&S.sem&&S.ph==='play',now=wk&&S.fase==='plan'?S.d:Math.max(0,S.d-1);
   const a=wk?S.sem.d0:now,b=wk?S.sem.d1:Math.min(now+4,S.wx.length-1);let h='';
+  const go=S.ph==='play'&&!S.ev&&(!wk||S.fase!=='parte');
   for(let i=a;i<=b;i++){const w=S.wx[i];if(!w)continue;const dl=`${dateOf(i).toLocaleDateString('es-UY',{weekday:'short'})} ${dateOf(i).getDate()}`;
     if(i<S.d)h+=`<li data-s="${w.r?'rain':'dry'}"${i===now?' data-now':''} title="${w.r?'Llovió':'Sin lluvia'}"><small>${esc(dl)}</small><b>${w.r?'☂\uFE0E':'☀\uFE0E'}</b><span class="sr">${w.r?'llovió':'sin lluvia'}</span></li>`;
-    else{const p=wk?fcP(i,S.d-1):w.p;h+=`<li${p>=.35?' data-s="hi"':''}${i===now?' data-now':''} title="Probabilidad de lluvia"><small>${esc(dl)}</small><b>${Math.round(p*100)}%</b></li>`}}
+    else{const p=wk?fcP(i,S.d-1):w.p,in_=`<small>${esc(dl)}</small><b>${Math.round(p*100)}%</b>`;
+      // Los días que vienen son botones: adelantan el juego hasta ese día.
+      if(go&&i>now){const dn=dateOf(i).toLocaleDateString('es-UY',{weekday:'long',day:'numeric'}),t=`Adelantar hasta el ${dn} · ${Math.round(p*100)}% de lluvia`;
+        h+=`<li${p>=.35?' data-s="hi"':''}><button class="almgo" data-a="hasta" data-x="${i}" data-tip="${esc(t)}" aria-label="${esc(t)}">${in_}</button></li>`}
+      else h+=`<li${p>=.35?' data-s="hi"':''}${i===now?' data-now':''} title="Probabilidad de lluvia">${in_}</li>`}}
   return h;
 }
 function vals(){
@@ -216,6 +221,10 @@ function uact(a,x,y){
   if(a==='win'){win(win.now===x?null:x);return}
   if(a==='close-win'){win(null);return}
   if(a==='cuad'){cuadernos(x);return}
+  if(a==='hasta'){const d=+x;if(S.ph!=='play'||S.ev)return;
+    // En el modo semanal, si se está planificando, tocar un día arranca la semana.
+    const prev=S.spPrev;if(S.ciclo&&S.fase==='plan')act('semana');else if(S.ciclo&&S.fase!=='run')return;
+    goTo={d,prev};act('sp',3);dirty=true;return}
   if(a==='close'){hide();return}
   if(a==='tab'){tab(x);return}
   if(a==='sel'){selList(x);return}
@@ -388,6 +397,20 @@ function huecosFin(){
 function exportTxt(){
   const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
   return JSON.stringify(exportData({cambiaria:g('r1'),recurso_limitante:g('r2'),centenario_2030:g('r3')}),null,1);
+}
+// Adelantar hasta un día del almanaque: corre a la velocidad máxima y pausa al llegar.
+// Si salta un imprevisto, el juego frena ahí; al cerrarlo, sigue hasta el día elegido.
+// Si el jugador cambia la velocidad o pausa, el adelanto se cancela.
+let goTo=null;
+export function goCheck(){
+  if(!goTo)return false;
+  if(S.ph!=='play'||(S.ciclo&&S.fase!=='run')){goTo=null;return false}
+  // Con un imprevisto abierto se espera: al cerrarlo, el juego sigue o frena según corresponda.
+  if(S.ev)return false;
+  // Pausó a mano: se cancela y la velocidad de antes del adelanto vuelve a ser la elegida.
+  if(S.sp!==3){const p=goTo.prev;goTo=null;if(S.sp===0){act('sp',p||1);act('sp',0)}dirty=true;return false}
+  if(S.d-1<goTo.d)return false;
+  const p=goTo.prev;goTo=null;act('sp',p||1);act('sp',0);dirty=true;return true;
 }
 export function flush(){if(dirty){dirty=false;bind()}}
 export function initUI(){

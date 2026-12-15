@@ -55,7 +55,7 @@ Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un pu
 
 - **Pantalla completa:** el mapa ocupa toda la ventana y no hay columna fija. Pensado primero para la computadora; en el celular, las ventanas suben como hojas desde abajo.
 - **Cada cosa se gestiona donde está:**
-  - **Almanaque** (arriba al centro): la fecha, los días que faltan y la lluvia de cada día de la semana (los que pasaron, si llovió; los que vienen, la probabilidad).
+  - **Almanaque** (arriba al centro): la fecha, los días que faltan y la lluvia de cada día de la semana (los que pasaron, si llovió; los que vienen, la probabilidad). Tocar uno de los días que vienen adelanta el juego hasta ese día: corre a la velocidad máxima y pausa al llegar. Un imprevisto lo frena en el medio; pausar a mano lo cancela. En el modo semanal, si se está planificando, arranca la semana (no pasa del domingo).
   - **Caja** (abajo a la derecha): al tocarla se abre la ventana de Finanzas (caja, gastos, deuda y empréstitos).
   - **Oficina de obra** (un galpón con cartel en el obrador, al este del estadio, y un botón abajo): su ventana tiene Obras, Personal y Materiales.
   - **Ficha chica de la obra:** al tocar una obra en el mapa aparece al lado, con el avance, las cuadrillas (− y +) y cuánto dura el material. «Ver en la oficina» abre la ficha completa.
