@@ -206,6 +206,36 @@ function prism(q,z0,z1,c,id){
   return vis;
 }
 const inQ=(q,u,v)=>{const a=[q[0][0]+(q[1][0]-q[0][0])*u,q[0][1]+(q[1][1]-q[0][1])*u],b=[q[3][0]+(q[2][0]-q[3][0])*u,q[3][1]+(q[2][1]-q[3][1])*u];return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v]};
+/* Avance de la excavación (solo dibujo): la tierra removida avanza como un abanico alrededor del óvalo,
+   desde el lado de la Olímpica. Por dónde empieza y en qué sentido es valor de juego. Afuera se apilan
+   montículos de tierra sacada, que crecen al pasar el frente y se retiran al final. */
+const DIG0=Math.PI,TAU=Math.PI*2;
+function digPts(tp){if(tp>=1)return FOOT;const n=Math.max(2,Math.ceil(72*tp)),pts=[[0,0]];for(let i=0;i<=n;i++)pts.push(ovp(DIG0+tp*TAU*i/n,OV.dep+.9));return pts}
+// Ángulo del óvalo que corresponde a un punto del terreno (la inversa aproximada de ovp).
+const ovAng=(x,y)=>Math.atan2(Math.sign(y)*Math.abs(y/OV.b)**1.5,Math.sign(x)*Math.abs(x/OV.a)**1.5);
+const digRel=(x,y)=>((ovAng(x,y)-DIG0)%TAU+TAU)%TAU;
+let MOUNDS=null;
+function mounds(p,tp){
+  if(tp<=0||tp>=1)return;MOUNDS||=Array.from({length:18},(_,k)=>{const rel=(k*20+8+hsh(k*1.7)*8)*D2R,[x,y]=ovp(DIG0+rel,OV.dep+2.1+hsh(k*3.3)*1.2);return {x,y,rel,r:1+hsh(k*5.7)*.6,h:.8+hsh(k*2.9)*.5}});
+  const out=tp>.85?(1-tp)/.15:1,col=mix(p.dig,p.soD,.45),top=mix(p.dig,'#ffffff',.1);
+  for(const m of MOUNDS){const g=Math.min(1,(tp*TAU-m.rel)/.6)*out;if(g<=0||!onS(m.x,m.y))continue;
+    const r=m.r*(.5+.5*g),base=[];for(let k=0;k<14;k++){const a=k/14*TAU;base.push(P(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r*.8,0))}
+    let lo=base[0],hi=base[0];for(const q of base){if(q[0]<lo[0])lo=q;if(q[0]>hi[0])hi=q}const t=P(m.x,m.y,m.h*g);
+    poly(base,col);ctx.beginPath();ctx.moveTo(lo[0],lo[1]);ctx.quadraticCurveTo(t[0],t[1]-(t[1]-Math.min(lo[1],hi[1]))*.9,hi[0],hi[1]);ctx.closePath();ctx.fillStyle=top;ctx.fill()}
+}
+/* El césped del campo (solo dibujo): después de sembrar aparecen manchones verdes que crecen y se
+   van uniendo hasta cubrir la cancha. Lugares y tamaños fijos (azar aparte del de la partida). */
+let TURF=null;
+function turf(F,p,gp){
+  TURF||=Array.from({length:46},(_,k)=>({x:-6+hsh(k*2.3+.5)*12,y:-8.4+hsh(k*6.1+.2)*16.8,t:hsh(k*3.7+.9)*.7,r:1.6+hsh(k*8.3)*1.4,a:hsh(k*4.1)*TAU}));
+  ctx.save();ctx.beginPath();F.forEach(([x,y],i)=>{const q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.clip();
+  const c1=mix(p.fd,p.fg,.55);
+  for(const pass of [0,1])for(const m of TURF){const g=Math.max(0,Math.min(1,(gp-m.t)/(.92-m.t)));if(g<=0)continue;
+    const r=m.r*g*(pass?.7:1),ca=Math.cos(m.a),sa=Math.sin(m.a),pts=[];
+    for(let i=0;i<14;i++){const t=i/14*TAU,w=1+.18*Math.sin(t*3+m.a),ex=Math.cos(t)*r*w,ey=Math.sin(t)*r*.75*w;pts.push(P(m.x+ex*ca-ey*sa,m.y+ex*sa+ey*ca,0))}
+    poly(pts,pass?p.fg:c1)}
+  ctx.restore();
+}
 const CREEK=[[-17,-3],[-11,-1],[-5,-6],[1,-3],[7,-8],[12,-5],[17,-7]];
 const hsh=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 /* ---------- el mapa alrededor de la obra ----------
@@ -324,10 +354,13 @@ function towerScaf(sh){
 }
 // Charcos: lugares fijos en la tierra del obrador y de la excavación. Con lluvia hoy están llenos; después se van secando en dos días.
 const PUD=[];{for(let k=0;k<46;k++){const a=hsh(k*3.9)*6.283,side=k%4,u=-19+hsh(k*5.1)*38,v=17.6+hsh(k*6.3)*3.4,[x,y]=[[u,v],[u,-v],[v,u],[-v,u]][side];PUD.push({x,y,rx:.5+hsh(k*2.2)*.9,ry:.35+hsh(k*8.8)*.6,a,dig:0})}
-  for(let k=0;k<24;k++){const[x,y]=ovp(hsh(k*4.7+1)*6.283,-1+hsh(k*9.1)*(OV.dep+1.5));PUD.push({x,y,rx:.45+hsh(k*1.9)*.8,ry:.3+hsh(k*7.3)*.5,a:hsh(k)*6.283,dig:1})}}
+  for(let k=0;k<24;k++){const th=hsh(k*4.7+1)*6.283,dd=-1+hsh(k*9.1)*(OV.dep+1.5),[x,y]=ovp(th,dd);PUD.push({x,y,rx:.45+hsh(k*1.9)*.8,ry:.3+hsh(k*7.3)*.5,a:hsh(k)*6.283,dig:1,th,dd})}}
 function puddles(p,tp){
   if(S.ph==='intro')return;const d=Math.max(0,S.d-1),wet=S.wx[d]&&S.wx[d].r?1:d>0&&S.wx[d-1]&&S.wx[d-1].r?.6:d>1&&S.wx[d-2]&&S.wx[d-2].r?.3:0;if(!wet)return;
-  for(const c of PUD){if(c.dig&&tp<.3)continue;if(!onS(c.x,c.y))continue;const k=c.dig?wet*Math.min(1,tp):wet,rx=c.rx*(.5+.5*k),ry=c.ry*(.5+.5*k),ca=Math.cos(c.a),sa=Math.sin(c.a);
+  const cp=S.done.cim/OBI.cim.q;
+  for(const c of PUD){if(c.dig&&(tp<.3||(tp<1&&digRel(c.x,c.y)>tp*TAU)))continue;
+    // Sobre el hormigón ya colado no se forman charcos.
+    if(c.dig&&c.dd>-.6&&c.dd<OV.dep+.6&&((c.th-DIG0)%TAU+TAU)%TAU<cp*TAU)continue;if(!onS(c.x,c.y))continue;const k=c.dig?wet*Math.min(1,tp):wet,rx=c.rx*(.5+.5*k),ry=c.ry*(.5+.5*k),ca=Math.cos(c.a),sa=Math.sin(c.a);
     const pts=Array.from({length:12},(_,i)=>{const t=i/12*6.283,ex=Math.cos(t)*rx,ey=Math.sin(t)*ry;return P(c.x+ex*ca-ey*sa,c.y+ex*sa+ey*ca,0)});
     ctx.globalAlpha=.65*k;poly(pts,p.wa);ctx.globalAlpha=.35*k;poly(pts.slice(1,5),null,p.wet,1);ctx.globalAlpha=1}
 }
@@ -666,18 +699,41 @@ export function draw(t){
   poly(ell(TRK.a,TRK.b),p.trk);poly(ell(TRK.a-.8,TRK.b-.8),p.pk);
   sq(17,p.gr);tex(sqP(17),'g');hl=S.sel;
   const tp=S.done.tierra/OBI.tierra.q;
-  ctx.globalAlpha=.35+.65*tp;flat(FOOT,p.dig,'tierra');ctx.globalAlpha=1;tex(FOOT,'s',tp);
+  {const F=FOOT.map(([x,y])=>P(x,y,0));HP.push(['tierra',F]);grow('tierra',F);
+   if(tp>0){const D=digPts(tp);flat(D,p.dig,null);tex(D,'s',1);
+    if(tp<1){// Frente de trabajo: tierra recién removida, más oscura, y el borde del corte.
+     const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.3),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));flat(fr,mix(p.dig,p.soD,.55),null);
+     const e=ovp(a1,OV.dep+.9),c0=P(0,0,0),c1=P(e[0],e[1],0);ctx.strokeStyle=mix(p.dig,'#000000',.35);ctx.lineWidth=Math.max(1.5,sc*.18);ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.stroke()}}
+   if(tp<1){// El replanteo: el contorno de lo que falta excavar, marcado con estacas y cordel.
+     ctx.save();ctx.setLineDash([Math.max(3,sc*.5),Math.max(3,sc*.4)]);ctx.strokeStyle=mix(p.dig,'#000000',.25);ctx.globalAlpha=.75;ctx.lineWidth=Math.max(1,sc*.07);ctx.beginPath();F.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
+   mounds(p,tp)}
   if(tp<1){ctx.globalAlpha=1-tp;ctx.strokeStyle=p.wa;ctx.lineWidth=Math.max(2,sc*.45);ctx.lineCap='round';ctx.beginPath();CREEK.forEach(([x,y],i)=>{const s=P(x,y,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.stroke();ctx.globalAlpha=1}
   if(S.sel==='tierra'){poly(FOOT.map(([x,y])=>P(x,y,0)),null,p.sel,2)}
   const cp=S.done.cim/OBI.cim.q;
-  if(cp>0){ctx.globalAlpha=Math.min(1,.25+cp);const O=FOOT.map(([x,y])=>P(x*(OV.a+OV.dep+.15)/(OV.a+OV.dep+.9),y*(OV.b+OV.dep+.15)/(OV.b+OV.dep+.9),.25)),I=Array.from({length:36},(_,i)=>{const[x,y]=ovp(i*10*D2R,-.15);return P(x,y,.25)});
-    ctx.beginPath();O.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();I.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
-    ctx.fillStyle=hl==='cim'?mix(p.cr,p.sel,.4):p.cr;ctx.fill('evenodd');grow('cim',O);HP.push(['cim',O]);ctx.globalAlpha=1}
+  if(cp>0||S.a.cim>0){
+    /* Cimientos por tramos (solo dibujo): el anillo de hormigón se cuela de a partes alrededor del óvalo,
+       en el mismo sentido que la excavación. Lo último colado está más oscuro (fresco) y en el frente
+       se ve el encofrado de madera. Lo que falta queda apenas insinuado. */
+    const ring=(a0,a1,n)=>{const o=[],q=[];for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;o.push(P(...ovp(a,OV.dep+.15),.25));q.push(P(...ovp(a,-.15),.25))}return o.concat(q.reverse())};
+    const O=FOOT.map(([x,y])=>P(x*(OV.a+OV.dep+.15)/(OV.a+OV.dep+.9),y*(OV.b+OV.dep+.15)/(OV.b+OV.dep+.9),.25)),I=Array.from({length:36},(_,i)=>{const[x,y]=ovp(i*10*D2R,-.15);return P(x,y,.25)});
+    const col=hl==='cim'?mix(p.cr,p.sel,.4):p.cr;
+    if(cp<1){ctx.globalAlpha=.16;ctx.beginPath();O.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();I.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=col;ctx.fill('evenodd');ctx.globalAlpha=1}
+    if(cp>=1){ctx.beginPath();O.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();I.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=col;ctx.fill('evenodd')}
+    else if(cp>0){const a1=DIG0+cp*TAU,w=Math.min(cp*TAU,.35);
+      poly(ring(DIG0,a1,Math.max(2,Math.ceil(72*cp))),col);
+      poly(ring(a1-w,a1,6),mix(col,'#000000',.22));
+      // Encofrado: tablas en el borde de afuera del tramo fresco y una tapa de madera en el frente.
+      const e0=ovp(a1,-.35),e1=ovp(a1,OV.dep+.35),f0=P(e0[0],e0[1],0),f1=P(e1[0],e1[1],0),g0=P(e0[0],e0[1],.55),g1=P(e1[0],e1[1],.55);
+      poly([f0,f1,g1,g0],p.scaf,mix(p.scaf,'#000000',.35),1);
+      ctx.strokeStyle=mix(p.scaf,'#000000',.3);ctx.lineWidth=Math.max(1,sc*.06);const lo=ring(a1-w,a1,6).slice(0,7);
+      for(const h of [.3,.5]){ctx.beginPath();lo.forEach((q,i)=>{const y=q[1]-(h-.25)*sc;i?ctx.lineTo(q[0],y):ctx.moveTo(q[0],y)});ctx.stroke()}}
+    grow('cim',O);HP.push(['cim',O])}
   if(tp>=1){
     const dp=S.done.campo/OBI.campo.q,gp=S.grow/GROW;
     const F=[[-6.3,-8.7],[6.3,-8.7],[6.3,8.7],[-6.3,8.7]];
-    flat(F,gp>0?mix(p.fd,p.fg,gp):p.fd,'campo');tex(F,gp>=1?'g':'s',gp>=1?.5:1);
+    flat(F,gp>=1?p.fg:p.fd,'campo');tex(F,gp>=1?'g':'s',gp>=1?.5:1);
     if(dp>0&&gp<1){ctx.strokeStyle='rgba(120,120,120,.6)';ctx.lineWidth=1;const n=Math.floor(14*dp);for(let i=0;i<n;i++){const y=-8.2+i*1.2;const a=P(-6,y,0),b=P(6,y,0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
+    if(gp>0&&gp<1)turf(F,p,gp);
     if(gp>=1){for(let i=0;i<6;i++){if(i%2)continue;flat([[-6.3,-8.7+i*2.9],[6.3,-8.7+i*2.9],[6.3,-5.8+i*2.9],[-6.3,-5.8+i*2.9]],p.fg2)}
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(1,sc*.08);const L=a=>{ctx.beginPath();a.forEach(([x,y],i)=>{const s=P(x,y,.01);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])});ctx.stroke()};
       L([[-5.8,-8.2],[5.8,-8.2],[5.8,8.2],[-5.8,8.2],[-5.8,-8.2]]);L([[-5.8,0],[5.8,0]]);L(Array.from({length:25},(_,i)=>[Math.cos(i/24*6.283)*1.6,Math.sin(i/24*6.283)*1.6]));
