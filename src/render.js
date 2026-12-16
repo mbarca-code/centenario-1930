@@ -23,7 +23,8 @@ function fit(){
    MAP es la mitad del lado del terreno; los límites salen de ahí (un nivel 2030 podría usar otro mapa).
    El mapa es un rombo en pantalla: la cámara no puede salir del rombo interior (66 %), así el borde siempre queda a la vista. */
 const MAP={half:35,zMin:.5,zMax:3};
-const HOME={x:0,y:-6,z:1};
+// La vista de inicio es la más lejana: desde ahí se ve todo el entorno con el marco de nubes.
+const HOME={x:0,y:-6,z:MAP.zMin};
 let cam={...HOME},camT={...HOME},lastT=0;
 function clampCam(c){
   c.z=Math.max(MAP.zMin,Math.min(MAP.zMax,c.z));
@@ -561,45 +562,76 @@ function worker(x,y,z,k,t,o){
    Con la cámara lejos rodean el área de la obra y tapan los bordes cuadrados de las chacras; al acercarse quedan
    arriba y se desvanecen. Cada forma se dibuja una sola vez en una imagen y después solo se copia. Se pintan antes
    de la capa de luz, así el atardecer y la noche las tiñen igual que al resto del mapa. Ambientación: valor de juego. */
-let CLS={},CLR=null,CSH=null;
-// Dos juegos de nubes: crema para los días buenos y gris para los de lluvia.
-const CLC={sol:['#c8b28c','#efe5d0','#fbf6ea'],gris:['#8d877c','#b7b1a6','#d3cec4']};
-function cloudSprites(k='sol'){if(CLS[k])return CLS[k];const L=CLS[k]=[],[c0,c1,c2]=CLC[k];
-  for(let v=0;v<5;v++){const w=320,h=150,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),B=[];
-    // Una nube: varias bolas apiladas sobre una base plana, como en las ilustraciones de la época.
-    const n=6+v%3;for(let i=0;i<n;i++){const f=i/(n-1),r=26+Math.sin(f*Math.PI)*30+hsh(v*9.1+i)*12;B.push([40+f*240+(hsh(v*3.3+i)-.5)*24,h-36-Math.sin(f*Math.PI)*28-hsh(v*5.7+i)*14,r])}
-    const blob=(dy,col)=>{x.fillStyle=col;x.beginPath();for(const[bx,by,r]of B){x.moveTo(bx+r,by+dy);x.arc(bx,by+dy,r,0,7)}x.fill()};
-    x.save();x.beginPath();x.rect(0,0,w,h-22);x.clip();
-    blob(0,c0);blob(-9,c1);x.globalAlpha=.55;x.fillStyle=c2;x.beginPath();for(const[bx,by,r]of B.slice(1,-1)){x.moveTo(bx-r*.25+r*.55,by-r*.35);x.arc(bx-r*.25,by-r*.35,r*.55,0,7)}x.fill();x.restore();
-    L.push(c)}return L}
-function cloudRing(){if(CLR)return CLR;CLR=[];const M=MAP.half;
-  // 16 nubes de siempre y 6 más que solo aparecen cuando está nublado o llueve. Todas lejos, fuera del área navegable.
-  for(let k=0;k<22;k++){const ex=k>=16,sd=k%4,t=-M-20+(((ex?k-16:k)>>2)+hsh(k*1.71+.3))/(ex?2:4)*(2*M+40),d=(ex?M+10:M+14)+hsh(k*2.93+.1)*(ex?8:16),[x,y]=sd===0?[t,-d]:sd===1?[d,t]:sd===2?[t,d]:[-d,t];
-    CLR.push({x,y,w:10+hsh(k*4.4)*8,v:k%5,ph:hsh(k*6.1)*6.283,ex})}
-  CLR.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return CLR}
+let CSH=null,FRM={},frmK='';
 // Cuánto está nublado hoy: 1 si llueve, .5 si la probabilidad de lluvia es alta, 0 si no.
 function nublado(){if(S.ph==='intro')return 0;const w=S.wx[Math.max(0,S.d-1)];return w?w.r?1:w.p>=.35?.5:0:0}
-/* Nubes: un anillo en el cielo alrededor del parque. Se ven con la cámara lejos y se van al acercarla.
-   Se corren un poco más que el suelo al mover la cámara, porque están más arriba. La luz (atardecer, noche) las tiñe después. */
-function clouds(){const wet=nublado(),a=Math.max(0,Math.min(1,(1.15+.12*wet-cam.z)/.5));if(a<=.01)return;
-  // Capa alta: al mover la cámara se corren un 45 % más que el suelo, y al acercarla crecen y se abren más rápido (g).
-  const SS=cloudSprites('sol'),SG=wet>0?cloudSprites('gris'):null,T=LITE||RM.matches?0:t0/1000,
-    px=-(cam.x-HOME.x)*sc*.45,py=-(cam.y-HOME.y)*sc*.45,g=Math.pow(cam.z/MAP.zMin,.35);
-  for(const c of cloudRing()){if(c.ex&&wet<=0)continue;
-    const x=c.x+Math.sin(T*.03+c.ph)*2.5,y=c.y+Math.cos(T*.025+c.ph)*1.2,[gx,gy]=P(x,y,0),k=c.ex?1.15:1,w=c.w*sc*1.8*k*g,h=w*150/320,sx=ax+(gx+px-ax)*g,sy=ay+(gy+py-ay)*g;
-    if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;const al=a*.55*(c.ex?wet:1);
-    if(wet<1){ctx.globalAlpha=al*(1-wet);ctx.drawImage(SS[c.v],sx-w/2,sy-h*.75,w,h)}
-    if(SG){ctx.globalAlpha=al*wet;ctx.drawImage(SG[c.v],sx-w/2,sy-h*.75,w,h)}}
+/* Marco de nubes: una banda mullida en los bordes de la pantalla, como si la mirada llegara desde arriba,
+   a través de las nubes. Casi opaca en el borde y transparente hacia adentro; entra poco y deja libre el centro.
+   Se dibuja una vez por tamaño de pantalla (crema y gris) y después solo se copia. */
+const CLC={sol:['200,178,140','251,246,234'],gris:['141,135,124','214,209,199']};
+function frame(k){const key=[W,H].join();if(frmK!==key){frmK=key;FRM={}}if(FRM[k])return FRM[k];
+  const q=Math.min(1.5,dpr),c=document.createElement('canvas');c.width=Math.round(W*q);c.height=Math.round(H*q);
+  const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);const[sh,li]=CLC[k],B=W<760?Math.max(48,.14*W):Math.max(90,.115*Math.hypot(W,H)); // en el celular, una banda más angosta
+  // Una bocanada: un círculo con borde suave, primero su sombra sepia un poco más abajo y después la parte clara.
+  const puff=(px,py,r,col,al)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(.78,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+  const P0=[];let n=0;
+  // A lo largo de cada borde: bocanadas con el centro afuera o justo en el borde, que asoman hacia adentro.
+  const side=(len,f)=>{for(let u=-B*.5;u<len+B*.5;u+=B*.42){const h1=hsh(++n*1.37),h2=hsh(n*2.71+.4),r=B*(.45+h1*.4),d=-r*.3+h2*B*.42;P0.push(f(u+(hsh(n*3.9)-.5)*B*.3,Math.min(d,B*1.2-r),r))}};
+  side(W,(u,d,r)=>[u,d,r]);side(W,(u,d,r)=>[u,H-d,r]);side(H,(u,d,r)=>[d,u,r]);side(H,(u,d,r)=>[W-d,u,r]);
+  // En las esquinas, nubes más grandes.
+  for(const[cx,cy]of[[0,0],[W,0],[0,H],[W,H]])for(let i=0;i<3;i++){const r=B*(1.05+hsh(++n*1.9)*.45),a=hsh(n*4.3)*1.57,dx=Math.cos(a)*B*.35,dy=Math.sin(a)*B*.35;P0.push([cx+(cx?-dx:dx),cy+(cy?-dy:dy),r])}
+  for(const[px,py,r]of P0)puff(px,py+r*.14,r,sh,.5);
+  for(const[px,py,r]of P0)puff(px,py,r*.94,li,1);
+  // Brillos arriba de algunas bocanadas.
+  for(const[px,py,r]of P0)if(hsh(px*.13+py*.07)>.4)puff(px-r*.22,py-r*.28,r*.5,'255,252,244',.6);
+  // El borde mismo, del todo cubierto.
+  x.fillStyle=`rgb(${li})`;const e=B*.12;x.fillRect(0,0,W,e);x.fillRect(0,H-e,W,e);x.fillRect(0,0,e,H);x.fillRect(W-e,0,e,H);
+  return FRM[k]=c}
+let COV={},covK='';
+function cover(k){const key=[W,H].join();if(covK!==key){covK=key;COV={}}if(COV[k])return COV[k];
+  const q=Math.min(1,dpr),c=document.createElement('canvas');c.width=Math.round(W*q);c.height=Math.round(H*q);
+  const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);const[sh,li]=CLC[k],D=Math.hypot(W,H);
+  x.fillStyle=`rgb(${li})`;x.fillRect(0,0,W,H);
+  const puff=(px,py,r,col,al)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(.75,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+  const P0=[];for(let i=0;i<70;i++)P0.push([hsh(i*1.31)*W,hsh(i*2.77+.2)*H,D*(.06+hsh(i*3.9)*.08)]);
+  for(const[px,py,r]of P0)puff(px,py+r*.15,r,sh,.35);for(const[px,py,r]of P0)puff(px,py,r*.93,li,1);
+  for(const[px,py,r]of P0)if(hsh(px*.11+py*.05)>.45)puff(px-r*.22,py-r*.28,r*.5,'255,252,244',.55);
+  // Hueco suave en el centro.
+  x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,D*.2);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  return COV[k]=c}
+// Con la cámara lo más lejos, el marco se ve entero; al acercarla se abre hacia afuera y se desvanece: bajamos por debajo de las nubes.
+let FRA=0,openT=-1,openP=false,prevPh='',camS={x:0,y:0},frmT=0;const MODAL=document.getElementById('modal');
+/* Apertura: cuando empieza la partida, la pantalla arranca cubierta de nubes y en unos segundos se abren hacia los bordes.
+   Se dibujan copias del marco cada vez más chicas (que cubren el centro) y todas se agrandan hasta juntarse en el marco. */
+const OPEN_MS=2600;
+function clouds(){
+  // Espera tapada a que se cierre el primer cartel (misión o aviso) y recién ahí se abre.
+  if(S.ph==='play'&&prevPh!=='play'){openP=!RM.matches;openT=-1;camS.x=cam.x;camS.y=cam.y}prevPh=S.ph;
+  if(openP&&!S.ev&&(!MODAL||MODAL.hidden)){openP=false;openT=t0}
+  const o=openP?1:openT<0?0:1-sstep(0,1,(t0-openT)/OPEN_MS);if(!openP&&o<=0)openT=-1;
+  // El marco se corre apenas al mover la cámara (va un poco atrasado) y se mece con el viento.
+  const dt=Math.min(100,Math.max(0,t0-frmT));frmT=t0;const calm=RM.matches||LITE,kf=calm?1:Math.min(1,dt/260);
+  camS.x+=(cam.x-camS.x)*kf;camS.y+=(cam.y-camS.y)*kf;
+  const mx=W*.018,my=H*.018,ox=Math.max(-mx,Math.min(mx,-(cam.x-camS.x)*sc*.6))+(calm?0:Math.sin(t0/5200)*W*.005),oy=Math.max(-my,Math.min(my,-(cam.y-camS.y)*sc*.6))+(calm?0:Math.cos(t0/6100)*H*.006);
+  const z0=MAP.zMin,f=sstep(z0,z0+.45,cam.z),a=FRA=Math.max(1-f,o);if(a<=.01)return;
+  const wet=nublado(),img=k=>frame(k),
+    put=(im,s,al)=>{const dw=W*s*1.045,dh=H*s*1.045;ctx.globalAlpha=al;ctx.drawImage(im,(W-dw)/2+ox,(H-dh)/2+oy,dw,dh)},
+    all=(s,al)=>{if(wet<1)put(img('sol'),s,al*(1-wet));if(wet>0)put(img('gris'),s,al*wet)};
+  all(1+f*.9,1-f);
+  // La capa que tapa todo al empezar: tiene un hueco suave en el centro que se agranda, como si bajáramos entre las nubes.
+  if(o>0){const k=wet>.5?'gris':'sol',im=cover(k),sc2=1+Math.pow(1-o,1.3)*3.2,dw=W*sc2,dh=H*sc2;
+    ctx.globalAlpha=sstep(0,.45,o);ctx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+    const hole=sstep(.75,1,o);if(hole>0){ctx.globalAlpha=hole;ctx.fillStyle=`rgb(${CLC[k][1]})`;ctx.fillRect(0,0,W,H)}}
   ctx.globalAlpha=1}
 /* Sombras de nubes: unas pocas manchas suaves que cruzan el mapa con el viento, a cualquier zoom.
    No hay con lluvia (no hay sol directo), se apagan de noche y en el modo liviano o con reducir movimiento. */
 function cloudShadows(){if(LITE||RM.matches||S.ph!=='play')return;const k=(1-nublado())*(1-LUZ.n);if(k<=.05)return;
   if(!CSH){CSH=document.createElement('canvas');CSH.width=CSH.height=128;const g=CSH.getContext('2d'),rg=g.createRadialGradient(64,64,0,64,64,64);
-    rg.addColorStop(0,'rgba(40,28,14,1)');rg.addColorStop(.55,'rgba(40,28,14,.7)');rg.addColorStop(1,'rgba(40,28,14,0)');g.fillStyle=rg;g.fillRect(0,0,128,128)}
+    rg.addColorStop(0,'rgba(40,28,14,1)');rg.addColorStop(.3,'rgba(40,28,14,.78)');rg.addColorStop(.7,'rgba(40,28,14,.28)');rg.addColorStop(1,'rgba(40,28,14,0)');g.fillStyle=rg;g.fillRect(0,0,128,128)}
   const M=MAP.half,L=2*M+24,T=t0/1000;
   for(let i=0;i<5;i++){const u=((T*.45+hsh(i*7.7)*L)%L)-M-12,cx=u,cy=-M+hsh(i*3.1+.5)*2*M+u*.35,r=9+hsh(i*5.3)*6;
     for(let j=0;j<3;j++){const bx=cx+(hsh(i*9+j)-.5)*r*1.2,by=cy+(hsh(i*11+j)-.5)*r*.8,br=r*(.6+hsh(i*13+j)*.4),[sx,sy]=P(bx,by,0),w=br*2*sc*1.2,h=w*.5;
-      if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;ctx.globalAlpha=.2*k;ctx.drawImage(CSH,sx-w/2,sy-h/2,w,h)}}
+      if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;ctx.globalAlpha=.08*k;ctx.drawImage(CSH,sx-w/2,sy-h/2,w,h)}}
   ctx.globalAlpha=1}
 /* ---------- Encanto: cosas que reaccionan, festejos, curiosos y un perro ----------
    Todo es dibujo y sonido: no cambia la partida. Los toques se buscan en TAPS antes que las obras. */
@@ -1261,7 +1293,8 @@ function drawIn(t){
       // Salpicaduras: anillitos que aparecen y se apagan sobre el suelo.
       if(!RM.matches&&!LITE){ctx.lineWidth=1;for(let k=0;k<26;k++){const ph=(t/600+hsh(k*4.1))%1,x=hsh(k*7.7+Math.floor(t/600+hsh(k*4.1)))*W,y=H*.25+hsh(k*3.3+Math.floor(t/600+hsh(k*4.1)))*H*.75;ctx.globalAlpha=(1-ph)*.6;ctx.beginPath();ctx.ellipse(x,y,2+ph*6,1+ph*2.4,0,0,7);ctx.stroke()}}
       ctx.globalAlpha=1}}
-  ctx.drawImage(VG,0,0,W,H);
+  // La viñeta oscura de los bordes se apaga mientras se ve el marco de nubes, para no ensuciarlo.
+  if(FRA<.99){ctx.globalAlpha=1-FRA;ctx.drawImage(VG,0,0,W,H);ctx.globalAlpha=1}
   fotos(t);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
   const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
