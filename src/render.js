@@ -568,10 +568,11 @@ function nublado(){if(S.ph==='intro')return 0;const w=S.wx[Math.max(0,S.d-1)];re
 /* Marco de nubes: una banda mullida en los bordes de la pantalla, como si la mirada llegara desde arriba,
    a través de las nubes. Casi opaca en el borde y transparente hacia adentro; entra poco y deja libre el centro.
    Se dibuja una vez por tamaño de pantalla (crema y gris) y después solo se copia. */
-const CLC={sol:['200,178,140','251,246,234'],gris:['141,135,124','214,209,199']};
+// Crema tostado, cerca del sepia del mapa (no blanco); gris los días de lluvia.
+const CLC={sol:['184,160,122','228,215,190'],gris:['132,126,115','188,183,173']};
 function frame(k){const key=[W,H].join();if(frmK!==key){frmK=key;FRM={}}if(FRM[k])return FRM[k];
   const q=Math.min(1.5,dpr),c=document.createElement('canvas');c.width=Math.round(W*q);c.height=Math.round(H*q);
-  const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);const[sh,li]=CLC[k],B=W<760?Math.max(48,.14*W):Math.max(90,.115*Math.hypot(W,H)); // en el celular, una banda más angosta
+  const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);const[sh,li]=CLC[k],B=W<760?Math.max(26,.065*W):Math.max(44,.055*Math.hypot(W,H)); // apenas un borde; en el celular, más angosto
   // Una bocanada: un círculo con borde suave, primero su sombra sepia un poco más abajo y después la parte clara.
   const puff=(px,py,r,col,al)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(.78,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
   const P0=[];let n=0;
@@ -583,7 +584,7 @@ function frame(k){const key=[W,H].join();if(frmK!==key){frmK=key;FRM={}}if(FRM[k
   for(const[px,py,r]of P0)puff(px,py+r*.14,r,sh,.5);
   for(const[px,py,r]of P0)puff(px,py,r*.94,li,1);
   // Brillos arriba de algunas bocanadas.
-  for(const[px,py,r]of P0)if(hsh(px*.13+py*.07)>.4)puff(px-r*.22,py-r*.28,r*.5,'255,252,244',.6);
+  for(const[px,py,r]of P0)if(hsh(px*.13+py*.07)>.4)puff(px-r*.22,py-r*.28,r*.5,'240,231,212',.5);
   // El borde mismo, del todo cubierto.
   x.fillStyle=`rgb(${li})`;const e=B*.12;x.fillRect(0,0,W,e);x.fillRect(0,H-e,W,e);x.fillRect(0,0,e,H);x.fillRect(W-e,0,e,H);
   return FRM[k]=c}
@@ -595,7 +596,7 @@ function cover(k){const key=[W,H].join();if(covK!==key){covK=key;COV={}}if(COV[k
   const puff=(px,py,r,col,al)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(.75,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
   const P0=[];for(let i=0;i<70;i++)P0.push([hsh(i*1.31)*W,hsh(i*2.77+.2)*H,D*(.06+hsh(i*3.9)*.08)]);
   for(const[px,py,r]of P0)puff(px,py+r*.15,r,sh,.35);for(const[px,py,r]of P0)puff(px,py,r*.93,li,1);
-  for(const[px,py,r]of P0)if(hsh(px*.11+py*.05)>.45)puff(px-r*.22,py-r*.28,r*.5,'255,252,244',.55);
+  for(const[px,py,r]of P0)if(hsh(px*.11+py*.05)>.45)puff(px-r*.22,py-r*.28,r*.5,'240,231,212',.45);
   // Hueco suave en el centro.
   x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,D*.2);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   return COV[k]=c}
@@ -613,9 +614,9 @@ function clouds(){
   const dt=Math.min(100,Math.max(0,t0-frmT));frmT=t0;const calm=RM.matches||LITE,kf=calm?1:Math.min(1,dt/260);
   camS.x+=(cam.x-camS.x)*kf;camS.y+=(cam.y-camS.y)*kf;
   const mx=W*.018,my=H*.018,ox=Math.max(-mx,Math.min(mx,-(cam.x-camS.x)*sc*.6))+(calm?0:Math.sin(t0/5200)*W*.005),oy=Math.max(-my,Math.min(my,-(cam.y-camS.y)*sc*.6))+(calm?0:Math.cos(t0/6100)*H*.006);
-  const z0=MAP.zMin,f=sstep(z0,z0+.45,cam.z),a=FRA=Math.max(1-f,o);if(a<=.01)return;
+  const z0=MAP.zMin,f=sstep(z0,z0+.14,cam.z),a=FRA=Math.max(1-f,o);if(a<=.01)return;
   const wet=nublado(),img=k=>frame(k),
-    put=(im,s,al)=>{const dw=W*s*1.045,dh=H*s*1.045;ctx.globalAlpha=al;ctx.drawImage(im,(W-dw)/2+ox,(H-dh)/2+oy,dw,dh)},
+    put=(im,s,al)=>{const dw=W*s*1.045,dh=H*s*1.045;ctx.globalAlpha=al*.5;ctx.drawImage(im,(W-dw)/2+ox,(H-dh)/2+oy,dw,dh)},
     all=(s,al)=>{if(wet<1)put(img('sol'),s,al*(1-wet));if(wet>0)put(img('gris'),s,al*wet)};
   all(1+f*.9,1-f);
   // La capa que tapa todo al empezar: tiene un hueco suave en el centro que se agranda, como si bajáramos entre las nubes.
@@ -1293,8 +1294,8 @@ function drawIn(t){
       // Salpicaduras: anillitos que aparecen y se apagan sobre el suelo.
       if(!RM.matches&&!LITE){ctx.lineWidth=1;for(let k=0;k<26;k++){const ph=(t/600+hsh(k*4.1))%1,x=hsh(k*7.7+Math.floor(t/600+hsh(k*4.1)))*W,y=H*.25+hsh(k*3.3+Math.floor(t/600+hsh(k*4.1)))*H*.75;ctx.globalAlpha=(1-ph)*.6;ctx.beginPath();ctx.ellipse(x,y,2+ph*6,1+ph*2.4,0,0,7);ctx.stroke()}}
       ctx.globalAlpha=1}}
-  // La viñeta oscura de los bordes se apaga mientras se ve el marco de nubes, para no ensuciarlo.
-  if(FRA<.99){ctx.globalAlpha=1-FRA;ctx.drawImage(VG,0,0,W,H);ctx.globalAlpha=1}
+  // La viñeta oscura de los bordes baja mientras se ve el marco de nubes, para no ensuciarlo.
+  ctx.globalAlpha=1-FRA*.6;ctx.drawImage(VG,0,0,W,H);ctx.globalAlpha=1
   fotos(t);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
   const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
