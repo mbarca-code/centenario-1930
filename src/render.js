@@ -140,14 +140,16 @@ function flag(x,y,w,h){
   ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
 }
 function tower(p,conc,wood){
-  const pr=S.done.torre/OBI.torre.q,T=TW,sh=T.H*Math.min(1,pr/.8),c=pr>=1?conc:wood,fn={t:c.t,l:mix(c.l,'#000000',.15),r:mix(c.r,'#000000',.15)};
+  const pr=S.done.torre/OBI.torre.q,T=TW,sh=T.H*Math.min(1,pr/.8),fc=clamp01((pr-.5)/.5),ch=sh*fc,
+    c={t:mix(wood.t,conc.t,fc),l:conc.l,r:conc.r,k:fc>=1?'c':'w'},fn={t:c.t,l:mix(c.l,'#000000',.15),r:mix(c.r,'#000000',.15)};
   if(pr<1)ghost(T.x0,T.y0,T.x1,T.y1,T.H);
   if(pr>0){
-    box(T.x0,T.y0,T.x1,T.y1,0,sh,c,'torre');if(pr<1)towerScaf(sh);
+    // El hormigón sube detrás del encofrado de madera, sin saltar de color al terminar.
+    if(ch>0)box(T.x0,T.y0,T.x1,T.y1,0,ch,conc,'torre');if(sh-ch>.005)box(T.x0,T.y0,T.x1,T.y1,ch,sh-ch,wood,'torre');if(pr<1)towerScaf(sh);
     const fh=sh*.92;box(T.x1,-.3,T.x1+.24,-.18,0,fh,fn,'torre');box(T.x1,.18,T.x1+.24,.3,0,fh,fn,'torre');box(-12.81,T.y1,-12.69,T.y1+.24,0,fh,fn,'torre');
     if(sh>5.3)box(T.x0-.15,-1.75,T.x1+.1,1.75,5.12,.16,fn,'torre');
-    const nb=pr>=1?9:Math.floor(Math.max(0,pr-.8)/.2*9.99);
-    for(let i=0;i<nb;i++)box(T.x0-.14,T.y0-.14,T.x1+.14,T.y1+.14,T.H*.6+i*T.H*.036,.08,c,'torre');
+    const nbf=pr>=1?9:Math.max(0,pr-.8)/.2*9,nb=Math.ceil(nbf);
+    for(let i=0;i<nb;i++)if(nbf-i>.05)box(T.x0-.14,T.y0-.14,T.x1+.14,T.y1+.14,T.H*.6+i*T.H*.036,.08,c,'torre');
     if(pr>=1){box(T.x0-.1,T.y0-.1,T.x1+.1,T.y1+.1,T.H,.35,conc,'torre');
       const s=P(-12.75,0,T.H+.35),e=P(-12.75,0,T.H+3.2);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
       flag(e[0],e[1],sc*1.35,sc*.9)}
@@ -403,8 +405,13 @@ let barOpen=false,barAl=false;export function setBar(on){barOpen=on}export funct
    Escalones, baranda arriba, ventanas en la fachada, bocas hacia el campo y andamios mientras se construye.
    Cada tramo tiene cuatro bordes: 0 mira al campo, 2 mira afuera (la fachada) y 1 y 3 son los costados.
    Solo se dibuja lo que mira a la cámara, para que nada quede pintado encima de lo que debería taparlo. */
+// Avance de un tramo de tribuna: se construye fila por fila (primero la grada de adentro) y tramo por tramo,
+// con varios tramos a la vez. Devuelve 0..1: hasta 0,7 sube el encofrado de madera; desde 0,3 el hormigón lo sigue.
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function segProg(id,sg,pr){if(pr>=1)return 1;if(pr<=0)return 0;const n=ST[id].n,N=3*n,W=Math.max(2,n*.6);return clamp01((pr*(N+W)-(sg.j*n+sg.i))/W)}
+const segWood=(sg,lp)=>sg.h*Math.min(1,lp/.7),segConc=(sg,lp)=>sg.h*clamp01((lp-.3)/.7);
 function standDetail(sg,i,pr,c,vis){
-  if(sc<7)return;const q=sg.q,h=sg.h*pr,p=PAL;
+  if(sc<7)return;const q=sg.q,h=pr>=1?sg.h:segWood(sg,pr),p=PAL;
   const m=(a,b,u)=>[q[a][0]+(q[b][0]-q[a][0])*u,q[a][1]+(q[b][1]-q[a][1])*u];
   const quad=(pts,fill)=>poly(pts,fill);
   const onFace=(e,u0,u1,z0,z1)=>{const a=q[e],b=q[(e+1)%4],f=(u,z)=>P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,z);return[f(u0,z0),f(u1,z0),f(u1,z1),f(u0,z1)]};
@@ -590,7 +597,7 @@ function crew(id,t,out){
   const n=Math.min(12,S.a[id]*2),pr=Math.min(1,S.done[id]/o.q);
   for(let k=0;k<n;k++){
     const r1=hsh(k+id.length*13),r2=hsh(k*3.1+id.charCodeAt(0)),r3=hsh(k*5.7+id.length);let x,y,z=0,key=null;
-    if(SEG[id]){const sg=SEG[id][Math.floor(r1*SEG[id].length)];[x,y]=inQ(sg.q,r2,.2+.6*r3);z=sg.h*pr;key=sg.key+.01}
+    if(SEG[id]){const sg=SEG[id][Math.floor(r1*SEG[id].length)];[x,y]=inQ(sg.q,r2,.2+.6*r3);z=segWood(sg,segProg(id,sg,pr));key=sg.key+.01}
     else if(id==='torre'){x=-13.3+r1*.6;y=-1.5+r2*3}
     else if(id==='acc'){const f=FAC[k%4];[x,y]=ovp((f.c-4+8*r1)*D2R,(OV.dep-.6)*r2)}
     else if(id==='campo'){x=-5.5+11*r1;y=-8+16*r2}
@@ -943,8 +950,8 @@ function shGrow(id,pr,make){const c=SHC[id];if(!c||c.pr!==pr)SHC[id]={pr,polys:m
 function shadows(p){
   if(!SHS)shStatic();SHP=new Path2D();
   for(const[x,y,h]of SHS)if(onS(x,y))shAdd(h);
-  for(const id in SEG){const pr=S.done[id]/OBI[id].q;if(pr>0)for(const h of shGrow(id,pr,()=>SEG[id].map(sg=>shPoly(sg.q,0,sg.h*pr))))shAdd(h)}
-  {const pr=S.done.acc/OBI.acc.q;if(pr>0)for(const h of shGrow('acc',pr,()=>FAC.map(f=>shPoly(f.q,0,FACH*pr))))shAdd(h)}
+  for(const id in SEG){const pr=S.done[id]/OBI[id].q;if(pr>0)for(const h of shGrow(id,pr,()=>SEG[id].map(sg=>shPoly(sg.q,0,segWood(sg,segProg(id,sg,pr))))))shAdd(h)}
+  {const pr=S.done.acc/OBI.acc.q;if(pr>0)for(const h of shGrow('acc',pr,()=>FAC.map(f=>shPoly(f.q,0,FACH*Math.min(1,pr/.7)))))shAdd(h)}
   {const pr=S.done.torre/OBI.torre.q;if(pr>0)for(const h of shGrow('torre',pr,()=>{const T=TW,sh=T.H*Math.min(1,pr/.8),o=[shPoly(rectQ(T.x0,T.y0,T.x1,T.y1),0,sh)];
       if(sh>5.3)o.push(shPoly(rectQ(T.x0-.15,-1.75,T.x1+.1,1.75),5.12,5.28));if(pr>=.3)o.push(shPoly([[-12.35,-.75],[-12.35,.75],[-10.85,0]],3,5.3));return o}))shAdd(h)}
   const w=S.wx[Math.max(0,S.d-1)],rain=w&&w.r&&S.ph!=='intro';
@@ -955,8 +962,27 @@ function shadows(p){
 // Con ?liviano en la dirección se fuerza desde el principio (sirve para probarlo o para equipos muy modestos).
 let t0=0,LITE=/[?&]liviano\b/.test(location.search),fpsE=16,fpsN=0;
 function watchFps(dt){if(LITE||document.hidden||dt<=0||dt>=100)return;fpsE=fpsE*.97+dt*.03;if(++fpsN>180&&fpsE>34)LITE=true}
+/* Avance gradual: la simulación suma el trabajo de un día de una vez; el dibujo lo muestra crecer a lo largo
+   de ese día. Mientras se dibuja, S.done y S.grow se reemplazan por sus valores suavizados (y se restauran al
+   terminar), así todo el dibujo, las etiquetas y los festejos siguen la misma obra que se ve crecer. */
+const DISP={done:null,grow:0,src:null,d:-1};let smLast=0;
+function smooth(t){const dt=Math.max(0,Math.min(250,t-smLast));smLast=Math.max(smLast,t);
+  if(!DISP.done||DISP.src!==S.done||S.d<DISP.d){DISP.done={...S.done};DISP.grow=S.grow;DISP.src=S.done;DISP.d=S.d;DISP.r={};DISP.rt={};return}
+  // Corriendo: crece a ritmo parejo, para llegar al valor del día justo antes del día siguiente.
+  // Con el tiempo detenido (pausa, aviso, planificación) se completa enseguida, para no mostrar menos de lo hecho.
+  const run=S.ph==='play'&&S.sp>0&&!S.ev&&(!S.ciclo||S.fase==='run'),iv=run?SPD[S.sp]:0;
+  const ease=(key,v,r)=>{if(v==null||r<v)return r;if(r===v)return v;
+    if(!run)return v+(r-v)*Math.min(1,dt/120)+(r-v<1e-6?r-v:0);
+    if(DISP.rt[key]!==r){DISP.rt[key]=r;DISP.r[key]=(r-v)/(iv*.92)}
+    return Math.min(r,v+DISP.r[key]*dt)};
+  for(const id in S.done)DISP.done[id]=ease(id,DISP.done[id],S.done[id]);
+  DISP.grow=ease('grow',DISP.grow,S.grow);DISP.d=S.d}
 export function draw(t){
   if(!W||!H||!S)return;
+  smooth(t);const real=S.done,rg=S.grow;S.done=DISP.done;S.grow=DISP.grow;
+  try{drawIn(t)}finally{S.done=real;S.grow=rg}
+}
+function drawIn(t){
   // La cámara se acerca suave a su destino (botones y teclado); al arrastrar o con la rueda va directo.
   const dt=Math.max(0,Math.min(100,t-lastT));lastT=Math.max(lastT,t);t0=t;watchFps(dt);
   if(!RM.matches&&S.ph==='play'&&S.sp>0&&(!S.ciclo||S.fase==='run')&&!S.ev)walkT+=dt*[0,1,1.5,2][S.sp];
@@ -1047,13 +1073,15 @@ export function draw(t){
   items.push([STOP.x+STOP.y+.2,()=>stopSign(p)]);
   items.push([-12.75,()=>tower(p,conc,wood)],[-9.6,()=>prow(p,conc,wood,t)]);
   // Tribunas: cada tramo es un elemento con su profundidad; lo que falta construir se ve como contorno punteado.
-  for(const id in SEG){const pr=S.done[id]/OBI[id].q,c=pr>=1?conc:wood;
-    for(const sg of SEG[id])items.push([sg.key,()=>{if(pr>0){if(id==='ame')plinth(sg,pr,conc);const vis=prism(sg.q,0,sg.h*pr,c,id);standDetail(sg,sg.i,pr,c,vis)}else{const g=sg.q.map(([x,y])=>P(x,y,0)),u=sg.q.map(([x,y])=>P(x,y,sg.h));grow(id,[...g,...u]);HP.push([id,g],[id,u])}}]);
+  for(const id in SEG){const pr=S.done[id]/OBI[id].q;
+    for(const sg of SEG[id])items.push([sg.key,()=>{const lp=segProg(id,sg,pr);if(lp>0){if(id==='ame')plinth(sg,lp,conc);
+        const hw=segWood(sg,lp),hc=segConc(sg,lp);let vis=[];if(hc>0)vis=prism(sg.q,0,hc,conc,id);if(hw-hc>.005)vis=prism(sg.q,hc,hw,wood,id);
+        standDetail(sg,sg.i,lp,lp>=1?conc:wood,vis)}else{const g=sg.q.map(([x,y])=>P(x,y,0)),u=sg.q.map(([x,y])=>P(x,y,sg.h));grow(id,[...g,...u]);HP.push([id,g],[id,u])}}]);
     if(pr<1)for(const g of GH[id])items.push([g.key,()=>{ctx.save();ctx.setLineDash([4,4]);poly(g.ring.map(([x,y])=>P(x,y,g.h)),null,PAL.gh);ctx.restore()}])}
   // Accesos: la fachada de cada esquina, con su portón; en el hueco de adentro pasan camiones y ambulancias.
-  {const pr=S.done.acc/OBI.acc.q,c=pr>=1?conc:wood,gate=p.post;
-    for(const f of FAC)items.push([f.key,()=>{const h=FACH*pr;
-      if(pr>0){const vis=prism(f.q,0,h,c,'acc');
+  {const pr=S.done.acc/OBI.acc.q,gate=p.post;
+    for(const f of FAC)items.push([f.key,()=>{const h=FACH*Math.min(1,pr/.7),hc=FACH*clamp01((pr-.3)/.7);
+      if(pr>0){let vis=[];if(hc>0)vis=prism(f.q,0,hc,conc,'acc');if(h-hc>.005)vis=prism(f.q,hc,h,wood,'acc');
         for(const i of vis){if(i!==0&&i!==2)continue;const a=f.q[i],b=f.q[(i+1)%4],m=(u,z)=>P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,z),gh=Math.min(h*.8,1.7);poly([m(.22,0),m(.78,0),m(.78,gh),m(.22,gh)],gate)}}
       else{const g=f.q.map(([x,y])=>P(x,y,0)),u=f.q.map(([x,y])=>P(x,y,FACH));grow('acc',[...g,...u]);HP.push(['acc',g],['acc',u])}
       if(pr<1){ctx.save();ctx.setLineDash([4,4]);poly(f.q.map(([x,y])=>P(x,y,FACH)),null,PAL.gh);ctx.restore()}}])}
