@@ -45,7 +45,7 @@ src/audio.js      sonido (Web Audio): interfaz, ambiente y obra generados por c�
 src/main.js       arranque y bucle (requestAnimationFrame).
 tools/sim.mjs     juega partidas completas sin navegador con bots y resume el balance.
 docs/             diseño, historia y decisiones.
-assets/           logos de 1930 y de Ceibal, tipografías (Josefin Sans y Mulish, licencia OFL) y la música (musica/, del proyecto 1930, permiso por confirmar).
+assets/           logos de 1930 y de Ceibal, tipografías (Josefin Sans y Mulish, licencia OFL), la música (musica/, del proyecto 1930, permiso por confirmar) y las ilustraciones de las tarjetas finales (cartas/, recortes de las portadas de «1930 La búsqueda», permiso por confirmar).
 ```
 
 Reglas:

@@ -250,7 +250,7 @@ function sndUI(){const b=q('.sndb'),v=q('.sndv');if(!b)return;const m=sound.mute
 document.addEventListener('input',e=>{if(e.target.matches('.sndv')){sound.setVol(+e.target.value);sndUI()}});
 document.addEventListener('change',e=>{if(e.target.matches('.sndv'))sfx('click')});
 document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.target.closest?.('textarea,input,select')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){unlock();sound.toggle();sndUI()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;uact(b.dataset.a,b.dataset.x,b.dataset.y)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='flip'){flip(b);return}uact(b.dataset.a,b.dataset.x,b.dataset.y)});
 // Escape cierra los diálogos que solo informan (Acerca del juego, cómo funciona la semana).
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.hidden&&fichaId){ficha(null);return}if(e.key==='Escape'&&modal.hidden&&win.now){win(null);return}if(e.key==='Escape'&&!modal.hidden&&['about','ciclo','cuad'].includes(card.dataset.m)){hide();dirty=true}});
 // Texto al pasar el mouse (o al llegar con el teclado) sobre los botones con ícono.
@@ -373,6 +373,57 @@ function openParte(){
   </fieldset>
   <button class="go" data-a="parteok">Planificar la semana siguiente</button>`,false,'parte');
 }
+// Pantalla final con tarjetas: el resultado arriba y una mano de tarjetas que se dan vuelta al tocarlas.
+// Las ilustraciones son recortes de las portadas de capítulo de «1930 La búsqueda» (Ceibal, ilustraciones de Guzmán Gordillo).
+const IMG=k=>`assets/cartas/${k}.jpg`;
+function carta(k,i,chip,tit,num,back,img,w=''){
+  return `<div class="carta t-${k}${w}" role="button" tabindex="0" aria-pressed="false" data-a="flip" style="--i:${i}" aria-label="${esc(chip+': '+tit+(num?', '+num:''))}. Tocá para dar vuelta">
+   <div class="in"><div class="cara fr"><img src="${IMG(img||k)}" alt="" width="600" height="400" loading="lazy"><span class="chip">${chip}</span><b>${tit}</b>${num?`<span class="num">${num}</span>`:''}<small>Tocá para dar vuelta</small></div>
+   <div class="cara bk"><span class="chip">${chip}</span><b>${tit}</b>${back}</div></div></div>`;
+}
+// Qué salió bien, qué faltó y qué probar la próxima vez. Todo sale de los contadores de la partida.
+function endCards(r){
+  const loans=S.loans.filter(l=>l.ok).length,j=x=>n0(Math.round(x)),pl=(n,a,b)=>n===1?a:b;
+  const L=[];
+  if(r.all&&r.tier!=='A')L.push(['Estadio completo','100 %','Todas las obras quedaron terminadas para la inauguración.']);
+  if(!S.acc)L.push(['Sin accidentes','0','Ningún obrero se accidentó en toda la obra.'+(S.safety?' Invertir en seguridad ayudó: baja el riesgo a la mitad.':'')]);
+  if(S.idleMat<1)L.push(['Nunca faltó material','0 jornadas','Pediste a tiempo: ninguna cuadrilla se quedó parada esperando cemento, hierro o arena.']);
+  if(!S.dCash)L.push(['Siempre hubo plata','0 días','La obra nunca se paró por falta de plata para los jornales.']);
+  if(!loans)L.push(['Sin empréstitos','$ 0 de intereses','Hiciste la obra sin pedir prestado: no pagaste intereses.']);
+  if(r.tier!=='C'&&r.total<800000)L.push(['Más barato que en 1930',M(r.total),'Tu obra costó menos que los $ 800.000 aproximados que costó el estadio real.']);
+  const F=[];
+  if(!r.hab){const m=[];if(S.grow<GROW)m.push('el césped del campo');if(!isDone(OBI.acc))m.push('los accesos');if(r.cap<40000)m.push(`lugares (había ${n0(r.cap)} de 40.000)`);
+    F.push([1e9,'nohab','No se pudo inaugurar',`${3-m.length} de 3 listos`,`Para inaugurar hacían falta el campo de juego, los accesos y 40.000 lugares. Faltó: ${m.join(', ')}.`])}
+  else if(!r.all){const m=OB.filter(o=>!isDone(o)).map(o=>o.sh);F.push([5e8,'sinterm','Obras sin terminar',`${m.length}`,`Inauguraste, pero quedaron en obra: ${m.join(', ')}. En 1930 también se inauguró con partes sin terminar.`])}
+  if(S.idleMat>=1)F.push([S.idleMat,'mat','Faltó material',`${j(S.idleMat)} jornadas`,'Cuadrillas paradas o a media máquina esperando cemento, hierro o arena.']);
+  if(S.dCash)F.push([S.idleCash+1,'plata','Faltó plata',`${S.dCash} ${pl(S.dCash,'día','días')}`,`La obra se paró ${S.dCash} ${pl(S.dCash,'día','días')} porque no había plata para pagar los jornales.`]);
+  if(S.idleRain>=1)F.push([S.idleRain*.6,'lluvia','La lluvia',`${S.rainDays} días`,`Llovió ${S.rainDays} días. Con lluvia no se puede hormigonar: se perdieron ${j(S.idleRain)} jornadas.`]);
+  if(S.idleWait>=1)F.push([S.idleWait,'wait','Cuadrillas esperando',`${j(S.idleWait)} jornadas`,'Cuadrillas asignadas a obras que todavía no se podían empezar porque dependían de otra.']);
+  if(S.acc)F.push([S.acc*40,'acc','Accidentes',`${S.acc}`,`Hubo ${S.acc} ${pl(S.acc,'accidente','accidentes')}. Cada uno cuesta la atención del obrero y baja el ritmo de la obra unos días.`]);
+  if(loans)F.push([r.interest/100,'loan','Empréstitos',`${loans}`,`Pediste ${loans} ${pl(loans,'empréstito','empréstitos')}. Los intereses sumaron ${M(r.interest)} al costo de la obra.`]);
+  if(S.dStrike)F.push([S.idleStrike,'paro','Paro de obreros',`${S.dStrike} ${pl(S.dStrike,'día','días')}`,'La obra se paró por un paro de los obreros.']);
+  F.sort((x,y)=>y[0]-x[0]);
+  const TIP={nohab:['Primero lo que habilita','Para inaugurar alcanzan el campo, los accesos y 40.000 lugares. Poné ahí las cuadrillas antes que en la torre.'],
+    sinterm:['Calculá el ritmo','Mirá cuántos días faltan y cuánto avanza cada obra por día. Si no da, sumá cuadrillas o turnos con tiempo.'],
+    mat:['Pedí antes','El material tarda días en llegar. Cuando quedan menos de 3 días, la barraca muestra un aviso «!»: pedí ahí, antes de que se acabe.'],
+    plata:['Mirá la caja','El empréstito tarda 12 días en llegar: pedilo antes de quedarte sin plata, o trabajá con menos cuadrillas o turnos.'],
+    lluvia:['Jugá con el clima','Con lluvia no se hormigona, pero la excavación sigue al 40 % y el campo al 50 %. Mirá el almanaque y mové cuadrillas ahí.'],
+    wait:['Mirá qué se puede empezar','Algunas obras esperan a otras, y la ficha de cada obra avisa cuando está esperando. Asigná cuadrillas donde ya se puede trabajar.'],
+    acc:['Cuidá a la gente','Con tres turnos y obreros cansados hay más accidentes. El descanso baja el cansancio y la seguridad baja el riesgo a la mitad.'],
+    loan:['Menos deuda','Cada empréstito suma intereses. Planificar la caja semana a semana evita pedir de más.'],
+    paro:['Escuchá los reclamos','Rechazar un reclamo de los obreros puede terminar en un paro que frena toda la obra.']};
+  const C=F.map(f=>TIP[f[1]]).filter(Boolean).slice(0,2);
+  if(!C.length)C.push(r.tier==='A'?['Probá otro camino','Le ganaste a 1930. Probá con menos cuadrillas o menos turnos y compará cuánto cuesta llegar a tiempo.']:['Probá otro camino','Cambiá una sola cosa (cuadrillas, turnos o el orden de las obras) y compará el resultado.']);
+  return {L:L.slice(0,3),F:F.slice(0,3),C};
+}
+// Los huecos de Erre en una tarjeta ancha (texto nuevo del juego, con el sello de ficción).
+function erreCard(i){
+  const L=HUECOS.map(h=>{const[s,t]=huecoFin(h.id);return{h,s,t}}),ok=L.filter(x=>x.s==='ok').length;
+  const back=`<ol class="huecos">${L.map(({h,s,t})=>`<li data-s="${s}"><b>${h.t}</b><em>${t}</em></li>`).join('')}</ol>
+  <blockquote class="erre">${ok===2?'Lo lograste: dos huecos menos en 1930.':ok?'Un hueco menos. No es poco: en 1930 no hubo tiempo ni plata para ninguno.':'No pudimos reparar ninguno. Ahora sabés por qué en 1930 tampoco se pudo.'} Los otros dos no se arreglan con hormigón: un partido que no se jugó y un equipo que no viajó. Esos huecos se cuentan en otra parte de la historia. Nos vemos en las fotos. <span>— Erre</span></blockquote>
+  <p class="small">El tercer puesto y la ausencia de Alemania son hechos históricos; que sean «huecos» y la carta de Erre vienen de la saga de libros 1930.</p>`;
+  return carta('erre',i,'Saga 1930','Los huecos de Erre',`${ok} de 2`,back,'erre',' w');
+}
 function openEnd(){
   const r=result();
   sfx('fin',r.tier);
@@ -381,40 +432,31 @@ function openEnd(){
            C:['El estadio no llegó','El campo, los accesos o las tribunas no están en condiciones. El partido inaugural se juega en otra cancha.']}[r.tier];
   const mx=Math.max(800000,r.total,200000);
   const bar=(l,v,me)=>`<div class="${me?'me':''}"><span>${l}</span><span class="bar"><i style="width:${v/mx*100}%"></i></span><span>${M(v)}</span></div>`;
-  show(`${MAST}<span class="kick">Fin de la obra · ${fdate(Math.min(S.d,INAU))}</span><h2 id="mt">${T[0]}</h2><p>${T[1]}</p>
-  <div class="res">
-   <div><small>Capacidad habilitada</small><b>${n0(r.cap)}</b></div>
-   <div><small>Terminado el</small><b>${r.ready>=0?fsh(r.ready):'sin terminar'}</b></div>
-   <div><small>Días de lluvia</small><b>${S.rainDays}</b></div>
-   <div><small>Accidentes</small><b>${S.acc}</b></div>
-   <div><small>Jornadas perdidas por falta de material</small><b>${n0(S.idleMat)}</b></div>
-   <div><small>Jornadas esperando otra obra</small><b>${n0(S.idleWait)}</b></div>
-   <div><small>Empréstitos</small><b>${S.loans.filter(l=>l.ok).length}</b></div>
-   <div><small>Decisiones registradas</small><b>${S.log.length}</b></div>
-  </div>
-  <h3>¿Cuánto costó?</h3>
-  <div class="cmp">${bar('Plan de 1929',200000)}${bar('Costo real de 1930 (aprox.)',800000)}${bar('Tu obra, con intereses',r.total,1)}</div>
-  <p class="small">Los precios del juego son aproximados: la comparación sirve para discutir sobrecostos, no para medir exactitud.</p>
-  ${S.erre?huecosFin():''}
+  const {L,F,C}=endCards(r);let i=0;
+  const V=(k,n)=>n?k+(n+1):k; // cada tarjeta del mismo tipo con otra ilustración
+  const mano=[...L.map((x,n)=>carta('logro',i++,'Logro',x[0],x[1],`<p>${x[2]}</p>`,V('logro',n))),
+    ...F.map((x,n)=>carta('falta',i++,'Faltó',x[2],x[3],`<p>${x[4]}</p>`,V('falta',n))),
+    ...C.map((x,n)=>carta('consejo',i++,'Para la próxima',x[0],'',`<p>${x[1]}</p>`,V('consejo',n))),
+    carta('costo',i++,'El costo','¿Cuánto costó?',M(r.total),`<div class="cmp">${bar('Plan de 1929',200000)}${bar('Real de 1930 (aprox.)',800000)}${bar('Tu obra',r.total,1)}</div><p class="small">Con intereses. Los precios del juego son aproximados: sirven para discutir sobrecostos, no para medir exactitud.</p>`,'costo',' w'),
+    S.erre?erreCard(i++):''].join('');
+  show(`${MAST}<div class="hero t-${r.tier}"><img src="${IMG('res'+r.tier)}" alt="" width="600" height="400"><div>
+   <span class="kick">Fin de la obra · ${fdate(Math.min(S.d,INAU))}</span><h2 id="mt">${T[0]}</h2><p>${T[1]}</p>
+   <div class="hst"><div><small>Lugares habilitados</small><b>${n0(r.cap)}</b></div><div><small>Terminado el</small><b>${r.ready>=0?fsh(r.ready):'sin terminar'}</b></div><div><small>Decisiones registradas</small><b>${S.log.length}</b></div></div></div></div>
+  <h3>Tu obra en tarjetas</h3><p class="small">Tocá cada tarjeta para darla vuelta.</p>
+  <div class="mano">${mano}</div>
+  <p class="small cred">Ilustraciones: portadas de capítulo de <i>1930 La búsqueda</i> (Ceibal), de Guzmán Gordillo.</p>
   <h3>Para pensar</h3>
   <label for="r1">¿Qué decisión cambiarías si volvieras a empezar? ¿Por qué?</label><textarea id="r1" rows="2"></textarea>
   <label for="r2">¿Qué recurso te limitó más: el tiempo, la plata, los materiales o la lluvia?</label><textarea id="r2" rows="2"></textarea>
   <label for="r3">Si te tocara reformar el Centenario para 2030, ¿qué cuidarías primero?</label><textarea id="r3" rows="2"></textarea>
-  <h3>Registro para el docente</h3>
+  <details class="reg"><summary>Registro para el docente</summary>
   <p class="small">Anónimo: incluye el código de partida, las decisiones con fecha, un resumen semanal y tus respuestas.</p>
-  <div class="row"><button class="btn y" data-a="copy">Copiar registro</button><button class="btn" data-a="again">Jugar de nuevo</button></div>
-  <textarea id="exp" class="exp" readonly aria-label="Registro en formato JSON"></textarea>${SIG}`,true,'end');
+  <textarea id="exp" class="exp" readonly aria-label="Registro en formato JSON"></textarea></details>
+  <div class="row"><button class="btn y" data-a="copy">Copiar registro</button><button class="btn" data-a="again">Jugar de nuevo</button></div>${SIG}`,true,'end');
   q('#exp').value=exportTxt();
 }
-// Cierre de la saga: los cuatro huecos y una última carta de Erre (texto nuevo del juego, con el sello de ficción).
-function huecosFin(){
-  const L=HUECOS.map(h=>{const[s,t]=huecoFin(h.id);return{h,s,t}}),ok=L.filter(x=>x.s==='ok').length;
-  return `<h3>Los huecos de Erre ${SAGA}</h3>
-  <p>Reparaste <b>${ok} de 2</b> huecos que se podían reparar desde la obra.</p>
-  <ol class="huecos">${L.map(({h,s,t})=>`<li data-s="${s}"><b>${h.t}</b><span>${h.d}</span><em>${t}</em></li>`).join('')}</ol>
-  <blockquote class="erre">${ok===2?'Lo lograste: dos huecos menos en 1930.':ok?'Un hueco menos. No es poco: en 1930 no hubo tiempo ni plata para ninguno.':'No pudimos reparar ninguno. Ahora sabés por qué en 1930 tampoco se pudo.'} Los otros dos no se arreglan con hormigón: un partido que no se jugó y un equipo que no viajó. Esos huecos se cuentan en otra parte de la historia. Nos vemos en las fotos. <span>— Erre</span></blockquote>
-  <p class="small">El tercer puesto y la ausencia de Alemania son hechos históricos; que sean «huecos» y la carta de Erre vienen de la saga de libros 1930.</p>`;
-}
+function flip(c){const on=!c.classList.contains('v');c.classList.toggle('v',on);c.setAttribute('aria-pressed',on);sfx('click')}
+document.addEventListener('keydown',e=>{const c=e.target.closest?.('[data-a=flip]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(c)}});
 function exportTxt(){
   const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
   return JSON.stringify(exportData({cambiaria:g('r1'),recurso_limitante:g('r2'),centenario_2030:g('r3')}),null,1);
