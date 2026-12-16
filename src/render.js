@@ -45,7 +45,8 @@ ro.observe(cv);
 // Paleta del universo 1930: de noche ciruela y bordó (tema oscuro), atardecer ámbar y sepia (tema claro).
 function palette(){const o=palette0();o.hwD=o.hw.map(c=>mix(c,'#000000',.2));o.corD=mix(o.cor,'#000000',.18);return o}
 function palette0(){
-  const m=getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255];const dark=(+m[0]+ +m[1]+ +m[2])<300;
+  // El mapa usa siempre la paleta de día: la noche llega con el ciclo de luz (LUZ), no con el tema de la interfaz.
+  const dark=false;
   return dark?{dark,warn:'#ebbc48',vig:'rgba(8,4,6,.55)',gr:'#4b5a34',so:'#4e3a28',soD:'#37281b',dig:'#6e5236',wa:'#56768c',fd:'#5f4a30',fg:'#4f6b34',fg2:'#5a783b',ct:'#dccfb2',cl:'#b4a688',cr:'#8e8167',wd:'#9c6d3c',gh:'rgba(235,188,72,.5)',lb:'rgba(20,13,11,.94)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#35462a',tr2:'#425633',tk:'#3e2c1c',sh:'rgba(0,0,0,.32)',rain:'rgba(225,210,185,.45)',tint:'rgba(8,12,22,.38)',post:'#2e241b',glow:'255,214,140',fog:'#1f1814',lila:'#c3a3f5',wet:'#9fb8c8',sack:'#cfc2a4',dust:'205,180,140',smoke:'200,190,175',scaf:'#a5784a',grn:[255,238,205,22],joint:'rgba(20,12,6,.36)',plank:'rgba(20,10,4,.35)',brz:'#8a6a3a',brzD:'#5e4524',fl:['#3f4a2c','#4a3f2b','#45532f','#504b2f'],fur:'rgba(0,0,0,.28)',fen:'rgba(20,14,10,.55)',shw:'#9a8f7a',shr:'#55575a',trk:'#6e4630',pk:'#435230',pa:'#5e4b35',rd:'#4a3c2e',hw:['#8c7b62','#7d6a52','#9a8a70','#6f6a5c','#86705a'],rf:'#4a3d31',cor:'#a8987c',win:'#2a201a',lit:'#e9b860'}
              :{dark,warn:'#ebbc48',vig:'rgba(70,45,20,.32)',gr:'#97a267',so:'#8a6a45',soD:'#6c5134',dig:'#ad8a5c',wa:'#6f93a8',fd:'#a68559',fg:'#7d9853',fg2:'#8aa65e',ct:'#f0e6d0',cl:'#d5c6a5',cr:'#b0a081',wd:'#b88a52',gh:'rgba(90,60,20,.5)',lb:'rgba(20,13,11,.92)',li:'#ebbc48',lr:'rgba(235,188,72,.75)',sel:'#ebbc48',tr:'#5d783c',tr2:'#6d8946',tk:'#5e4229',sh:'rgba(60,40,20,.22)',rain:'rgba(90,70,50,.45)',tint:'rgba(90,98,112,.24)',post:'#4a3b2c',glow:'255,226,160',fog:'#d9c8a0',lila:'#5d3f8f',wet:'#e8f0f2',sack:'#e8dcc0',dust:'240,226,198',smoke:'120,110,100',scaf:'#7a5330',grn:[80,52,24,30],joint:'rgba(70,50,30,.40)',plank:'rgba(60,36,14,.38)',brz:'#7a5a2e',brzD:'#4f3a1e',fl:['#a2a96f','#ad9263','#94a462','#b6a874'],fur:'rgba(70,50,30,.28)',fen:'rgba(90,68,42,.55)',shw:'#f1eadb',shr:'#9d9c95',trk:'#b07a52',pk:'#8e9c5e',pa:'#c4a676',rd:'#b0936a',hw:['#efe3c6','#e3cfa6','#d6be95','#eadbbd','#dcc7a2'],rf:'#9c8466',cor:'#f6eedb',win:'#5b4632',lit:'#5b4632'};
 }
@@ -685,7 +686,7 @@ function vehicle(v,p,t,out){const q=ptAt(v.P,v.s),zp=gz(...ovp(GATE,-.4)),z=q.zf
       bx(.2,.68,-.38,.38,.32,.78,cab);bx(.68,1.12,-.3,.3,.32,.4,cab);
       const wn=ax?[q.x+sg*.44,q.y+.39]:[q.x+.39,q.y+sg*.44];const a1=P(ax?wn[0]-.14:wn[0],ax?wn[1]:wn[1]-.14,z+.75),a2=P(ax?wn[0]+.14:wn[0],ax?wn[1]:wn[1]+.14,z+.75),a3=P(ax?wn[0]+.14:wn[0],ax?wn[1]:wn[1]+.14,z+1.02),a4=P(ax?wn[0]-.14:wn[0],ax?wn[1]:wn[1]-.14,z+1.02);poly([a1,a2,a3,a4],'#1e2426');
       wheel(-.7,.22,0);wheel(.85,.22,0);
-      if(p.dark){const f=P(...at(1.14),z+.55);halo(f[0],f[1],sc*.9,.5)}}
+      {const f=P(...at(1.14),z+.55);halo(f[0],f[1],sc*.9,.5)}}
     else{const bob=RM.matches?0:Math.abs(Math.sin(walkT/160))*.05,stp=RM.matches?0:Math.sin(walkT/120)*.08,hc={t:'#80593a',l:'#6a482c',r:'#573a23'};
       bx(-1,0,-W/2,W/2,.38,.3,wd);if(v.full)bx(-.9,-.1,-.32,.32,.68,.22,LC);
       wheel(-.5,.38,1);
@@ -716,11 +717,11 @@ function house(h){
   box(h.x0,h.y0,h.x1,h.y1,0,h.h,{t:p.rf,l:p.hw[h.c],r:p.hwD[h.c]});
   box(h.x0-.1,h.y0-.1,h.x1+.1,h.y1+.1,h.h,.22,{t:p.rf,l:p.cor,r:p.corD});
   if(h.nw){ctx.globalAlpha=1;return}
-  ctx.fillStyle=p.dark&&h.k>.55?p.lit:p.win;const z0=h.h*.38,z1=h.h*.7;
+  ctx.fillStyle=h.k>.55&&LUZ.l>0?mix(p.win,LIT,LUZ.l):p.win;const z0=h.h*.38,z1=h.h*.7;
   for(let i=0,n=Math.max(1,Math.floor((h.y1-h.y0)/1.1));i<n;i++){const c=h.y0+(h.y1-h.y0)*(i+.5)/n;poly([P(h.x1,c-.22,z0),P(h.x1,c+.22,z0),P(h.x1,c+.22,z1),P(h.x1,c-.22,z1)],ctx.fillStyle)}
   for(let i=0,n=Math.max(1,Math.floor((h.x1-h.x0)/1.1));i<n;i++){const c=h.x0+(h.x1-h.x0)*(i+.5)/n;poly([P(c-.22,h.y1,z0),P(c+.22,h.y1,z0),P(c+.22,h.y1,z1),P(c-.22,h.y1,z1)],ctx.fillStyle)}
   // De noche, las casas con luz echan un resplandor suave por las ventanas.
-  if(p.dark&&h.k>.55&&sc>=8){const a=P(h.x1,(h.y0+h.y1)/2,h.h*.5),b=P((h.x0+h.x1)/2,h.y1,h.h*.5);halo(a[0],a[1],sc*1.5,.55*(h.a??1));halo(b[0],b[1],sc*1.5,.55*(h.a??1))}
+  if(LUZ.l>0&&h.k>.55&&sc>=8){const a=P(h.x1,(h.y0+h.y1)/2,h.h*.5),b=P((h.x0+h.x1)/2,h.y1,h.h*.5);halo(a[0],a[1],sc*1.5,.55*(h.a??1));halo(b[0],b[1],sc*1.5,.55*(h.a??1))}
 }
 // Galpón de obra: paredes blancas, techo de chapa y una puerta oscura.
 function shed(h){
@@ -728,7 +729,7 @@ function shed(h){
   box(h.x0,h.y0,h.x1,h.y1,0,h.h,{t:p.shr,l:p.shw,r:mix(p.shw,'#000000',.2)});
   const c=(h.y0+h.y1)/2;poly([P(h.x1,c-.3,0),P(h.x1,c+.3,0),P(h.x1,c+.3,h.h*.7),P(h.x1,c-.3,h.h*.7)],p.win);
   // De noche, un farol encendido sobre la puerta.
-  if(p.dark){const l=P(h.x1+.05,c+.45,h.h*.85);ctx.fillStyle=p.lit;ctx.fillRect(l[0]-sc*.08,l[1]-sc*.12,sc*.16,sc*.2);halo(l[0],l[1],sc*1.6,.9)}
+  if(LUZ.l>0){const l=P(h.x1+.05,c+.45,h.h*.85);ctx.globalAlpha=LUZ.l;ctx.fillStyle=LIT;ctx.fillRect(l[0]-sc*.08,l[1]-sc*.12,sc*.16,sc*.2);ctx.globalAlpha=1;halo(l[0],l[1],sc*1.6,.9)}
 }
 // Oficina de obra: casilla de madera de dos aguas en el obrador, del lado de la América, con un cartel siempre visible.
 // Al tocarla se abre la gestión de la obra. Su lugar y su forma son valores de juego.
@@ -763,7 +764,7 @@ function office(){
   const G=[P(o.x0-.15,o.y1+.15,o.h),P(o.x1+.15,o.y1+.15,o.h),P((o.x0+o.x1)/2,o.y1+.15,rz)];
   poly(G,wd.l);poly(R1,rf,ofiOpen||hl==='ofi'?PAL.sel:null,2);HP.push(['ofi',R1],['ofi',G]);
   poly([P(o.x1,cy-.35,0),P(o.x1,cy+.35,0),P(o.x1,cy+.35,o.h*.72),P(o.x1,cy-.35,o.h*.72)],p.win);
-  for(const y of [o.y0+.5,o.y1-.5]){poly([P(o.x1,y-.25,.6),P(o.x1,y+.25,.6),P(o.x1,y+.25,1.1),P(o.x1,y-.25,1.1)],p.dark?p.lit:'#3b2c20');const g=P(o.x1,y,.85);halo(g[0],g[1],sc*1.3,.7)}
+  for(const y of [o.y0+.5,o.y1-.5]){poly([P(o.x1,y-.25,.6),P(o.x1,y+.25,.6),P(o.x1,y+.25,1.1),P(o.x1,y-.25,1.1)],mix('#3b2c20',LIT,LUZ.l));const g=P(o.x1,y,.85);halo(g[0],g[1],sc*1.3,.7)}
   grow('ofi',[...R1,...G,P(o.x0,o.y0,0),P(o.x1,o.y1,0)]);
 }
 // Pila de bolsas de portland en escalones: más capas cuanto más cemento hay en depósito.
@@ -782,8 +783,8 @@ function barraca(){
   poly(F,p.hw[1],on?PAL.sel:p.corD,on?2:1);HP.push(['bar',F]);
   // Portón ancho y dos ventanas a cada lado; de noche, la luz de adentro.
   const fy=b.y1+.005,door=[P(mx-.55,fy,0),P(mx+.55,fy,0),P(mx+.55,fy,1.35),P(mx-.55,fy,1.35)];poly(door,p.dark?'#2a1d12':'#4a3524');
-  for(const x of[b.x0+.6,b.x1-.6]){poly([P(x-.3,fy,.7),P(x+.3,fy,.7),P(x+.3,fy,1.3),P(x-.3,fy,1.3)],p.dark?p.lit:p.win);const g=P(x,fy,1);halo(g[0],g[1],sc*1.2,.6)}
-  for(const y of[b.y0+.45,b.y1-.45])poly([P(b.x1,y-.22,.75),P(b.x1,y+.22,.75),P(b.x1,y+.22,1.25),P(b.x1,y-.22,1.25)],p.dark?p.lit:p.win);
+  for(const x of[b.x0+.6,b.x1-.6]){poly([P(x-.3,fy,.7),P(x+.3,fy,.7),P(x+.3,fy,1.3),P(x-.3,fy,1.3)],mix(p.win,LIT,LUZ.l));const g=P(x,fy,1);halo(g[0],g[1],sc*1.2,.6)}
+  for(const y of[b.y0+.45,b.y1-.45])poly([P(b.x1,y-.22,.75),P(b.x1,y+.22,.75),P(b.x1,y+.22,1.25),P(b.x1,y-.22,1.25)],mix(p.win,LIT,LUZ.l));
   // Acopio: ladrillos, bolsas de portland, un montón de arena y tablones.
   // Las pilas siguen el depósito de la partida: bolsas de portland, barras de hierro y arena crecen con cada entrega y bajan al usarse.
   const brick={t:'#b8613d',l:'#97482a',r:'#7c3a22'};box(b.x0+.2,b.y1+.5,b.x0+1.1,b.y1+1.1,0,.5,brick);
@@ -811,9 +812,29 @@ function barSign(){
     ctx.fillStyle='#1c1305';ctx.font='800 13px Mulish,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',bx,by+1)}
   LB.push(['bar',sx-w/2,sy-h/2,sx+w/2,sy+h/2]);
 }
+/* ---------- Ciclo de luz: amanecer, día, atardecer y noche ----------
+   Un día de juego dura de 1 a 3 segundos: atar la luz a esa hora haría parpadear la pantalla.
+   Por eso el ciclo tiene su propio reloj, de 60 s de juego corriendo (no depende de la velocidad),
+   y se detiene en pausa, al planificar y con un aviso abierto. Arranca a media mañana. */
+const LUZ={t:60000*.08,P:60000,n:0,g:0,l:0},LIT='#f0c470',GLQ=[];
+const sstep=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
+function luzUpd(){const f=(LUZ.t%LUZ.P)/LUZ.P;
+  // De 0 a .55 día; .55-.64 atardecer; .64-.9 noche; .9-1 amanecer.
+  LUZ.n=S.ph==='play'?sstep(.56,.66,f)*(1-sstep(.9,.98,f)):0;
+  LUZ.l=sstep(.2,.65,LUZ.n);
+  LUZ.g=S.ph==='play'?Math.max(sstep(.5,.58,f)*(1-sstep(.6,.67,f)),sstep(.88,.94,f)*(1-sstep(.95,1,f))*.8):0}
+export function luzNow(){return{noche:LUZ.n,dorado:LUZ.g}}
+// Las luces (ventanas, faroles, braseros, reflectores) se juntan en GLQ y se estampan después de oscurecer,
+// así brillan sobre la noche en lugar de oscurecerse con ella.
+function luzDraw(){if(LUZ.n>.005||LUZ.g>.005){ctx.save();ctx.globalCompositeOperation='multiply';
+  if(LUZ.g>.005){ctx.fillStyle=`rgba(255,168,96,${.42*LUZ.g})`;ctx.fillRect(0,0,W,H)}
+  if(LUZ.n>.005){ctx.fillStyle=`rgba(52,44,104,${.66*LUZ.n})`;ctx.fillRect(0,0,W,H)}
+  ctx.restore()}
+  if(GLQ.length){ctx.save();ctx.globalCompositeOperation='screen';for(const g of GLQ)haloNow(...g);ctx.restore();GLQ.length=0}}
 // Halo de luz: un degradé redondo hecho una sola vez por tema y estampado donde haga falta. Solo de noche (tema oscuro).
 let GLW=null,glwK='';
-function halo(x,y,r,a=1){if(!PAL.dark||r<1)return;const k=PAL.glow;if(glwK!==k){glwK=k;GLW=document.createElement('canvas');GLW.width=GLW.height=64;const g=GLW.getContext('2d'),rg=g.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,`rgba(${k},.75)`);rg.addColorStop(.4,`rgba(${k},.25)`);rg.addColorStop(1,`rgba(${k},0)`);g.fillStyle=rg;g.fillRect(0,0,64,64)}
+function halo(x,y,r,a=1){if(LUZ.l<=0||r<1)return;GLQ.push([x,y,r,a*LUZ.l])}
+function haloNow(x,y,r,a){const k=PAL.glow;if(glwK!==k){glwK=k;GLW=document.createElement('canvas');GLW.width=GLW.height=64;const g=GLW.getContext('2d'),rg=g.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,`rgba(${k},.75)`);rg.addColorStop(.4,`rgba(${k},.25)`);rg.addColorStop(1,`rgba(${k},0)`);g.fillStyle=rg;g.fillRect(0,0,64,64)}
   ctx.globalAlpha=a;ctx.drawImage(GLW,x-r,y-r*.7,r*2,r*1.4);ctx.globalAlpha=1}
 // Braseros del obrador: un tacho con fuego y su humo, que se va con el viento. El humo se queda quieto si se pidió menos movimiento.
 const BRAS=[[10.2,-19.4],[-19.5,8.6]];
@@ -869,8 +890,8 @@ function person(x,y,k){
 function stopSign(p){const{x,y}=STOP,a=P(x,y,0),b=P(x,y,2.1);ctx.strokeStyle=PAL.post;ctx.lineWidth=Math.max(1.2,sc*.1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
   const r=Math.max(2.5,sc*.32);ctx.fillStyle='#c9a24a';ctx.strokeStyle=PAL.post;ctx.lineWidth=1;ctx.beginPath();ctx.arc(b[0],b[1]-r*.6,r,0,6.283);ctx.fill();ctx.stroke();
   box(x-.15,y+.25,x+.15,y+1.15,0,.35,{t:p.wd,l:mix(p.wd,'#000000',.2),r:mix(p.wd,'#000000',.35)})}
-function lamp(x,y,on){const a=P(x,y,0),b=P(x,y,6.5);ctx.strokeStyle=PAL.post;ctx.lineWidth=Math.max(1.5,sc*.15);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.fillStyle=PAL.post;ctx.fillRect(b[0]-sc*.5,b[1]-sc*.3,sc,sc*.5);
-  if(on){const g=ctx.createRadialGradient(b[0],b[1],0,b[0],b[1],sc*3);g.addColorStop(0,`rgba(${PAL.glow},.85)`);g.addColorStop(1,`rgba(${PAL.glow},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(b[0],b[1],sc*3,0,7);ctx.fill();if(PAL.dark){const f=P(x,y,0);halo(f[0],f[1],sc*5,.6)}}}
+function lamp(x,y,on){on=on&&LUZ.l>0;const a=P(x,y,0),b=P(x,y,6.5);ctx.strokeStyle=PAL.post;ctx.lineWidth=Math.max(1.5,sc*.15);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.fillStyle=PAL.post;ctx.fillRect(b[0]-sc*.5,b[1]-sc*.3,sc,sc*.5);
+  if(on){const g=ctx.createRadialGradient(b[0],b[1],0,b[0],b[1],sc*3);g.addColorStop(0,`rgba(${PAL.glow},${.85*LUZ.l})`);g.addColorStop(1,`rgba(${PAL.glow},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(b[0],b[1],sc*3,0,7);ctx.fill();{const f=P(x,y,0);halo(f[0],f[1],sc*5,.6);halo(b[0],b[1],sc*2.4,.9)}}}
 function label(id,x,y,z,t){
   // Etiqueta Art Deco: placa oscura con filete dorado y letra espaciada en mayúsculas.
   const o=OBI[id],on=S.sel===id;ctx.font=`700 ${Math.max(11,Math.min(13,sc*.7))}px "Josefin Sans",sans-serif`;if('letterSpacing' in ctx)ctx.letterSpacing='1px';
@@ -938,7 +959,8 @@ export function draw(t){
   if(!W||!H||!S)return;
   // La cámara se acerca suave a su destino (botones y teclado); al arrastrar o con la rueda va directo.
   const dt=Math.max(0,Math.min(100,t-lastT));lastT=Math.max(lastT,t);t0=t;watchFps(dt);
-  if(!RM.matches&&S.ph==='play'&&S.sp>0&&(!S.ciclo||S.fase==='run')&&!S.ev)walkT+=dt*[0,1,1.5,2][S.sp];const e=Math.min(1,dt/90);for(const k of['x','y','z'])cam[k]+=(camT[k]-cam[k])*e;
+  if(!RM.matches&&S.ph==='play'&&S.sp>0&&(!S.ciclo||S.fase==='run')&&!S.ev)walkT+=dt*[0,1,1.5,2][S.sp];
+  if(S.ph==='play'&&S.sp>0&&(!S.ciclo||S.fase==='run')&&!S.ev)LUZ.t+=dt;luzUpd();const e=Math.min(1,dt/90);for(const k of['x','y','z'])cam[k]+=(camT[k]-cam[k])*e;
   sc=sb*cam.z;
   if(!PAL||t-palT>1500){PAL=palette();palT=t}
   const p=PAL;HB={};LB=[];HP=[];TAPS=[];hl=S.sel;ANC.id=null;
@@ -1042,6 +1064,7 @@ export function draw(t){
   dust(t,items);
   if(S.arco&&S.arco.st==='guardado')items.push([16.6+3.1,arcoGuardado]);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+  luzDraw();
   // Clima: los días de lluvia la luz se vuelve gris y caen gotas; los días con mucha probabilidad de lluvia, solo se nubla.
   {const w=S.wx[Math.max(0,S.d-1)],on=S.ph!=='intro',rain=on&&w&&w.r,cloud=on&&w&&!w.r&&w.p>=.35;
     if(rain||cloud){ctx.fillStyle=p.tint;ctx.globalAlpha=rain?1:.5;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}

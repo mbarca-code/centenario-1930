@@ -85,12 +85,15 @@ function drop(t){const t0=ctx.currentTime+t,s=ctx.createBufferSource(),bq=ctx.cr
   s.buffer=noiseBuf;bq.type='bandpass';bq.Q.value=6;bq.frequency.value=1800+Math.random()*4200;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
   s.connect(bq);bq.connect(g);if(pn){pn.pan.value=Math.random()*1.8-.9;g.connect(pn);pn.connect(amb)}else g.connect(amb);s.start(t0,Math.random()*.9);s.stop(t0+d+.02)}
 // Un canto: a veces un pajarito cualquiera (gorjeos cortos), a veces un benteveo (tres notas: «bien-te-veo»).
+// Grillo: tres pulsos agudos y muy bajos, a un costado.
+let nextBug=0;
+function grillo(){const f=4000+Math.random()*700;for(let k=0;k<3;k++)tone(f,.045,{v:.018,t:k*.07,at:.003})}
 function bird(){
   chirp.pan=Math.random()*1.6-.8;const v=.05+Math.random()*.04;
   if(Math.random()<.3){chirp(1700,2300,.16,0,v);chirp(2400,2000,.14,.22,v);chirp(2100,1500,.3,.42,v)}
   else{const n=2+Math.floor(Math.random()*5),b=2600+Math.random()*1400;for(let i=0;i<n;i++)chirp(b*(1+Math.random()*.15),b*(1.25+Math.random()*.3),.05+Math.random()*.05,i*(.08+Math.random()*.06),v*.8)}
 }
-export function ambient(S){
+export function ambient(S,luz){
   if(!ctx||ctx.state!=='running')return;const now=ctx.currentTime;if(now-lastAmb<.25)return;lastAmb=now;
   if(!wind){wind=loopNoise('lowpass',380,.6);rain=loopNoise('bandpass',1300,.35);rainLo=loopNoise('lowpass',420,.5)}
   const on=S&&S.ph!=='intro'&&!pref.mute,w=on&&S.wx?S.wx[Math.max(0,S.d-1)]:null,wet=!!(w&&w.r),cloud=!!(w&&!w.r&&w.p>=.35);
@@ -106,7 +109,10 @@ export function ambient(S){
   rainLo.g.gain.setTargetAtTime(wet?.035+.07*ek:0,now,1.1);
   if(on&&wet){const n=Math.floor(Math.random()*(1+4*ek));for(let i=0;i<n;i++)drop(Math.random()*.25)}
   // Pájaros: solo sin lluvia, cada tantos segundos y menos con el día nublado.
-  if(on&&!wet&&now>=nextBird){bird();nextBird=now+(cloud?7:3)+Math.random()*(cloud?10:6)}
+  // De noche se callan los pájaros y aparecen los grillos.
+  const noche=luz?luz.noche:0;
+  if(on&&!wet&&noche<.5&&now>=nextBird){bird();nextBird=now+(cloud?7:3)+Math.random()*(cloud?10:6)}
+  if(on&&!wet&&noche>=.5&&now>=nextBug){grillo();nextBug=now+.7+Math.random()*1.6}
   if(wet)nextBird=Math.max(nextBird,now+4);
 }
 
