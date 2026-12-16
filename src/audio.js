@@ -67,7 +67,7 @@ export function sfx(id,arg){if(!ctx||pref.mute||!LIB[id])return;if(ctx.state==='
 /* ---------- ambiente ----------
    Viento, pájaros y lluvia, según el clima del día. Todo generado por código: sin archivos.
    ambient(S) se llama en cada cuadro desde el bucle; decide cada 250 ms. */
-let wind=null,rain=null,nextBird=0,lastAmb=0;
+let wind=null,rain=null,rainLo=null,rainK=.5,nextBird=0,lastAmb=0;
 function loopNoise(type,f,q){const s=ctx.createBufferSource(),bq=ctx.createBiquadFilter(),g=ctx.createGain();
   s.buffer=noiseBuf;s.loop=true;bq.type=type;bq.frequency.value=f;bq.Q.value=q;g.gain.value=0;s.connect(bq);bq.connect(g);g.connect(amb);s.start();return {s,bq,g}}
 function chirp(f0,f1,dur,t,v){const t0=ctx.currentTime+t,o=ctx.createOscillator(),g=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null;
@@ -75,6 +75,10 @@ function chirp(f0,f1,dur,t,v){const t0=ctx.currentTime+t,o=ctx.createOscillator(
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
   o.connect(g);if(pn){pn.pan.value=chirp.pan;g.connect(pn);pn.connect(amb)}else g.connect(amb);o.start(t0);o.stop(t0+dur+.02)}
 chirp.pan=0;
+// Una gota: un golpecito corto y agudo, a un costado al azar.
+function drop(t){const t0=ctx.currentTime+t,s=ctx.createBufferSource(),bq=ctx.createBiquadFilter(),g=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null,d=.012+Math.random()*.02,v=.008+Math.random()*.022;
+  s.buffer=noiseBuf;bq.type='bandpass';bq.Q.value=6;bq.frequency.value=1800+Math.random()*4200;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  s.connect(bq);bq.connect(g);if(pn){pn.pan.value=Math.random()*1.8-.9;g.connect(pn);pn.connect(amb)}else g.connect(amb);s.start(t0,Math.random()*.9);s.stop(t0+d+.02)}
 // Un canto: a veces un pajarito cualquiera (gorjeos cortos), a veces un benteveo (tres notas: «bien-te-veo»).
 function bird(){
   chirp.pan=Math.random()*1.6-.8;const v=.05+Math.random()*.04;
@@ -83,15 +87,19 @@ function bird(){
 }
 export function ambient(S){
   if(!ctx||ctx.state!=='running')return;const now=ctx.currentTime;if(now-lastAmb<.25)return;lastAmb=now;
-  if(!wind){wind=loopNoise('lowpass',380,.6);rain=loopNoise('bandpass',2600,.5)}
+  if(!wind){wind=loopNoise('lowpass',380,.6);rain=loopNoise('bandpass',1300,.35);rainLo=loopNoise('lowpass',420,.5)}
   const on=S&&S.ph!=='intro'&&!pref.mute,w=on&&S.wx?S.wx[Math.max(0,S.d-1)]:null,wet=!!(w&&w.r),cloud=!!(w&&!w.r&&w.p>=.35);
   amb.gain.setTargetAtTime(on?.9:0,now,.8);
   // Viento: sube y baja despacio; más fuerte con nubes o lluvia.
   const gust=.5+.5*Math.sin(now/7)*Math.sin(now/3.1);
   wind.g.gain.setTargetAtTime((wet?.22:cloud?.16:.09)*(.6+.4*gust),now,1.2);wind.bq.frequency.setTargetAtTime(300+gust*260,now,1.5);
-  // Lluvia: un rumor parejo con algunas gotas sueltas.
-  rain.g.gain.setTargetAtTime(wet?.32:0,now,2);
-  if(on&&wet&&Math.random()<.7)noise(.02+Math.random()*.03,{f:3000+Math.random()*3000,v:.03+Math.random()*.04,q:4});
+  // Lluvia: un rumor grave y suave cuya intensidad va y viene (como ráfagas de agua), más gotas sueltas
+  // que caen a los costados. Antes era ruido agudo y parejo: sonaba a televisor sin señal.
+  rainK=Math.max(.2,Math.min(1,rainK+(Math.random()-.5)*.3));
+  const ek=rainK*(.55+.45*Math.sin(now/4.3)*Math.sin(now/1.9+1));
+  rain.g.gain.setTargetAtTime(wet?.02+.08*ek:0,now,.8);rain.bq.frequency.setTargetAtTime(850+700*ek,now,.8);
+  rainLo.g.gain.setTargetAtTime(wet?.035+.07*ek:0,now,1.1);
+  if(on&&wet){const n=Math.floor(Math.random()*(1+4*ek));for(let i=0;i<n;i++)drop(Math.random()*.25)}
   // Pájaros: solo sin lluvia, cada tantos segundos y menos con el día nublado.
   if(on&&!wet&&now>=nextBird){bird();nextBird=now+(cloud?7:3)+Math.random()*(cloud?10:6)}
   if(wet)nextBird=Math.max(nextBird,now+4);
