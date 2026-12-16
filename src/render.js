@@ -557,6 +557,49 @@ function worker(x,y,z,k,t,o){
   if(o&&o.load==='s'){ctx.fillStyle=PAL.sack;ctx.fillRect(sx-u*1.2,sy-u*7.4+bob,u*2.4,u*1.2)}
   if(o&&o.load==='p'){ctx.fillStyle=PAL.wd;ctx.save();ctx.translate(sx,sy-u*5+bob);ctx.rotate(-dir*.35);ctx.fillRect(-u*4,-u*.35,u*8,u*.6);ctx.restore()}
 }
+/* ---------- Nubes: un anillo en el cielo alrededor del parque ----------
+   Con la cámara lejos rodean el área de la obra y tapan los bordes cuadrados de las chacras; al acercarse quedan
+   arriba y se desvanecen. Cada forma se dibuja una sola vez en una imagen y después solo se copia. Se pintan antes
+   de la capa de luz, así el atardecer y la noche las tiñen igual que al resto del mapa. Ambientación: valor de juego. */
+let CLS={},CLR=null,CSH=null;
+// Dos juegos de nubes: crema para los días buenos y gris para los de lluvia.
+const CLC={sol:['#c8b28c','#efe5d0','#fbf6ea'],gris:['#8d877c','#b7b1a6','#d3cec4']};
+function cloudSprites(k='sol'){if(CLS[k])return CLS[k];const L=CLS[k]=[],[c0,c1,c2]=CLC[k];
+  for(let v=0;v<5;v++){const w=320,h=150,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),B=[];
+    // Una nube: varias bolas apiladas sobre una base plana, como en las ilustraciones de la época.
+    const n=6+v%3;for(let i=0;i<n;i++){const f=i/(n-1),r=26+Math.sin(f*Math.PI)*30+hsh(v*9.1+i)*12;B.push([40+f*240+(hsh(v*3.3+i)-.5)*24,h-36-Math.sin(f*Math.PI)*28-hsh(v*5.7+i)*14,r])}
+    const blob=(dy,col)=>{x.fillStyle=col;x.beginPath();for(const[bx,by,r]of B){x.moveTo(bx+r,by+dy);x.arc(bx,by+dy,r,0,7)}x.fill()};
+    x.save();x.beginPath();x.rect(0,0,w,h-22);x.clip();
+    blob(0,c0);blob(-9,c1);x.globalAlpha=.55;x.fillStyle=c2;x.beginPath();for(const[bx,by,r]of B.slice(1,-1)){x.moveTo(bx-r*.25+r*.55,by-r*.35);x.arc(bx-r*.25,by-r*.35,r*.55,0,7)}x.fill();x.restore();
+    L.push(c)}return L}
+function cloudRing(){if(CLR)return CLR;CLR=[];const M=MAP.half;
+  // 52 nubes de siempre y 24 más, un poco más adentro, que solo aparecen cuando está nublado o llueve.
+  for(let k=0;k<76;k++){const ex=k>=52,sd=k%4,t=-M-16+hsh(k*1.71+.3)*(2*M+32),d=(ex?M-3:M+2)+hsh(k*2.93+.1)*(ex?10:18),[x,y]=sd===0?[t,-d]:sd===1?[d,t]:sd===2?[t,d]:[-d,t];
+    CLR.push({x,y,w:9+hsh(k*4.4)*8,v:k%5,ph:hsh(k*6.1)*6.283,ex})}
+  CLR.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return CLR}
+// Cuánto está nublado hoy: 1 si llueve, .5 si la probabilidad de lluvia es alta, 0 si no.
+function nublado(){if(S.ph==='intro')return 0;const w=S.wx[Math.max(0,S.d-1)];return w?w.r?1:w.p>=.35?.5:0:0}
+/* Nubes: un anillo en el cielo alrededor del parque. Se ven con la cámara lejos y se van al acercarla.
+   Se corren un poco más que el suelo al mover la cámara, porque están más arriba. La luz (atardecer, noche) las tiñe después. */
+function clouds(){const wet=nublado(),a=Math.max(0,Math.min(1,(1.15+.12*wet-cam.z)/.5));if(a<=.01)return;
+  const SS=cloudSprites('sol'),SG=wet>0?cloudSprites('gris'):null,T=LITE||RM.matches?0:t0/1000,
+    px=-(cam.x-HOME.x)*sc*.18,py=-(cam.y-HOME.y)*sc*.18;
+  for(const c of cloudRing()){if(c.ex&&wet<=0)continue;
+    const x=c.x+Math.sin(T*.03+c.ph)*2.5,y=c.y+Math.cos(T*.025+c.ph)*1.2,[gx,gy]=P(x,y,0),k=c.ex?1.15:1,w=c.w*sc*1.8*k,h=w*150/320,sx=gx+px,sy=gy+py;
+    if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;const al=a*.92*(c.ex?wet:1);
+    if(wet<1){ctx.globalAlpha=al*(1-wet);ctx.drawImage(SS[c.v],sx-w/2,sy-h*.75,w,h)}
+    if(SG){ctx.globalAlpha=al*wet;ctx.drawImage(SG[c.v],sx-w/2,sy-h*.75,w,h)}}
+  ctx.globalAlpha=1}
+/* Sombras de nubes: unas pocas manchas suaves que cruzan el mapa con el viento, a cualquier zoom.
+   No hay con lluvia (no hay sol directo), se apagan de noche y en el modo liviano o con reducir movimiento. */
+function cloudShadows(){if(LITE||RM.matches||S.ph!=='play')return;const k=(1-nublado())*(1-LUZ.n);if(k<=.05)return;
+  if(!CSH){CSH=document.createElement('canvas');CSH.width=CSH.height=128;const g=CSH.getContext('2d'),rg=g.createRadialGradient(64,64,0,64,64,64);
+    rg.addColorStop(0,'rgba(40,28,14,1)');rg.addColorStop(.55,'rgba(40,28,14,.7)');rg.addColorStop(1,'rgba(40,28,14,0)');g.fillStyle=rg;g.fillRect(0,0,128,128)}
+  const M=MAP.half,L=2*M+24,T=t0/1000;
+  for(let i=0;i<5;i++){const u=((T*.45+hsh(i*7.7)*L)%L)-M-12,cx=u,cy=-M+hsh(i*3.1+.5)*2*M+u*.35,r=9+hsh(i*5.3)*6;
+    for(let j=0;j<3;j++){const bx=cx+(hsh(i*9+j)-.5)*r*1.2,by=cy+(hsh(i*11+j)-.5)*r*.8,br=r*(.6+hsh(i*13+j)*.4),[sx,sy]=P(bx,by,0),w=br*2*sc*1.2,h=w*.5;
+      if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;ctx.globalAlpha=.2*k;ctx.drawImage(CSH,sx-w/2,sy-h/2,w,h)}}
+  ctx.globalAlpha=1}
 /* ---------- Encanto: cosas que reaccionan, festejos, curiosos y un perro ----------
    Todo es dibujo y sonido: no cambia la partida. Los toques se buscan en TAPS antes que las obras. */
 let TAPS=[];const REACTS=[];
@@ -1206,6 +1249,7 @@ function drawIn(t){
   dust(t,items);
   if(S.arco&&S.arco.st==='guardado')items.push([16.6+3.1,arcoGuardado]);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+  cloudShadows();clouds();
   luzDraw();
   // Clima: los días de lluvia la luz se vuelve gris y caen gotas; los días con mucha probabilidad de lluvia, solo se nubla.
   {const w=S.wx[Math.max(0,S.d-1)],on=S.ph!=='intro',rain=on&&w&&w.r,cloud=on&&w&&!w.r&&w.p>=.35;
