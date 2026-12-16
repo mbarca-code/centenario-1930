@@ -32,6 +32,9 @@ button:disabled{opacity:.42;cursor:not-allowed}
 /* Logo de Ceibal: versión monocromática (manual de marca, A.4), mínimo 100 px de ancho y margen libre alrededor. */
 .lceibal{display:block;width:112px;aspect-ratio:596/228;background:currentColor;-webkit-mask:url(assets/logo-ceibal.svg) center/contain no-repeat;mask:url(assets/logo-ceibal.svg) center/contain no-repeat;margin:10px 18px;flex:none}
 .top .lceibal{color:#fff;width:100px;margin:4px 4px 4px 6px}
+/* Entre 761 y 1040 px el título no entra junto a los botones: queda solo el logo 1930, como en el celular. */
+@media(max-width:1040px){.hd .brand{flex-shrink:0}.hd .brand>div{display:none}}
+@media(max-width:900px){.about>span{display:none}.about{padding:6px 10px}}
 @media(max-width:760px){:root{--barH:50px;--gap:8px}.hd{padding:0 10px}.l1930{height:30px}.hd .brand>div,.org>span,.about>span{display:none}.about{padding:6px 10px}}
 .app{position:fixed;inset:0}
 .stage{position:absolute;inset:0;background:light-dark(#d9c8a0,#1f1814)}

@@ -64,6 +64,7 @@ Ventajas: ritmo claro, menos ansiedad, momentos de reflexión integrados y un pu
   - **Cartel de la semana** (abajo a la izquierda, junto a «Empezar la semana»): los avisos de planificación.
 - **Íconos con nombre:** los controles de tiempo y de cámara son solo íconos; la caja, la oficina, Cuadernos, Acerca del juego y las pestañas de la oficina llevan ícono y una palabra. Al pasar el mouse (o al llegar con el teclado) aparece el nombre completo. Los íconos son de Font Awesome Free 6, la familia del banco de íconos de Ceibal.
 - **Dibujo pulido:** sombras con sol del noreste, textura de papel antiguo, pasto y tierra, hormigón con juntas y madera con tablas; escalones, baranda, ventanas y andamios en el estadio; cargadores, carretillas, polvo, humo de braseros y la bandera de Uruguay flameando; lluvia con charcos que se secan en dos días y, en el tema oscuro, faroles y ventanas encendidas. Si la computadora va lenta, el juego apaga solo los adornos (modo liviano; también con `?liviano` en la dirección).
+- **El terreno:** el campo queda por debajo del nivel de la calle (se hunde con la excavación, con talud y después muro); el suelo baja hacia la tribuna América, sugerido con sombra y curvas de nivel, y esa tribuna se apoya en un zócalo de hormigón con una cuña en su extremo. Es una pendiente sugerida, no un terreno 3D.
 - **El avance se ve en el piso:** la excavación crece como un abanico alrededor del óvalo, con el frente de trabajo marcado, estacas en lo que falta y montículos de tierra que se retiran al final; los cimientos se cuelan por tramos, con el hormigón fresco más oscuro y el encofrado en el frente; el césped crece en manchones que se van uniendo. Así el porcentaje de cada obra también se lee en el mapa.
 - **Avisos sin leer todo:** un «!» dorado sobre la oficina (en el mapa y en su botón) cuando hay cuadrillas sin obra; sobre la barraca cuando un material se acaba en menos de 3 días sin pedido en camino; y sobre la caja cuando la plata baja de $ 15.000 o no alcanza para los jornales de la semana.
 - **Ventanas flotantes, una por vez:** se cierran con la cruz, con Escape o tocando de nuevo su botón. Con una ventana abierta, los botones de la cámara se corren a su izquierda.
@@ -84,7 +85,6 @@ El juego es también una pata transmedia de la saga de libros *1930* (Desafío P
 
 ### Otras ideas pendientes
 - Revisar con partidas reales qué preguntas del parte salen más: con los bots, la de cuadrillas ociosas sale en más de la mitad de las semanas.
-- Dibujar la pendiente del terreno hacia la tribuna América (hoy las tribunas están sobre suelo plano).
 - Manipulación directa: arrastrar cuadrillas sobre el estadio.
 - **Sonido:** botón de silencio, volumen y tecla M; se suspende con la pestaña oculta. Cuatro capas:
   - **Interfaz**, generada por código: botones, ventanas, monedas, campana de la semana, imprevistos, cartas de Erre, parte y final.

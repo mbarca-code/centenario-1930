@@ -194,6 +194,17 @@ const FACH=3;
 const LAMPS=[[-12.8,-15.7],[12.8,-15.7],[-12.8,15.7],[12.8,15.7]];
 const FOOT=Array.from({length:36},(_,i)=>ovp(i*10*D2R,OV.dep+.9));
 // Prisma de base cualquiera (cuatro puntos): dibuja las caras que miran a la cámara y la tapa.
+// Zócalo de la América: del lado de afuera el terreno baja (HISTORIA: pendiente hacia la América), así que la tribuna muestra un basamento más alto.
+const PLINTH_H=1.2;
+function plinth(sg,pr,c){const n=ST.ame.n,dep=OV.dep,zf=-PLINTH_H*Math.min(1,pr*4),d0=sg.j*dep/3,d1=(sg.j+1)*dep/3,zd=d=>zf*d/dep,q=sg.q;
+  let ar=0;for(let k=0;k<4;k++){const a=q[k],b=q[(k+1)%4];ar+=a[0]*b[1]-b[0]*a[1]}const sgn=ar>0?1:-1;
+  const col=mix(c.r,'#000000',.3),edge=mix(c.r,'#000000',.45);
+  const face=(k,za,zb)=>{const a=q[k],b=q[(k+1)%4],nx=(b[1]-a[1])*sgn,ny=-(b[0]-a[0])*sgn;if(nx+ny<=0)return;
+    const f=[P(a[0],a[1],0),P(b[0],b[1],0),P(b[0],b[1],zb),P(a[0],a[1],za)];poly(f,col,edge,.8);HP.push(['ame',f])};
+  if(sg.j===2)face(2,zf,zf);
+  if(sg.i===0)face(3,zd(d1),zd(d0));
+  if(sg.i===n-1)face(1,zd(d0),zd(d1));
+}
 function prism(q,z0,z1,c,id){
   let ar=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1,pts=[],vis=[];
   for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],nx=(b[1]-a[1])*sg,ny=-(b[0]-a[0])*sg;if(nx+ny<=0)continue;
@@ -225,6 +236,43 @@ function mounds(p,tp){
 }
 /* El césped del campo (solo dibujo): después de sembrar aparecen manchones verdes que crecen y se
    van uniendo hasta cubrir la cancha. Lugares y tamaños fijos (azar aparte del de la partida). */
+/* El campo hundido (solo dibujo): el campo quedó por debajo del nivel de la calle (FIFA). Al excavar,
+   el interior del óvalo baja de a poco y en el borde de enfrente se ve el talud de tierra; cuando los
+   cimientos están colados, ese talud pasa a ser el muro de hormigón que baja hasta la cancha.
+   Truco del dibujo: lo de adentro se pinta corrido hacia abajo y recortado por el borde del óvalo,
+   así queda a la vista solo la pared del lado de enfrente. La profundidad es valor de juego. */
+const BOWL_H=.9,INNER=Array.from({length:72},(_,i)=>ovp(i*5*D2R,-.15));
+let bowlD=0,bowlTp=0;
+const inBowl=(x,y)=>Math.abs(x/(OV.a-.15))**3+Math.abs(y/(OV.b-.15))**3<1;
+// Altura del suelo en un punto: negativa dentro de la parte ya excavada del óvalo.
+function gz(x,y){if(bowlD<=0||!inBowl(x,y))return 0;if(bowlTp<1&&digRel(x,y)>bowlTp*TAU)return 0;return -bowlD}
+function clipPts(pts){ctx.beginPath();pts.forEach(([x,y],i)=>{const q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.clip()}
+// Abre el pozo: pinta la pared y deja el lienzo corrido a la profundidad del piso. Cerrar con ctx.restore().
+function bowlOpen(p,sector){
+  ctx.save();clipPts(INNER);if(sector)clipPts(sector);
+  const wall=S.done.cim>=OBI.cim.q-1e-6?mix(p.cr,'#000000',.18):mix(p.dig,p.soD,.65);
+  poly(INNER.map(([x,y])=>P(x,y,0)),wall);ay+=bowlD*sc;
+}
+// Lo pintado entre bowlOpen y bowlClose usa P() corrido, así los toques también caen en su lugar.
+function bowlClose(){ay-=bowlD*sc;ctx.restore()}
+function bowl(p,tp){
+  if(tp>=1){bowlOpen(p,null);poly(INNER.map(([x,y])=>P(x,y,0)),p.dig);tex(INNER,'s',1);bowlClose();return}
+  const D=digPts(tp);bowlOpen(p,D);poly(INNER.map(([x,y])=>P(x,y,0)),p.dig);tex(INNER,'s',1);
+  const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.3),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));poly(fr.map(([x,y])=>P(x,y,0)),mix(p.dig,p.soD,.55));
+  bowlClose();
+}
+/* La pendiente (solo dibujo): el terreno bajaba hacia el lado de la tribuna América (ESPN, citando a
+   Luis Prats). Se sugiere con un oscurecido suave hacia ese lado (+x) y curvas de nivel, como en un plano.
+   No cambia la altura de nada: levantar el terreno en 3D obligaría a rehacer el suelo, los toques y la cámara. */
+function slope(p){
+  const a=P(-4,0,0),b=P(30,0,0),g=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+  g.addColorStop(0,'rgba(40,24,8,0)');g.addColorStop(.45,'rgba(40,24,8,.08)');g.addColorStop(1,'rgba(40,24,8,.17)');
+  poly([[-90,-90],[90,-90],[90,90],[-90,90]].map(([x,y])=>P(x,y,0)),g);
+  ctx.save();ctx.strokeStyle=p.dark?mix(p.gr,'#ffffff',.3):mix(p.dig,'#000000',.45);ctx.lineWidth=Math.max(1.2,sc*.07);ctx.lineCap='round';
+  for(let x0=-27;x0<=33;x0+=5){ctx.globalAlpha=.26+.2*Math.max(0,x0)/33;ctx.beginPath();
+    for(let i=0;i<=48;i++){const y=-34+i*68/48,x=x0+.9*Math.sin(y/5.5+x0*.7)+.5*Math.sin(y/2.3+x0),q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke()}
+  ctx.restore();
+}
 let TURF=null;
 function turf(F,p,gp){
   TURF||=Array.from({length:46},(_,k)=>({x:-6+hsh(k*2.3+.5)*12,y:-8.4+hsh(k*6.1+.2)*16.8,t:hsh(k*3.7+.9)*.7,r:1.6+hsh(k*8.3)*1.4,a:hsh(k*4.1)*TAU}));
@@ -361,7 +409,7 @@ function puddles(p,tp){
   for(const c of PUD){if(c.dig&&(tp<.3||(tp<1&&digRel(c.x,c.y)>tp*TAU)))continue;
     // Sobre el hormigón ya colado no se forman charcos.
     if(c.dig&&c.dd>-.6&&c.dd<OV.dep+.6&&((c.th-DIG0)%TAU+TAU)%TAU<cp*TAU)continue;if(!onS(c.x,c.y))continue;const k=c.dig?wet*Math.min(1,tp):wet,rx=c.rx*(.5+.5*k),ry=c.ry*(.5+.5*k),ca=Math.cos(c.a),sa=Math.sin(c.a);
-    const pts=Array.from({length:12},(_,i)=>{const t=i/12*6.283,ex=Math.cos(t)*rx,ey=Math.sin(t)*ry;return P(c.x+ex*ca-ey*sa,c.y+ex*sa+ey*ca,0)});
+    const pts=Array.from({length:12},(_,i)=>{const t=i/12*6.283,ex=Math.cos(t)*rx,ey=Math.sin(t)*ry;return P(c.x+ex*ca-ey*sa,c.y+ex*sa+ey*ca,c.dig?gz(c.x,c.y):0)});
     ctx.globalAlpha=.65*k;poly(pts,p.wa);ctx.globalAlpha=.35*k;poly(pts.slice(1,5),null,p.wet,1);ctx.globalAlpha=1}
 }
 function fields(p){
@@ -394,6 +442,7 @@ const onS=(x,y)=>{const[a,b]=P(x,y,0),m=sc*5;return a>-m&&a<W+m&&b>-m*.3&&b<H+m*
 // Ropa de trabajo de época: camisas de lienzo crudo, gris y marrón; pantalón oscuro y gorra.
 const shirt=['#e6dcc6','#6b6e74','#7a5a3a','#c4b394','#55604c'];
 function worker(x,y,z,k,t,o){
+  if(z<=0)z+=gz(x,y);
   const bob=RM.matches||t==null?0:Math.sin(t/180+k*1.7)*sc*.06;const [sx,sy]=P(x,y,z);const u=Math.max(1.6,sc*.13);
   // Al caminar, las piernas se alternan; dir es hacia qué lado de la pantalla va (1 derecha, -1 izquierda).
   const st=o&&o.st!=null?Math.sin(o.st)*u*.6:0,dir=o&&o.dir||1;
@@ -452,7 +501,7 @@ function carriers(id,t,out){
 function dust(t,out){
   if(RM.matches||LITE)return;const ids=['tierra','cim'].filter(id=>S.a[id]&&/^Trabajando/.test(S.stat[id]||'')&&!(S.ciclo&&S.fase!=='run'));if(!ids.length)return;
   for(let k=0;k<8;k++){const id=ids[k%ids.length],a=hsh(k*5.3)*6.283,[x,y]=id==='tierra'?ovp(a,-3+hsh(k*2.1)*5):ovp(a,OV.dep*hsh(k*1.7));
-    out.push([x+y+.2,()=>{const ph=(t/2400+hsh(k*9.1))%1,[sx,sy]=P(x+ph*.8,y-ph*.8,ph*2.2),r=sc*(.35+ph*.9);ctx.fillStyle=`rgba(${PAL.dust},${(1-ph)*.5})`;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}])}
+    out.push([x+y+.2,()=>{const ph=(t/2400+hsh(k*9.1))%1,[sx,sy]=P(x+ph*.8,y-ph*.8,ph*2.2+gz(x,y)),r=sc*(.35+ph*.9);ctx.fillStyle=`rgba(${PAL.dust},${(1-ph)*.5})`;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}])}
 }
 // Árbol común (copa redonda) o eucalipto (v=1: tronco alto y copa alargada). k es el tamaño.
 function tree(x,y,k=1,v=0){if(!onS(x,y))return;const [sx,sy]=P(x,y,0),u=sc*k,r=u*1.1,th=v?2.4:1.4,cy=sy-u*(v?3.1:2);ctx.fillStyle=PAL.tk;ctx.fillRect(sx-u*.12,sy-u*th,u*.24,u*th);ctx.fillStyle=PAL.tr;ctx.beginPath();if(v)ctx.ellipse(sx,cy,r*.7,r*1.3,0,0,7);else ctx.arc(sx,cy,r,0,7);ctx.fill();ctx.fillStyle=PAL.tr2;ctx.beginPath();ctx.arc(sx-r*.3,cy-u*(v?.5:.3),r*.55,0,7);ctx.fill()}
@@ -697,13 +746,14 @@ export function draw(t){
   ctx.strokeStyle=p.pa;ctx.lineWidth=Math.max(1.5,sc*.85);ctx.beginPath();LOOP.forEach(([x,y],i)=>{const q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke();
   const ell=(a,b)=>Array.from({length:32},(_,i)=>{const t=i/32*6.283;return P(TRK.x+Math.cos(t)*a,TRK.y+Math.sin(t)*b,0)});
   poly(ell(TRK.a,TRK.b),p.trk);poly(ell(TRK.a-.8,TRK.b-.8),p.pk);
-  sq(17,p.gr);tex(sqP(17),'g');hl=S.sel;
-  const tp=S.done.tierra/OBI.tierra.q;
+  sq(17,p.gr);tex(sqP(17),'g');slope(p);hl=S.sel;
+  const tp=S.done.tierra/OBI.tierra.q;bowlTp=tp;bowlD=BOWL_H*Math.min(1,tp*1.25);
   {const F=FOOT.map(([x,y])=>P(x,y,0));HP.push(['tierra',F]);grow('tierra',F);
    if(tp>0){const D=digPts(tp);flat(D,p.dig,null);tex(D,'s',1);
     if(tp<1){// Frente de trabajo: tierra recién removida, más oscura, y el borde del corte.
      const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.3),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));flat(fr,mix(p.dig,p.soD,.55),null);
-     const e=ovp(a1,OV.dep+.9),c0=P(0,0,0),c1=P(e[0],e[1],0);ctx.strokeStyle=mix(p.dig,'#000000',.35);ctx.lineWidth=Math.max(1.5,sc*.18);ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.stroke()}}
+     const e=ovp(a1,OV.dep+.9),c0=P(0,0,0),c1=P(e[0],e[1],0);ctx.strokeStyle=mix(p.dig,'#000000',.35);ctx.lineWidth=Math.max(1.5,sc*.18);ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.stroke()}
+    bowl(p,tp)}
    if(tp<1){// El replanteo: el contorno de lo que falta excavar, marcado con estacas y cordel.
      ctx.save();ctx.setLineDash([Math.max(3,sc*.5),Math.max(3,sc*.4)]);ctx.strokeStyle=mix(p.dig,'#000000',.25);ctx.globalAlpha=.75;ctx.lineWidth=Math.max(1,sc*.07);ctx.beginPath();F.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
    mounds(p,tp)}
@@ -728,7 +778,7 @@ export function draw(t){
       ctx.strokeStyle=mix(p.scaf,'#000000',.3);ctx.lineWidth=Math.max(1,sc*.06);const lo=ring(a1-w,a1,6).slice(0,7);
       for(const h of [.3,.5]){ctx.beginPath();lo.forEach((q,i)=>{const y=q[1]-(h-.25)*sc;i?ctx.lineTo(q[0],y):ctx.moveTo(q[0],y)});ctx.stroke()}}
     grow('cim',O);HP.push(['cim',O])}
-  if(tp>=1){
+  if(tp>=1){ctx.save();clipPts(INNER);ay+=bowlD*sc;
     const dp=S.done.campo/OBI.campo.q,gp=S.grow/GROW;
     const F=[[-6.3,-8.7],[6.3,-8.7],[6.3,8.7],[-6.3,8.7]];
     flat(F,gp>=1?p.fg:p.fd,'campo');tex(F,gp>=1?'g':'s',gp>=1?.5:1);
@@ -739,7 +789,7 @@ export function draw(t){
       L([[-5.8,-8.2],[5.8,-8.2],[5.8,8.2],[-5.8,8.2],[-5.8,-8.2]]);L([[-5.8,0],[5.8,0]]);L(Array.from({length:25},(_,i)=>[Math.cos(i/24*6.283)*1.6,Math.sin(i/24*6.283)*1.6]));
       L([[-3,-8.2],[-3,-5.8],[3,-5.8],[3,-8.2]]);L([[-3,8.2],[-3,5.8],[3,5.8],[3,8.2]])}
     if(S.sel==='campo')poly(F.map(([x,y])=>P(x,y,0)),null,p.sel,2);
-  }
+  bowlClose()}
   puddles(p,tp);shadows(p);
   const conc={t:p.ct,l:p.cl,r:p.cr,k:'c'},wood={t:p.wd,l:p.cl,r:p.cr,k:'w'};
   const items=[];
@@ -760,7 +810,7 @@ export function draw(t){
   items.push([-12.75,()=>tower(p,conc,wood)],[-9.6,()=>prow(p,conc,wood,t)]);
   // Tribunas: cada tramo es un elemento con su profundidad; lo que falta construir se ve como contorno punteado.
   for(const id in SEG){const pr=S.done[id]/OBI[id].q,c=pr>=1?conc:wood;
-    for(const sg of SEG[id])items.push([sg.key,()=>{if(pr>0){const vis=prism(sg.q,0,sg.h*pr,c,id);standDetail(sg,sg.i,pr,c,vis)}else{const g=sg.q.map(([x,y])=>P(x,y,0)),u=sg.q.map(([x,y])=>P(x,y,sg.h));grow(id,[...g,...u]);HP.push([id,g],[id,u])}}]);
+    for(const sg of SEG[id])items.push([sg.key,()=>{if(pr>0){if(id==='ame')plinth(sg,pr,conc);const vis=prism(sg.q,0,sg.h*pr,c,id);standDetail(sg,sg.i,pr,c,vis)}else{const g=sg.q.map(([x,y])=>P(x,y,0)),u=sg.q.map(([x,y])=>P(x,y,sg.h));grow(id,[...g,...u]);HP.push([id,g],[id,u])}}]);
     if(pr<1)for(const g of GH[id])items.push([g.key,()=>{ctx.save();ctx.setLineDash([4,4]);poly(g.ring.map(([x,y])=>P(x,y,g.h)),null,PAL.gh);ctx.restore()}])}
   // Accesos: la fachada de cada esquina, con su portón; en el hueco de adentro pasan camiones y ambulancias.
   {const pr=S.done.acc/OBI.acc.q,c=pr>=1?conc:wood,gate=p.post;
