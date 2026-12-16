@@ -573,20 +573,21 @@ function cloudSprites(k='sol'){if(CLS[k])return CLS[k];const L=CLS[k]=[],[c0,c1,
     blob(0,c0);blob(-9,c1);x.globalAlpha=.55;x.fillStyle=c2;x.beginPath();for(const[bx,by,r]of B.slice(1,-1)){x.moveTo(bx-r*.25+r*.55,by-r*.35);x.arc(bx-r*.25,by-r*.35,r*.55,0,7)}x.fill();x.restore();
     L.push(c)}return L}
 function cloudRing(){if(CLR)return CLR;CLR=[];const M=MAP.half;
-  // 52 nubes de siempre y 24 más, un poco más adentro, que solo aparecen cuando está nublado o llueve.
-  for(let k=0;k<76;k++){const ex=k>=52,sd=k%4,t=-M-16+hsh(k*1.71+.3)*(2*M+32),d=(ex?M-3:M+2)+hsh(k*2.93+.1)*(ex?10:18),[x,y]=sd===0?[t,-d]:sd===1?[d,t]:sd===2?[t,d]:[-d,t];
-    CLR.push({x,y,w:9+hsh(k*4.4)*8,v:k%5,ph:hsh(k*6.1)*6.283,ex})}
+  // 16 nubes de siempre y 6 más que solo aparecen cuando está nublado o llueve. Todas lejos, fuera del área navegable.
+  for(let k=0;k<22;k++){const ex=k>=16,sd=k%4,t=-M-20+(((ex?k-16:k)>>2)+hsh(k*1.71+.3))/(ex?2:4)*(2*M+40),d=(ex?M+10:M+14)+hsh(k*2.93+.1)*(ex?8:16),[x,y]=sd===0?[t,-d]:sd===1?[d,t]:sd===2?[t,d]:[-d,t];
+    CLR.push({x,y,w:10+hsh(k*4.4)*8,v:k%5,ph:hsh(k*6.1)*6.283,ex})}
   CLR.sort((a,b)=>(a.x+a.y)-(b.x+b.y));return CLR}
 // Cuánto está nublado hoy: 1 si llueve, .5 si la probabilidad de lluvia es alta, 0 si no.
 function nublado(){if(S.ph==='intro')return 0;const w=S.wx[Math.max(0,S.d-1)];return w?w.r?1:w.p>=.35?.5:0:0}
 /* Nubes: un anillo en el cielo alrededor del parque. Se ven con la cámara lejos y se van al acercarla.
    Se corren un poco más que el suelo al mover la cámara, porque están más arriba. La luz (atardecer, noche) las tiñe después. */
 function clouds(){const wet=nublado(),a=Math.max(0,Math.min(1,(1.15+.12*wet-cam.z)/.5));if(a<=.01)return;
+  // Capa alta: al mover la cámara se corren un 45 % más que el suelo, y al acercarla crecen y se abren más rápido (g).
   const SS=cloudSprites('sol'),SG=wet>0?cloudSprites('gris'):null,T=LITE||RM.matches?0:t0/1000,
-    px=-(cam.x-HOME.x)*sc*.18,py=-(cam.y-HOME.y)*sc*.18;
+    px=-(cam.x-HOME.x)*sc*.45,py=-(cam.y-HOME.y)*sc*.45,g=Math.pow(cam.z/MAP.zMin,.35);
   for(const c of cloudRing()){if(c.ex&&wet<=0)continue;
-    const x=c.x+Math.sin(T*.03+c.ph)*2.5,y=c.y+Math.cos(T*.025+c.ph)*1.2,[gx,gy]=P(x,y,0),k=c.ex?1.15:1,w=c.w*sc*1.8*k,h=w*150/320,sx=gx+px,sy=gy+py;
-    if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;const al=a*.92*(c.ex?wet:1);
+    const x=c.x+Math.sin(T*.03+c.ph)*2.5,y=c.y+Math.cos(T*.025+c.ph)*1.2,[gx,gy]=P(x,y,0),k=c.ex?1.15:1,w=c.w*sc*1.8*k*g,h=w*150/320,sx=ax+(gx+px-ax)*g,sy=ay+(gy+py-ay)*g;
+    if(sx<-w||sx>W+w||sy<-h||sy>H+h)continue;const al=a*.55*(c.ex?wet:1);
     if(wet<1){ctx.globalAlpha=al*(1-wet);ctx.drawImage(SS[c.v],sx-w/2,sy-h*.75,w,h)}
     if(SG){ctx.globalAlpha=al*wet;ctx.drawImage(SG[c.v],sx-w/2,sy-h*.75,w,h)}}
   ctx.globalAlpha=1}
