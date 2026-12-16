@@ -63,6 +63,7 @@ const LIB={
   bocina(){[0,.24].forEach(t=>{tone(392,.17,{type:'square',v:.045,t});tone(311,.17,{type:'square',v:.035,t})})}, // bocina de camión: dos toques
   relincho(){for(let i=0;i<7;i++)tone(1150-i*70+(i%2?170:0),.11,{type:'sawtooth',v:.028,t:i*.075});noise(.3,{f:900,v:.03,t:.52})}, // relincho y resoplido
   hola(){tone(1500,.16,{v:.06,to:2100});tone(2100,.22,{v:.06,t:.2,to:1400})},          // silbido de saludo
+  mugido(){tone(150,1.05,{type:'sawtooth',v:.035,to:108,at:.08});tone(300,.95,{type:'triangle',v:.03,to:214,at:.08});noise(.5,{f:400,v:.015,t:.1})}, // mugido grave
   ladrido(){[0,.2].forEach(t=>{tone(520,.09,{type:'sawtooth',v:.07,t,to:330});noise(.07,{f:900,v:.05,t,q:1})})}, // dos ladridos
   festejo(){[523,659,784,1047].forEach((f,i)=>tone(f,i===3?1.1:.35,{type:'triangle',v:.1,t:i*.13}));for(let i=0;i<46;i++){const t=.15+Math.random()*1.7;noise(.035,{f:1400+Math.random()*1800,v:.02+Math.random()*.03,t,q:1.4})}}, // fanfarria y aplauso
   fin(g){const up=[523,659,784,1047],dn=[784,659,587,523],s=g==='C'?dn:up;s.forEach((f,i)=>tone(f,i===3?1.4:.5,{type:'triangle',v:.13,t:i*.16}))},
