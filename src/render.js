@@ -1,6 +1,7 @@
 // Dibujo isométrico en canvas 2D. Solo lee el estado; no lo modifica.
 import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,FOTOS} from './config.js';
 import {S,vis,pct,isDone,depsOk} from './sim.js';
+import {sfx} from './audio.js';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let onPick=()=>{};
 export function setPick(f){onPick=f}
@@ -225,14 +226,32 @@ function digPts(tp){if(tp>=1)return FOOT;const n=Math.max(2,Math.ceil(72*tp)),pt
 // Ángulo del óvalo que corresponde a un punto del terreno (la inversa aproximada de ovp).
 const ovAng=(x,y)=>Math.atan2(Math.sign(y)*Math.abs(y/OV.b)**1.5,Math.sign(x)*Math.abs(x/OV.a)**1.5);
 const digRel=(x,y)=>((ovAng(x,y)-DIG0)%TAU+TAU)%TAU;
+// Montón de tierra o arena con volumen: la silueta del cono, con el lado iluminado a la izquierda (el sol viene del noreste)
+// y el de la derecha en sombra, más la sombra que proyecta sobre el suelo.
+function heap(x,y,r,h,c,ry=1){if(r<=.05||h<=.02)return;
+  // Montón redondeado: anillos que se achican al subir (perfil de domo, no de cono).
+  const RG=[[1,0],[.86,.42],[.6,.78],[.3,.96]],N=18,ring=(f,z,a)=>P(x+Math.cos(a)*r*f,y+Math.sin(a)*r*f*ry,z*h);
+  const sh=P(x+h*.5,y+h*.18,0);ctx.fillStyle='rgba(30,18,6,.16)';ctx.beginPath();ctx.ellipse(sh[0],sh[1],r*sc*1.05,r*sc*.55,0,0,TAU);ctx.fill();
+  const pts=[];for(const[f,z]of RG)for(let k=0;k<N;k++)pts.push(ring(f,z,k/N*TAU));pts.push(P(x,y,h));
+  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  poly([...lo.slice(0,-1),...up.slice(0,-1)],c);
+  // Lado en sombra (a la derecha, con el sol del noreste): un gajo del domo.
+  const a0=-70*D2R,a1=60*D2R,sd=[];for(let k=0;k<=8;k++)sd.push(ring(1,0,a0+(a1-a0)*k/8));
+  for(let g=1;g<RG.length;g++)sd.push(ring(RG[g][0],RG[g][1],a1-(a1-a0)*.15*g));
+  sd.push(P(x,y,h));for(let g=RG.length-1;g>=1;g--)sd.push(ring(RG[g][0],RG[g][1],a0+(a1-a0)*.45+(a1-a0)*.1*g));
+  ctx.globalAlpha=.55;poly(sd,mix(c,'#000000',.3));ctx.globalAlpha=1;
+  // Brillo suave arriba a la izquierda y terrones sueltos.
+  const hl=ring(.35,.8,200*D2R);ctx.fillStyle=mix(c,'#ffffff',.22);ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(hl[0],hl[1],r*sc*.32,r*sc*.14,0,0,TAU);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle=mix(c,'#000000',.35);for(let k=0;k<5;k++){const a=hsh(x*3.1+y*1.7+k)*TAU,f=.35+hsh(x+k*2.3)*.55,q=ring(f,(1-f)*.9,a);ctx.fillRect(q[0]-1,q[1]-1,2.2,1.6)}
+  // Pie del montón.
+  const fr=[];for(let k=0;k<=12;k++)fr.push(ring(1,0,-45*D2R+k/12*180*D2R));ctx.strokeStyle=mix(c,'#000000',.3);ctx.lineWidth=1;ctx.beginPath();fr.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}
 let MOUNDS=null;
 function mounds(p,tp){
   if(tp<=0||tp>=1)return;MOUNDS||=Array.from({length:18},(_,k)=>{const rel=(k*20+8+hsh(k*1.7)*8)*D2R,[x,y]=ovp(DIG0+rel,OV.dep+2.1+hsh(k*3.3)*1.2);return {x,y,rel,r:1+hsh(k*5.7)*.6,h:.8+hsh(k*2.9)*.5}});
-  const out=tp>.85?(1-tp)/.15:1,col=mix(p.dig,p.soD,.45),top=mix(p.dig,'#ffffff',.1);
-  for(const m of MOUNDS){const g=Math.min(1,(tp*TAU-m.rel)/.6)*out;if(g<=0||!onS(m.x,m.y))continue;
-    const r=m.r*(.5+.5*g),base=[];for(let k=0;k<14;k++){const a=k/14*TAU;base.push(P(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r*.8,0))}
-    let lo=base[0],hi=base[0];for(const q of base){if(q[0]<lo[0])lo=q;if(q[0]>hi[0])hi=q}const t=P(m.x,m.y,m.h*g);
-    poly(base,col);ctx.beginPath();ctx.moveTo(lo[0],lo[1]);ctx.quadraticCurveTo(t[0],t[1]-(t[1]-Math.min(lo[1],hi[1]))*.9,hi[0],hi[1]);ctx.closePath();ctx.fillStyle=top;ctx.fill()}
+  const out=tp>.85?(1-tp)/.15:1,col=mix(p.dig,'#ffffff',.06);
+  for(const m of MOUNDS){const g=Math.min(1,(tp*TAU-m.rel)/.6)*out;if(g<=0||!onS(m.x,m.y))continue;heap(m.x,m.y,m.r*(.55+.45*g)*1.1,(m.h+.6)*g,col,.85)}
 }
 /* El césped del campo (solo dibujo): después de sembrar aparecen manchones verdes que crecen y se
    van uniendo hasta cubrir la cancha. Lugares y tamaños fijos (azar aparte del de la partida). */
@@ -250,15 +269,21 @@ function clipPts(pts){ctx.beginPath();pts.forEach(([x,y],i)=>{const q=P(x,y,0);i
 // Abre el pozo: pinta la pared y deja el lienzo corrido a la profundidad del piso. Cerrar con ctx.restore().
 function bowlOpen(p,sector){
   ctx.save();clipPts(INNER);if(sector)clipPts(sector);
-  const wall=S.done.cim>=OBI.cim.q-1e-6?mix(p.cr,'#000000',.18):mix(p.dig,p.soD,.65);
-  poly(INNER.map(([x,y])=>P(x,y,0)),wall);ay+=bowlD*sc;
+  if(S.done.cim>=OBI.cim.q-1e-6)poly(INNER.map(([x,y])=>P(x,y,0)),mix(p.cr,'#000000',.18));
+  else{// Capas en la pared: tierra negra arriba, tierra parda y, abajo, la arcilla más clara.
+    poly(INNER.map(([x,y])=>P(x,y,0)),mix(p.soD,'#000000',.18));poly(INNER.map(([x,y])=>P(x,y,-bowlD*.22)),mix(p.dig,p.soD,.55));poly(INNER.map(([x,y])=>P(x,y,-bowlD*.58)),mix(p.dig,'#b9803f',.4))}
+  ay+=bowlD*sc;
 }
 // Lo pintado entre bowlOpen y bowlClose usa P() corrido, así los toques también caen en su lugar.
 function bowlClose(){ay-=bowlD*sc;ctx.restore()}
+// Rampa de tierra apisonada por el hueco de la esquina: baja hasta el piso del pozo, con huellas de ruedas.
+function ramp(p){const w=.075,o0=ovp(GATE-w,OV.dep+1.2),o1=ovp(GATE+w,OV.dep+1.2),m=ovp(GATE,-.4),i0=ovp(GATE-w*1.4,-.4),i1=ovp(GATE+w*1.4,-.4),z=gz(m[0],m[1]);
+  const q=[P(o0[0],o0[1],0),P(o1[0],o1[1],0),P(i1[0],i1[1],z),P(i0[0],i0[1],z)],c=p.rd;poly(q,c,mix(p.dig,'#000000',.35),Math.max(1,sc*.08));
+  ctx.strokeStyle=mix(c,'#000000',.22);ctx.lineWidth=Math.max(1,sc*.07);for(const f of[.3,.7]){const a=P(o0[0]+(o1[0]-o0[0])*f,o0[1]+(o1[1]-o0[1])*f,0),b=P(i0[0]+(i1[0]-i0[0])*f,i0[1]+(i1[1]-i0[1])*f,z);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
 function bowl(p,tp){
   if(tp>=1){bowlOpen(p,null);poly(INNER.map(([x,y])=>P(x,y,0)),p.dig);tex(INNER,'s',1);bowlClose();return}
   const D=digPts(tp);bowlOpen(p,D);poly(INNER.map(([x,y])=>P(x,y,0)),p.dig);tex(INNER,'s',1);
-  const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.3),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));poly(fr.map(([x,y])=>P(x,y,0)),mix(p.dig,p.soD,.55));
+  const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.1),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));poly(fr.map(([x,y])=>P(x,y,0)),mix(p.dig,p.soD,.4));
   bowlClose();
 }
 /* La pendiente (solo dibujo): el terreno bajaba hacia el lado de la tribuna América (ESPN, citando a
@@ -305,13 +330,22 @@ const ROADS=[
   [1.1,'pa',[['M',RR-2,RR],['Q',28,27,MH,30]]],
   [1.1,'pa',[['M',RR,-12],['Q',27,-14,MH,-21]]]
 ];
+// Accesos de servicio (valor de juego), aparte de ROADS para no cambiar dónde se plantan los árboles:
+// el ramal de la barraca hacia el camino de la ciudad y el desvío con parada que pasa por fuera de la Oficina de obra.
+const RD2=[
+  [1.3,'rd',[['M',8.4,-28.5],['L',8.4,-23.2]]],
+  [1.1,'rd',[['M',RR,-2.2],['L',19.7,-2.2],['Q',19,-2.2,19,-1.5],['L',19,3.7],['Q',19,4.4,19.7,4.4],['L',RR,4.4]]]
+];
+const STOP={x:18.3,y:.9};
+// Entrada a la obra: del camino que la rodea hasta el hueco de la esquina (315°), y una rampa que baja al pozo.
+const GATE=315*Math.PI/180;
 // Camino que rodea la pista: polígono cerrado alrededor del óvalo.
 const LOOP=Array.from({length:28},(_,i)=>{const a=i/28*6.283;return[TRK.x+Math.cos(a)*(TRK.a+1.5),TRK.y+Math.sin(a)*(TRK.b+1.5)]});
 const OUTCREEK=[[17,-7],[20.5,-9.2],[24,-8.4],[27.5,-11],[31,-10.6],[MH,-12.5]];
 // Obrador: galpones (paredes blancas, techo de chapa), pilas de madera y grúas de celosía.
 const SHEDS=[[-8,-20.9,-5,-18.7],[-2,-20.9,1.4,-18.7],[6,-20.9,8.8,-18.7],[-6,18.7,-3.2,20.9],[4,18.7,7.2,20.9],[18.7,-6,20.9,-3],[18.7,5,20.9,8.6],[-20.9,4,-18.7,7]].map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,h:1+.25*(i%3)}));
 const TIMBER=[[-19.6,-12],[19.4,12],[-12,19.6],[12,-19.8],[20,-12.6],[-19.8,12.5]];
-const DERR=[[19.9,1.4],[-3.4,-20.2]];
+const DERR=[[21.8,-.6],[-3.4,-20.2]];
 // Barraca: el comercio de materiales del barrio, frente a la entrada de la obra, del otro lado del camino.
 // Local con frontis y, delante, el patio de acopio a la vista. Su lugar y su forma son valores de juego.
 const BAR={x0:1.5,y0:-27.7,x1:6.3,y1:-26.2,h:1.9,py:-24.5,lx1:7.2};
@@ -340,6 +374,9 @@ let barOpen=false,barAl=false;export function setBar(on){barOpen=on}export funct
   // Lugar de la barraca: se recortan los lotes que la pisan.
   for(let i=INPARC.length-1;i>=0;i--){const c=INPARC[i];if(c.y1<BAR.y0-.3||c.y0>BAR.py+.3||c.x1<BAR.x0-.5||c.x0>BAR.lx1+.5)continue;
     const L={...c,x1:BAR.x0-.5},Rg={...c,x0:BAR.lx1+.5};INPARC.splice(i,1);if(L.x1-L.x0>1)INPARC.push(L);if(Rg.x1-Rg.x0>1)INPARC.push(Rg)}
+  // Lugar del ramal de la barraca: también se recortan los lotes que pisa.
+  for(let i=INPARC.length-1;i>=0;i--){const c=INPARC[i];if(c.y1<-28||c.y0>-23.5||c.x1<7.6||c.x0>9.2)continue;
+    const L={...c,x1:7.6},Rg={...c,x0:9.2};INPARC.splice(i,1);if(L.x1-L.x0>1)INPARC.push(L);if(Rg.x1-Rg.x0>1)INPARC.push(Rg)}
   for(let i=0;i<4;i++){const x=-24+i*5.5+r()*2,y=27+r()*4;HOUSES.push({x0:x,y0:y,x1:x+2.2,y1:y+1.8,h:1.1+r()*.5,c:Math.floor(r()*5),k:r()})}
   // Afuera de la zona navegable, hasta 105 de distancia y cada vez más esfumado:
   // atrás, la ciudad de casas bajas en manzanas; adelante y a los costados, chacras con alguna casa.
@@ -443,10 +480,14 @@ const onS=(x,y)=>{const[a,b]=P(x,y,0),m=sc*5;return a>-m&&a<W+m&&b>-m*.3&&b<H+m*
 const shirt=['#e6dcc6','#6b6e74','#7a5a3a','#c4b394','#55604c'];
 function worker(x,y,z,k,t,o){
   if(z<=0)z+=gz(x,y);
-  const bob=RM.matches||t==null?0:Math.sin(t/180+k*1.7)*sc*.06;const [sx,sy]=P(x,y,z);const u=Math.max(1.6,sc*.13);
+  const bob=RM.matches||t==null?0:Math.sin(t/180+k*1.7)*sc*.06;let [sx,sy]=P(x,y,z);const u=Math.max(1.6,sc*.13);
   // Al caminar, las piernas se alternan; dir es hacia qué lado de la pantalla va (1 derecha, -1 izquierda).
   const st=o&&o.st!=null?Math.sin(o.st)*u*.6:0,dir=o&&o.dir||1;
   ctx.fillStyle=PAL.sh;ctx.beginPath();ctx.ellipse(sx,sy,u*1.6,u*.6,0,0,7);ctx.fill();
+  // Encanto: al tocarlo saluda y salta; en un festejo salta con los brazos arriba y tira la gorra.
+  const rx=reactAt(x,y),ch=o&&o.cheer!=null?o.cheer:-1;TAPS.push({x:sx,y:sy-u*3,r:u*3.6,k:'w',wx:x,wy:y});
+  if(!RM.matches){if(rx>0)sy-=Math.abs(Math.sin(rx*Math.PI*2))*u*1.6;if(ch>=0)sy-=Math.abs(Math.sin(ch))*u*2.4}
+  const capUp=ch>=0&&!RM.matches?Math.abs(Math.sin(ch*.5))*u*4:0;
   if(o&&o.load==='w'){const bx=sx+dir*u*2.6;ctx.fillStyle='#3a2f25';ctx.beginPath();ctx.arc(bx+dir*u*.9,sy-u*.7,u*.7,0,7);ctx.fill();
     ctx.fillStyle=PAL.wd;ctx.beginPath();ctx.moveTo(bx-dir*u*1.2,sy-u*2.6);ctx.lineTo(bx+dir*u*1.6,sy-u*2.6);ctx.lineTo(bx+dir*u*1,sy-u*1.1);ctx.lineTo(bx-dir*u*.6,sy-u*1.1);ctx.closePath();ctx.fill();
     if(o.full){ctx.fillStyle=PAL.dig;ctx.beginPath();ctx.ellipse(bx+dir*u*.2,sy-u*2.7,u*1.3,u*.55,0,0,7);ctx.fill()}
@@ -454,10 +495,91 @@ function worker(x,y,z,k,t,o){
   ctx.fillStyle='#352c23';ctx.fillRect(sx-u*.7+st,sy-u*2.2,u*.55,u*2.2);ctx.fillRect(sx+u*.15-st,sy-u*2.2,u*.55,u*2.2);
   ctx.fillStyle=shirt[k%5];ctx.fillRect(sx-u,sy-u*4.6+bob,u*2,u*2.6);
   ctx.fillStyle='#d6a882';ctx.beginPath();ctx.arc(sx,sy-u*5.4+bob,u*.85,0,7);ctx.fill();
-  ctx.fillStyle='#3b3128';ctx.fillRect(sx-u*.9,sy-u*6.35+bob,u*1.8,u*.7);ctx.fillRect(sx-u*.9,sy-u*5.85+bob,u*2.3,u*.3);
+  ctx.fillStyle='#3b3128';ctx.fillRect(sx-u*.9,sy-u*6.35+bob-capUp,u*1.8,u*.7);ctx.fillRect(sx-u*.9,sy-u*5.85+bob-capUp,u*2.3,u*.3);
+  if(rx>0||ch>=0)arms(sx,sy+bob,u,shirt[k%5],rx>0?rx*12:(RM.matches?1:ch*2),ch>=0);
   if(o&&o.load==='s'){ctx.fillStyle=PAL.sack;ctx.fillRect(sx-u*1.2,sy-u*7.4+bob,u*2.4,u*1.2)}
   if(o&&o.load==='p'){ctx.fillStyle=PAL.wd;ctx.save();ctx.translate(sx,sy-u*5+bob);ctx.rotate(-dir*.35);ctx.fillRect(-u*4,-u*.35,u*8,u*.6);ctx.restore()}
 }
+/* ---------- Encanto: cosas que reaccionan, festejos, curiosos y un perro ----------
+   Todo es dibujo y sonido: no cambia la partida. Los toques se buscan en TAPS antes que las obras. */
+let TAPS=[];const REACTS=[];
+// Fase (0..1] de una reacción cerca de (x,y): saludos que duran 1,5 s.
+function reactAt(x,y){for(let i=REACTS.length-1;i>=0;i--){const r=REACTS[i],a=(t0-r.t)/1500;if(a>1||a<0){REACTS.splice(i,1);continue}if(Math.hypot(r.x-x,r.y-y)<1.8)return Math.max(.001,a)}return 0}
+function vhop(v){if(!v.rt||RM.matches)return 0;const a=(t0-v.rt)/650;return a>=0&&a<1?Math.abs(Math.sin(a*Math.PI*3))*.28*(1-a):0}
+// Brazos en alto: uno que saluda, o los dos si festeja.
+function arms(sx,sy,u,col,ph,both){const wv=Math.sin(ph)*u*.6;ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,u*.55);ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(sx+u*.8,sy-u*4.2);ctx.lineTo(sx+u*1.9+wv,sy-u*6.6);if(both){ctx.moveTo(sx-u*.8,sy-u*4.2);ctx.lineTo(sx-u*1.9-wv,sy-u*6.6)}ctx.stroke();ctx.lineCap='butt';
+  ctx.fillStyle='#d6a882';ctx.beginPath();ctx.arc(sx+u*1.9+wv,sy-u*6.8,u*.45,0,7);if(both){ctx.moveTo(sx-u*1.9-wv+u*.45,sy-u*6.8);ctx.arc(sx-u*1.9-wv,sy-u*6.8,u*.45,0,7)}ctx.fill()}
+function tapAt(x,y){let best=null,bd=1;for(const t of TAPS){const d=Math.hypot(t.x-x,t.y-y)/Math.max(t.r,14);if(d<bd){bd=d;best=t}}return best}
+// Devuelve true si el toque fue solo para el encanto (vehículos y el perro); los obreros saludan y además dejan elegir la obra.
+function funTap(tp){const now=performance.now();
+  if(tp.k==='v'){tp.o.rt=now;sfx(tp.o.kind==='carro'?'relincho':'bocina');return true}
+  if(tp.k==='dog'){DOG.rt=now;sfx('ladrido');return true}
+  REACTS.push({x:tp.wx,y:tp.wy,t:now});sfx('hola');return tp.k==='cur'}
+// Festejo: cuando una obra se termina, la cuadrilla salta, tira las gorras, sube una bandera y vuela papel picado.
+let PREV=null,PREVD=-1;const CELEB=[];
+function workPt(id){if(SEG[id]){const L=SEG[id],sg=L[Math.floor(L.length/2)],[x,y]=inQ(sg.q,.5,.5);return[x,y,sg.h]}
+  if(id==='torre')return[-13,0,0];if(id==='acc'){const[x,y]=ovp(FAC[3].c*D2R,OV.dep-.3);return[x,y,0]}return[0,0,0]}
+function celebCheck(){if(S.ph==='intro')return;if(!PREV||S.d<PREVD){PREV={};OB.forEach(o=>PREV[o.id]=isDone(o));PREVD=S.d;return}PREVD=S.d;
+  for(const o of OB){const f=isDone(o);if(f&&!PREV[o.id]){CELEB.push({id:o.id,t:t0});sfx('festejo')}PREV[o.id]=f}
+  for(let i=CELEB.length-1;i>=0;i--)if(t0-CELEB[i].t>4500||t0<CELEB[i].t)CELEB.splice(i,1)}
+const CONF=['#5fa8dd','#ffffff','#f5b800','#c9a24a','#8fc3ea'];
+function celebDraw(c,out){const[x,y,z]=workPt(c.id),el=t0-c.t,a=el/4500;
+  out.push([x+y+.4,()=>{
+    for(let k=0;k<6;k++){const ang=k/6*TAU+.4;worker(x+Math.cos(ang)*.9,y+Math.sin(ang)*.9,z||0,k,t0,{cheer:RM.matches?1:el/170+k*.9})}
+    const zz=z>0?z:gz(x,y),[sx,sy]=P(x,y,zz),ph=Math.min(1,el/700),top=sy-sc*3.4*ph;
+    ctx.strokeStyle='#5a4632';ctx.lineWidth=Math.max(1,sc*.08);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,top);ctx.stroke();
+    if(ph>.3)flag(sx+1,top,sc*1.6,sc*1.05);
+    if(!RM.matches)for(let i=0;i<40;i++){const r1=hsh(i*7.31+c.id.length),r2=hsh(i*3.17+1),ang=-Math.PI/2+(r1-.5)*2.2,v=sc*(2.2+r2*2.5),tt=el/1000;
+      const px=sx+Math.cos(ang)*v*tt+Math.sin(tt*6+i)*sc*.15,py=sy-sc*2+Math.sin(ang)*v*tt+sc*2.4*tt*tt;
+      ctx.globalAlpha=Math.max(0,1-a*1.1);ctx.fillStyle=CONF[i%5];ctx.save();ctx.translate(px,py);ctx.rotate(tt*5+i);ctx.fillRect(-sc*.09,-sc*.05,sc*.18,sc*.1);ctx.restore()}
+    ctx.globalAlpha=1}])}
+// Curiosos: vecinos asomados al alambrado, del lado de afuera; son más a medida que avanza la obra.
+let CUR=null;
+function onlooker(x,y,k){const kid=k%5===3,u=Math.max(1.6,sc*.13)*(kid?.72:1);let[sx,sy]=P(x,y,0);
+  TAPS.push({x:sx,y:sy-u*3,r:u*3.6,k:'cur',wx:x,wy:y});
+  ctx.fillStyle=PAL.sh;ctx.beginPath();ctx.ellipse(sx,sy,u*1.5,u*.55,0,0,7);ctx.fill();
+  const rx=reactAt(x,y);if(rx>0&&!RM.matches)sy-=Math.abs(Math.sin(rx*Math.PI*2))*u*1.6;
+  const coat=['#3d3a36','#5a4a3a','#2f3a4a','#6b5844','#4a3f52'][k%5],dress=!kid&&k%4===1;
+  if(dress){ctx.fillStyle=mix(coat,'#ffffff',.18);ctx.beginPath();ctx.moveTo(sx-u*1.2,sy-u*.3);ctx.lineTo(sx+u*1.2,sy-u*.3);ctx.lineTo(sx+u*.8,sy-u*2.6);ctx.lineTo(sx-u*.8,sy-u*2.6);ctx.closePath();ctx.fill()}
+  else{ctx.fillStyle='#2b2520';ctx.fillRect(sx-u*.65,sy-u*2.2,u*.5,u*2.2);ctx.fillRect(sx+u*.15,sy-u*2.2,u*.5,u*2.2)}
+  ctx.fillStyle=coat;ctx.fillRect(sx-u,sy-u*4.6,u*2,u*2.5);
+  ctx.fillStyle='#d6a882';ctx.beginPath();ctx.arc(sx,sy-u*5.4,u*.85,0,7);ctx.fill();
+  const hat=kid?2:k%3;
+  if(hat===0){ctx.fillStyle='#d9c38a';ctx.beginPath();ctx.ellipse(sx,sy-u*6,u*1.5,u*.45,0,0,7);ctx.fill();ctx.fillRect(sx-u*.85,sy-u*6.75,u*1.7,u*.75);ctx.fillStyle='#3b3128';ctx.fillRect(sx-u*.85,sy-u*6.25,u*1.7,u*.22)}
+  else if(hat===1){ctx.fillStyle='#2a2622';ctx.beginPath();ctx.ellipse(sx,sy-u*6,u*1.25,u*.35,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(sx,sy-u*6.05,u*.85,Math.PI,0);ctx.fill()}
+  else{ctx.fillStyle='#4a4036';ctx.fillRect(sx-u*.9,sy-u*6.35,u*1.8,u*.7);ctx.fillRect(sx-u*.9,sy-u*5.85,u*2.2,u*.3)}
+  if(rx>0)arms(sx,sy,u,coat,rx*12,false);
+  else if(!RM.matches&&Math.sin(t0/2300+k*2.3)>.8){ctx.strokeStyle=coat;ctx.lineWidth=Math.max(1,u*.5);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx+u*.8,sy-u*4.2);ctx.lineTo(sx+u*2.6,sy-u*4.9);ctx.stroke();ctx.lineCap='butt'}}
+function fenceSeg(a,b){const c=PAL.post||'#6b5236',A0=P(a[0],a[1],0),B0=P(b[0],b[1],0),A1=P(a[0],a[1],.62),B1=P(b[0],b[1],.62),A2=P(a[0],a[1],.36),B2=P(b[0],b[1],.36);
+  ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,sc*.07);ctx.beginPath();ctx.moveTo(A0[0],A0[1]);ctx.lineTo(A1[0],A1[1]-sc*.08);ctx.stroke();
+  ctx.strokeStyle='rgba(60,55,50,.65)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(A1[0],A1[1]);ctx.lineTo(B1[0],B1[1]);ctx.moveTo(A2[0],A2[1]);ctx.lineTo(B2[0],B2[1]);ctx.stroke()}
+// El perro de la obra: da vueltas por el obrador, cada tanto se sienta; si lo tocás, ladra y salta.
+const DOG={rt:0},DOGP=[[12.6,-8.6],[14.4,-11.6],[17.2,-11],[17.6,-7.4],[15.6,-5.6],[13,-6.2]];
+function dogAt(){const T=walkT/1000,cyc=Math.floor(T/14),loc=T%14,moving=loc<10,d=(cyc*10+Math.min(loc,10))*.8;
+  const L=DOGP.map((q,i)=>Math.hypot(DOGP[(i+1)%6][0]-q[0],DOGP[(i+1)%6][1]-q[1])),tot=L.reduce((a,b)=>a+b,0);let r=d%tot,i=0;while(r>L[i]){r-=L[i];i++}
+  const a=DOGP[i],b=DOGP[(i+1)%6],f=r/L[i];return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dir:((b[0]-a[0])-(b[1]-a[1]))>=0?1:-1,moving}}
+function dog(out){const g=dogAt();if(!onS(g.x,g.y))return;
+  out.push([g.x+g.y+.1,()=>{let[sx,sy]=P(g.x,g.y,0);const u=Math.max(1.4,sc*.12),d=g.dir,run=g.moving&&!RM.matches&&S.sp>0;
+    TAPS.push({x:sx,y:sy-u*1.5,r:u*3.4,k:'dog'});
+    ctx.fillStyle=PAL.sh;ctx.beginPath();ctx.ellipse(sx,sy,u*2,u*.6,0,0,7);ctx.fill();
+    const ra=(t0-DOG.rt)/700;if(DOG.rt&&ra>=0&&ra<1&&!RM.matches)sy-=Math.abs(Math.sin(ra*Math.PI*2))*u*2;
+    const body='#8a6a45',dk='#5e4630',lg=run?Math.sin(t0/70)*u*.5:0,sit=!g.moving;
+    ctx.strokeStyle=dk;ctx.lineWidth=Math.max(1,u*.4);ctx.beginPath();
+    if(sit){ctx.moveTo(sx+d*u*.9,sy-u*1.2);ctx.lineTo(sx+d*u*1,sy);ctx.moveTo(sx+d*u*.4,sy-u*1.2);ctx.lineTo(sx+d*u*.5,sy)}
+    else{[[1.2,lg],[.6,-lg],[-.6,lg],[-1.2,-lg]].forEach(([o,l])=>{ctx.moveTo(sx+d*u*o,sy-u*1);ctx.lineTo(sx+d*u*o+l,sy)})}ctx.stroke();
+    ctx.fillStyle=body;ctx.save();ctx.translate(sx,sy-u*(sit?1.5:1.4));ctx.rotate(sit?-d*.45:0);ctx.beginPath();ctx.ellipse(0,0,u*1.7,u*.8,0,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle='#efe6d4';ctx.beginPath();ctx.ellipse(sx+d*u*1,sy-u*(sit?1.9:1.2),u*.5,u*.45,0,0,7);ctx.fill();
+    const hx=sx+d*u*1.9,hy=sy-u*(sit?2.9:2.2);ctx.fillStyle=body;ctx.beginPath();ctx.arc(hx,hy,u*.75,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(hx+d*u*.7,hy+u*.2,u*.5,u*.32,0,0,7);ctx.fill();
+    ctx.fillStyle=dk;ctx.beginPath();ctx.ellipse(hx-d*u*.3,hy-u*.3,u*.25,u*.55,d*.4,0,7);ctx.fill();ctx.fillStyle='#1b1714';ctx.fillRect(hx+d*u*1.1-u*.15,hy+u*.05,u*.3,u*.25);
+    const wag=RM.matches?0:Math.sin(t0/(run?90:160))*u*.7;ctx.strokeStyle=body;ctx.lineWidth=Math.max(1,u*.35);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx-d*u*1.5,sy-u*(sit?1.1:1.6));ctx.lineTo(sx-d*u*2.3+wag*.3,sy-u*(sit?1.5:2.5)+wag*.4);ctx.stroke();ctx.lineCap='butt'}])}
+function encanto(p,out){
+  for(const c of CELEB)celebDraw(c,out);
+  dog(out);
+  if(!CUR){CUR=[];const ord=[3,6,1,4,7,0,5,2];for(let k=0;k<16;k++){const j=ord[k>>1],f=hsh(k*4.13+.7)-.5,w=k%2;CUR.push(w?{x:-RR+1.05,y:-14+j*3.6+f*.8,k}:{x:-17.5+j*2+f*.5,y:-RR+1.05,k})}}
+  const prog=OB.reduce((a,o)=>a+Math.min(1,(S.done[o.id]||0)/o.q),0)/OB.length,n=S.ph==='intro'?0:Math.round(2+prog*14);
+  for(let k=0;k<Math.min(n,CUR.length);k++){const c=CUR[k];if(!onS(c.x,c.y))continue;out.push([c.x+c.y,()=>onlooker(c.x,c.y,c.k)]);
+    const a=c.x<-RR+2?[c.x+.65,c.y-.75]:[c.x-.75,c.y+.65],b=c.x<-RR+2?[c.x+.65,c.y+.75]:[c.x+.75,c.y+.65];out.push([a[0]+a[1]+.6,()=>fenceSeg(a,b)])}}
 // Mientras se planifica, las cuadrillas asignadas esperan quietas en su obra: así se ve el plan antes del lunes.
 // Cada obrero entra en la lista de dibujo con su propia profundidad, para quedar delante o detrás de lo que corresponde.
 function crew(id,t,out){
@@ -497,6 +619,89 @@ function carriers(id,t,out){
     if(!onS(x,y))continue;out.push([x+y+.05,()=>worker(x,y,0,k+3,t,lo)]);
   }
 }
+// Transporte de carga (solo dibujo, valor de juego: no hay fuente de con qué se acarreaba en 1929).
+// Camiones de la época y carros a caballo recorren los caminos según lo que pasa en la partida:
+// cuando llega un pedido, entra desde la ciudad hasta la barraca; mientras hay obras trabajando, van carros de la barraca a la obra;
+// mientras se excava, salen cargados de tierra hacia la ciudad. Usan el reloj de los cargadores, así que se quedan quietos en pausa.
+const qpts=(a,c,b,n=10)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1],0]});
+function mkPath(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,len:L[L.length-1]}}
+let PATHS=null;
+function paths(){if(PATHS)return PATHS;const g=ovp(GATE,OV.dep+1.2),m=ovp(GATE,-.4),acc=qpts([14.6,-RR],[13.4,-18.5],g);
+  PATHS={
+    del:mkPath([[MH+3,-28.5,0],[8.4,-28.5,0],[8.4,-25.2,0],[8.4,-RR,0],[0,-RR,0],[0,-28.5,0],[-MH-3,-28.5,0]]),
+    sup:mkPath([[4.4,-24.7,0],[4.4,-RR,0],...acc]),
+    dirt:mkPath([[m[0],m[1],1],...acc.slice().reverse(),[0,-RR,0],[0,-28.5,0],[-MH-3,-28.5,0]]),
+    // Camión de los obreros: llega por el sendero del parque, entra al desvío, para en la parada de la Oficina y vuelve por donde vino.
+    bus:mkPath([...qpts([MH+3,-21],[27,-14],[RR,-12]),[RR,-2.2,0],[19.7,-2.2,0],[19,-1.5,0],[19,STOP.y-.2,0],[19,3.7,0],[19.7,4.4,0],[RR,4.4,0],[RR,-12,0],...qpts([RR,-12],[27,-14],[MH+3,-21])])};
+  {const B=PATHS.bus;let k=0;while(k<B.pts.length&&!(B.pts[k][0]===19&&Math.abs(B.pts[k][1]-(STOP.y-.2))<1e-6))k++;PATHS.busStop=B.L[k]}
+  PATHS.delStop=PATHS.del.L[2];return PATHS}
+function ptAt(P0,s){const{pts,L}=P0;s=Math.max(0,Math.min(P0.len,s));let i=1;while(i<pts.length-1&&L[i]<s)i++;const a=pts[i-1],b=pts[i],f=(s-L[i-1])/((L[i]-L[i-1])||1);
+  return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,zf:a[2]+(b[2]-a[2])*f,dx:b[0]-a[0],dy:b[1]-a[1]}}
+const FLEET=[];let fleetW=-1,fleetD=-1,prevStock=null;
+function fleetUpdate(){
+  const P0=paths();
+  // Nueva partida o partida cargada: se vacía la flota sin inventar entregas.
+  if(S.d<fleetD||fleetW<0||walkT<fleetW){FLEET.length=0;prevStock={...S.stock};fleetW=walkT;fleetD=S.d;return}
+  const dt=Math.min(.5,(walkT-fleetW)/1000);fleetW=walkT;fleetD=S.d;
+  // Entregas: cuando sube el depósito de un material, llegó un pedido.
+  for(const k in S.stock){if(prevStock&&S.stock[k]>(prevStock[k]||0)+1e-6)FLEET.push({role:'del',P:P0.del,s:0,dir:1,wait:0,kind:k==='ari'?'carro':'camion',load:k,full:true,v:k==='ari'?1.8:3.2})}
+  prevStock={...S.stock};
+  const work=id=>S.a[id]>0&&/^Trabajando/.test(S.stat[id]||'');
+  const want={bus:S.crews>0?Math.max(1,S.tur):0,sup:Math.min(3,OB.filter(o=>o.id!=='tierra'&&o.id!=='campo'&&work(o.id)).length),dirt:work('tierra')?Math.min(3,Math.ceil(S.a.tierra/2)):0};
+  for(const role of['bus']){const mine=FLEET.filter(v=>v.role===role&&!v.retire);
+    for(let k=mine.length;k<want.bus;k++)FLEET.push({role:'bus',P:P0.bus,s:0,dir:1,wait:k*6+1,kind:'camion',load:'gente',full:true,v:3,arr:-1e9});
+    for(let k=want.bus;k<mine.length;k++)mine[k].retire=true}
+  for(const role of['sup','dirt']){const mine=FLEET.filter(v=>v.role===role&&!v.retire);
+    for(let k=mine.length;k<want[role];k++){const car=role==='sup'?(k%2?'camion':'carro'):(k%2?'carro':'camion');FLEET.push({role,P:P0[role],s:0,dir:1,wait:k*2.5,kind:car,load:role==='sup'?['cem','ari','hie'][k%3]:'tierra',full:true,v:car==='carro'?1.8:3})}
+    for(let k=want[role];k<mine.length;k++)mine[k].retire=true}
+  for(let i=FLEET.length-1;i>=0;i--){const v=FLEET[i];
+    if(v.wait>0){v.wait-=dt;continue}
+    const ns=v.s+v.dir*v.v*dt;
+    if(v.role==='del'&&v.full&&v.s<P0.delStop&&ns>=P0.delStop){v.s=P0.delStop;v.full=false;v.wait=1.6;continue}
+    if(v.role==='bus'){if(v.s<P0.busStop&&ns>=P0.busStop){v.s=P0.busStop;v.wait=3;v.arr=walkT;continue}
+      v.s=ns;if(v.s>=v.P.len){if(v.retire){FLEET.splice(i,1);continue}v.s=0;v.wait=4+6/Math.max(1,S.tur)}continue}
+    v.s=ns;
+    if(v.s>=v.P.len){if(v.role==='del'){FLEET.splice(i,1);continue}v.s=v.P.len;v.dir=-1;v.wait=v.role==='dirt'?2:1.4;if(v.role==='sup')v.full=false;if(v.role==='dirt'){v.full=false;if(v.retire){FLEET.splice(i,1);continue}}}
+    else if(v.s<=0&&v.dir<0){if(v.retire){FLEET.splice(i,1);continue}v.s=0;v.dir=1;v.wait=v.role==='dirt'?2.2:1.4;v.full=true}}
+}
+const LOADC=p=>({cem:p.sack,hie:'#5b5c61',ari:'#cdb88c',tierra:mix(p.dig,'#000000',.12)});
+function vehicle(v,p,t,out){const q=ptAt(v.P,v.s),zp=gz(...ovp(GATE,-.4)),z=q.zf*zp+vhop(v);if(!onS(q.x,q.y))return;
+  let dx=q.dx*v.dir,dy=q.dy*v.dir;const ax=Math.abs(dx)>=Math.abs(dy),sg=(ax?dx:dy)>=0?1:-1;
+  out.push([q.x+q.y+.15,()=>{const L=v.kind==='carro'?2.1:2.1,W=.8,at=(a,b)=>ax?[q.x+sg*a,q.y]:[q.x,q.y+sg*a],bx=(a0,a1,w0,w1,z0,h,c)=>{const A=at(a0)[ax?0:1],B=at(a1)[ax?0:1],lo=Math.min(A,B),hi=Math.max(A,B);
+      ax?box(lo,q.y+w0,hi,q.y+w1,z+z0,h,c):box(q.x+w0,lo,q.x+w1,hi,z+z0,h,c)};
+    const sh=[at(-1)[0],at(-1)[1]];ctx.fillStyle='rgba(20,12,4,.22)';const c0=P(q.x,q.y,z);TAPS.push({x:c0[0],y:c0[1]-sc*.6,r:sc*1.5,k:'v',o:v});ctx.beginPath();ctx.ellipse(c0[0],c0[1],sc*1.05,sc*.5,0,0,6.283);ctx.fill();
+    const lc=LOADC(p)[v.load]||p.sack,LC={t:lc,l:mix(lc,'#000000',.15),r:mix(lc,'#000000',.28)},wd={t:p.wd,l:mix(p.wd,'#000000',.18),r:mix(p.wd,'#000000',.32)},dk={t:'#2c2a27',l:'#232120',r:'#1c1a19'};
+    // Rueda: un círculo en la cara visible (la que mira a la cámara), proyectado como elipse.
+    const wheel=(a,r,spk)=>{const sd=W/2+.03,cx=ax?q.x+sg*a:q.x+sd,cy=ax?q.y+sd:q.y+sg*a,cz=z+r,pts=[];for(let k=0;k<16;k++){const u=k/16*6.283,o=Math.cos(u)*r;pts.push(P(ax?cx+o:cx,ax?cy:cy+o,cz+Math.sin(u)*r))}
+      ctx.fillStyle='#2a221c';ctx.beginPath();pts.forEach((g,k)=>k?ctx.lineTo(g[0],g[1]):ctx.moveTo(g[0],g[1]));ctx.closePath();ctx.fill();
+      if(spk&&sc>=6){const c=P(cx,cy,cz);ctx.strokeStyle='#8a6a45';ctx.lineWidth=Math.max(1,sc*.05);ctx.beginPath();for(let k=0;k<8;k+=2){ctx.moveTo(c[0],c[1]);ctx.lineTo(pts[k*2][0],pts[k*2][1])}ctx.stroke()}};
+    if(v.kind==='camion'){const cab={t:'#5f7558',l:'#4b5e45',r:'#3c4c38'},gl={t:'#1e2426',l:'#1e2426',r:'#1e2426'};
+      bx(-1.05,1.1,-.28,.28,.18,.14,dk);
+      bx(-1.05,.2,-W/2,W/2,.32,.34,wd);
+      if(v.load==='gente'){const sh=['#6f7f99','#9a6a4a','#5d6b55','#8a8f97'];for(let k=0;k<4;k++){const a=-.85+k*.26,o=k%2?-.16:.16;
+          ax?box(q.x+sg*a-.08,q.y+o-.08,q.x+sg*a+.08,q.y+o+.08,z+.66,.3,{t:sh[k],l:mix(sh[k],'#000000',.15),r:mix(sh[k],'#000000',.3)}):box(q.x+o-.08,q.y+sg*a-.08,q.x+o+.08,q.y+sg*a+.08,z+.66,.3,{t:sh[k],l:mix(sh[k],'#000000',.15),r:mix(sh[k],'#000000',.3)});
+          const hp=P(ax?q.x+sg*a:q.x+o,ax?q.y+o:q.y+sg*a,z+1.08);ctx.fillStyle='#d9b48c';ctx.beginPath();ctx.arc(hp[0],hp[1],Math.max(1.2,sc*.1),0,6.283);ctx.fill();ctx.fillStyle='#3a2c20';ctx.beginPath();ctx.arc(hp[0],hp[1]-Math.max(.6,sc*.05),Math.max(1.2,sc*.1),Math.PI,0);ctx.fill()}}
+      else if(v.full)bx(-.95,.1,-.34,.34,.66,.2,LC);
+      bx(.2,.68,-.38,.38,.32,.78,cab);bx(.68,1.12,-.3,.3,.32,.4,cab);
+      const wn=ax?[q.x+sg*.44,q.y+.39]:[q.x+.39,q.y+sg*.44];const a1=P(ax?wn[0]-.14:wn[0],ax?wn[1]:wn[1]-.14,z+.75),a2=P(ax?wn[0]+.14:wn[0],ax?wn[1]:wn[1]+.14,z+.75),a3=P(ax?wn[0]+.14:wn[0],ax?wn[1]:wn[1]+.14,z+1.02),a4=P(ax?wn[0]-.14:wn[0],ax?wn[1]:wn[1]-.14,z+1.02);poly([a1,a2,a3,a4],'#1e2426');
+      wheel(-.7,.22,0);wheel(.85,.22,0);
+      if(p.dark){const f=P(...at(1.14),z+.55);halo(f[0],f[1],sc*.9,.5)}}
+    else{const bob=RM.matches?0:Math.abs(Math.sin(walkT/160))*.05,stp=RM.matches?0:Math.sin(walkT/120)*.08,hc={t:'#80593a',l:'#6a482c',r:'#573a23'};
+      bx(-1,0,-W/2,W/2,.38,.3,wd);if(v.full)bx(-.9,-.1,-.32,.32,.68,.22,LC);
+      wheel(-.5,.38,1);
+      const s0=P(...at(0),z+.5),s1=P(...at(.6),z+.62);ctx.strokeStyle='#4a3220';ctx.lineWidth=Math.max(1,sc*.07);ctx.beginPath();ctx.moveTo(s0[0],s0[1]);ctx.lineTo(s1[0],s1[1]);ctx.stroke();
+      ctx.strokeStyle='#3e2a1a';ctx.lineWidth=Math.max(1,sc*.08);for(const[a,o]of[[.5,stp],[1.05,-stp]]){const g0=P(...at(a+o),z),g1=P(...at(a),z+.48);ctx.beginPath();ctx.moveTo(g0[0],g0[1]);ctx.lineTo(g1[0],g1[1]);ctx.stroke()}
+      bx(.4,1.15,-.15,.15,.46+bob,.34,hc);bx(1.05,1.28,-.1,.1,.66+bob,.34,hc);bx(1.2,1.5,-.09,.09,.86+bob,.16,hc)}}])}
+// En la parada: los del turno nuevo bajan y caminan hasta la obra; los del turno que termina llegan a la parada antes de que pare el camión.
+const STOPP=[STOP.x+.3,STOP.y-.6],shiftTg=k=>[13.6-hsh(k*2.7)*1.6,-3+k*1.2];
+function shiftWalkers(t,out){const P0=paths();for(const v of FLEET){if(v.role!=='bus')continue;
+  const after=(walkT-v.arr)/1000,ahead=v.s<P0.busStop?(P0.busStop-v.s)/v.v+Math.max(0,v.wait):1e9;
+  for(let k=0;k<5;k++){let f=-1,from,to;
+    if(after>=0&&after<7){f=Math.min(1,Math.max(0,(after-.4-k*.25)/5));from=STOPP;to=shiftTg(k)}
+    else if(ahead<6){f=Math.min(1,Math.max(0,1-(ahead-.3-k*.2)/5));from=shiftTg(k+5);to=STOPP}
+    if(f<0||f>=1&&to===STOPP)continue;const x=from[0]+(to[0]-from[0])*f,y=from[1]+(to[1]-from[1])*f,dx=(to[0]-from[0])-(to[1]-from[1]);if(!onS(x,y))continue;
+    out.push([x+y+.05,()=>worker(x,y,0,k+20,t,{load:null,dir:dx>=0?1:-1,st:f<1?walkT/110+k:0})])}}}
+function fleet(p,t,out){for(const v of FLEET)vehicle(v,p,t,out);shiftWalkers(t,out)}
 // Polvo donde se excava o se hacen los cimientos: nubecitas que suben y se desvanecen.
 function dust(t,out){
   if(RM.matches||LITE)return;const ids=['tierra','cim'].filter(id=>S.a[id]&&/^Trabajando/.test(S.stat[id]||'')&&!(S.ciclo&&S.fase!=='run'));if(!ids.length)return;
@@ -561,6 +766,9 @@ function office(){
   for(const y of [o.y0+.5,o.y1-.5]){poly([P(o.x1,y-.25,.6),P(o.x1,y+.25,.6),P(o.x1,y+.25,1.1),P(o.x1,y-.25,1.1)],p.dark?p.lit:'#3b2c20');const g=P(o.x1,y,.85);halo(g[0],g[1],sc*1.3,.7)}
   grow('ofi',[...R1,...G,P(o.x0,o.y0,0),P(o.x1,o.y1,0)]);
 }
+// Pila de bolsas de portland en escalones: más capas cuanto más cemento hay en depósito.
+function bags(x,y,q,k){if(q<50)return;const n=Math.min(5,Math.ceil(q/3000)),bag={t:'#ddd5c4',l:'#c2b9a6',r:'#a59c89'};
+  for(let i=0;i<n;i++){const w=(.55-i*.08)*k,d=(.32-i*.04)*k;box(x-w,y-d,x+w,y+d,i*.2*k,.2*k,bag)}}
 function barraca(){
   const p=PAL,b=BAR,mx=(b.x0+b.x1)/2,on=barOpen||hl==='bar';
   if(!onS(mx,b.y1))return;
@@ -577,14 +785,11 @@ function barraca(){
   for(const x of[b.x0+.6,b.x1-.6]){poly([P(x-.3,fy,.7),P(x+.3,fy,.7),P(x+.3,fy,1.3),P(x-.3,fy,1.3)],p.dark?p.lit:p.win);const g=P(x,fy,1);halo(g[0],g[1],sc*1.2,.6)}
   for(const y of[b.y0+.45,b.y1-.45])poly([P(b.x1,y-.22,.75),P(b.x1,y+.22,.75),P(b.x1,y+.22,1.25),P(b.x1,y-.22,1.25)],p.dark?p.lit:p.win);
   // Acopio: ladrillos, bolsas de portland, un montón de arena y tablones.
-  const brick={t:'#b8613d',l:'#97482a',r:'#7c3a22'};
-  box(b.x0+.2,b.y1+.5,b.x0+1.1,b.y1+1.1,0,.5,brick);box(b.x0+1.3,b.y1+.5,b.x0+2.2,b.y1+1.1,0,.35,brick);
-  const bag={t:'#ddd5c4',l:'#c2b9a6',r:'#a59c89'};box(b.x0+2.6,b.y1+.45,b.x0+3.6,b.y1+1.05,0,.25,bag);box(b.x0+2.75,b.y1+.55,b.x0+3.45,b.y1+.95,.25,.22,bag);
-  {// Montón de arena: una loma baja (la base proyectada y una curva por arriba).
-    const cx=b.x1+.2,cy=b.y1+.95,r=.7,base=[];for(let k=0;k<16;k++){const a=k/16*6.283;base.push(P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,0))}
-    let lo=base[0],hi=base[0];for(const q of base){if(q[0]<lo[0])lo=q;if(q[0]>hi[0])hi=q}const top=P(cx,cy,.55);
-    ctx.beginPath();ctx.moveTo(base[0][0],base[0][1]);base.forEach(q=>ctx.lineTo(q[0],q[1]));ctx.closePath();ctx.fillStyle='#b8925a';ctx.fill();
-    ctx.beginPath();ctx.moveTo(lo[0],lo[1]);ctx.quadraticCurveTo(top[0],top[1]-(top[1]-Math.min(lo[1],hi[1]))*.9,hi[0],hi[1]);ctx.closePath();ctx.fillStyle='#c9a46a';ctx.fill()}
+  // Las pilas siguen el depósito de la partida: bolsas de portland, barras de hierro y arena crecen con cada entrega y bajan al usarse.
+  const brick={t:'#b8613d',l:'#97482a',r:'#7c3a22'};box(b.x0+.2,b.y1+.5,b.x0+1.1,b.y1+1.1,0,.5,brick);
+  const st=S.stock||{},fh=Math.min(1,(st.hie||0)/150);if((st.hie||0)>.5){const ir={t:'#6a6c72',l:'#55575c',r:'#45464b'};box(b.x0+1.3,b.y1+.55,b.x0+2.3,b.y1+1.05,0,.06+.3*fh,ir)}
+  bags(b.x0+3.1,b.y1+.75,st.cem||0,1);
+  if((st.ari||0)>5){const fa=Math.min(1,st.ari/2000);heap(b.x1+.25,b.y1+.95,.35+.45*fa,.25+.5*fa,'#c9a46a')}
   timber(b.x0+.4,b.y1+1.25);
   // Alambrado: postes bajos al borde del patio, con el portón abierto en el medio.
   ctx.strokeStyle=p.fen||'#6b5a44';ctx.lineWidth=1;ctx.beginPath();
@@ -660,6 +865,10 @@ function person(x,y,k){
   ctx.fillStyle='#d6a882';ctx.beginPath();ctx.arc(sx,sy-u*5.1,u*.75,0,7);ctx.fill();
   ctx.fillStyle=k%3?'#2a231d':'#cdbb94';ctx.fillRect(sx-u*1.25,sy-u*5.75,u*2.5,u*.3);ctx.fillRect(sx-u*.7,sy-u*6.4,u*1.4,u*.7);
 }
+// Parada del transporte de los obreros: poste con cartel redondo y un banco de tablas.
+function stopSign(p){const{x,y}=STOP,a=P(x,y,0),b=P(x,y,2.1);ctx.strokeStyle=PAL.post;ctx.lineWidth=Math.max(1.2,sc*.1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  const r=Math.max(2.5,sc*.32);ctx.fillStyle='#c9a24a';ctx.strokeStyle=PAL.post;ctx.lineWidth=1;ctx.beginPath();ctx.arc(b[0],b[1]-r*.6,r,0,6.283);ctx.fill();ctx.stroke();
+  box(x-.15,y+.25,x+.15,y+1.15,0,.35,{t:p.wd,l:mix(p.wd,'#000000',.2),r:mix(p.wd,'#000000',.35)})}
 function lamp(x,y,on){const a=P(x,y,0),b=P(x,y,6.5);ctx.strokeStyle=PAL.post;ctx.lineWidth=Math.max(1.5,sc*.15);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.fillStyle=PAL.post;ctx.fillRect(b[0]-sc*.5,b[1]-sc*.3,sc,sc*.5);
   if(on){const g=ctx.createRadialGradient(b[0],b[1],0,b[0],b[1],sc*3);g.addColorStop(0,`rgba(${PAL.glow},.85)`);g.addColorStop(1,`rgba(${PAL.glow},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(b[0],b[1],sc*3,0,7);ctx.fill();if(PAL.dark){const f=P(x,y,0);halo(f[0],f[1],sc*5,.6)}}}
 function label(id,x,y,z,t){
@@ -732,7 +941,7 @@ export function draw(t){
   if(!RM.matches&&S.ph==='play'&&S.sp>0&&(!S.ciclo||S.fase==='run')&&!S.ev)walkT+=dt*[0,1,1.5,2][S.sp];const e=Math.min(1,dt/90);for(const k of['x','y','z'])cam[k]+=(camT[k]-cam[k])*e;
   sc=sb*cam.z;
   if(!PAL||t-palT>1500){PAL=palette();palT=t}
-  const p=PAL;HB={};LB=[];HP=[];hl=S.sel;ANC.id=null;
+  const p=PAL;HB={};LB=[];HP=[];TAPS=[];hl=S.sel;ANC.id=null;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   layers(p);ctx.fillStyle=p.fog;ctx.fillRect(0,0,W,H);texFrame();fields(p);
   hl=null;
@@ -742,18 +951,24 @@ export function draw(t){
   sq(21.6,mix(p.dig,p.pk,.4));tex(sqP(21.6),'s',.8);
   ctx.lineCap='round';ctx.lineJoin='round';
   ctx.strokeStyle=p.wa;ctx.lineWidth=Math.max(2,sc*.4);ctx.beginPath();OUTCREEK.forEach(([x,y],i)=>{const q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.stroke();
-  for(const[w,c,seg]of ROADS){ctx.strokeStyle=p[c];ctx.lineWidth=Math.max(1.5,w*sc*.8);ctx.beginPath();for(const g of seg){if(g[0]==='Q'){const a=P(g[1],g[2],0),b=P(g[3],g[4],0);ctx.quadraticCurveTo(a[0],a[1],b[0],b[1])}else{const a=P(g[1],g[2],0);g[0]==='M'?ctx.moveTo(a[0],a[1]):ctx.lineTo(a[0],a[1])}}ctx.stroke()}
+  const roadPath=seg=>{ctx.beginPath();for(const g of seg){if(g[0]==='Q'){const a=P(g[1],g[2],0),b=P(g[3],g[4],0);ctx.quadraticCurveTo(a[0],a[1],b[0],b[1])}else{const a=P(g[1],g[2],0);g[0]==='M'?ctx.moveTo(a[0],a[1]):ctx.lineTo(a[0],a[1])}}};
+  // Los accesos nuevos llevan un borde más oscuro, porque sobre la tierra del obrador casi no se distinguían.
+  for(const[w,,seg]of RD2){ctx.strokeStyle=mix(p.dig,'#000000',.32);ctx.lineWidth=Math.max(2.5,w*sc*.8+Math.max(2,sc*.16));roadPath(seg);ctx.stroke()}
+  for(const[w,c,seg]of [...ROADS,...RD2]){ctx.strokeStyle=p[c];ctx.lineWidth=Math.max(1.5,w*sc*.8);ctx.beginPath();for(const g of seg){if(g[0]==='Q'){const a=P(g[1],g[2],0),b=P(g[3],g[4],0);ctx.quadraticCurveTo(a[0],a[1],b[0],b[1])}else{const a=P(g[1],g[2],0);g[0]==='M'?ctx.moveTo(a[0],a[1]):ctx.lineTo(a[0],a[1])}}ctx.stroke()}
   ctx.strokeStyle=p.pa;ctx.lineWidth=Math.max(1.5,sc*.85);ctx.beginPath();LOOP.forEach(([x,y],i)=>{const q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke();
   const ell=(a,b)=>Array.from({length:32},(_,i)=>{const t=i/32*6.283;return P(TRK.x+Math.cos(t)*a,TRK.y+Math.sin(t)*b,0)});
   poly(ell(TRK.a,TRK.b),p.trk);poly(ell(TRK.a-.8,TRK.b-.8),p.pk);
-  sq(17,p.gr);tex(sqP(17),'g');slope(p);hl=S.sel;
+  sq(17,p.gr);tex(sqP(17),'g');slope(p);
+  {const g=ovp(GATE,OV.dep+1.2),a=P(14.6,-RR,0),c=P(13.4,-18.5,0),b=P(g[0],g[1],0);ctx.strokeStyle=p.rd;ctx.lineWidth=Math.max(1.5,1.3*sc*.8);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(c[0],c[1],b[0],b[1]);ctx.stroke();
+   ctx.strokeStyle=mix(p.rd,'#000000',.18);ctx.lineWidth=Math.max(1,sc*.06);ctx.setLineDash([sc*.5,sc*.7]);ctx.stroke();ctx.setLineDash([])}
+  hl=S.sel;
   const tp=S.done.tierra/OBI.tierra.q;bowlTp=tp;bowlD=BOWL_H*Math.min(1,tp*1.25);
   {const F=FOOT.map(([x,y])=>P(x,y,0));HP.push(['tierra',F]);grow('tierra',F);
    if(tp>0){const D=digPts(tp);flat(D,p.dig,null);tex(D,'s',1);
     if(tp<1){// Frente de trabajo: tierra recién removida, más oscura, y el borde del corte.
-     const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.3),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));flat(fr,mix(p.dig,p.soD,.55),null);
+     const a1=DIG0+tp*TAU,w=Math.min(tp*TAU,.1),fr=[[0,0]];for(let i=0;i<=4;i++)fr.push(ovp(a1-w+w*i/4,OV.dep+.9));flat(fr,mix(p.dig,p.soD,.4),null);
      const e=ovp(a1,OV.dep+.9),c0=P(0,0,0),c1=P(e[0],e[1],0);ctx.strokeStyle=mix(p.dig,'#000000',.35);ctx.lineWidth=Math.max(1.5,sc*.18);ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.stroke()}
-    bowl(p,tp)}
+    bowl(p,tp);ramp(p)}
    if(tp<1){// El replanteo: el contorno de lo que falta excavar, marcado con estacas y cordel.
      ctx.save();ctx.setLineDash([Math.max(3,sc*.5),Math.max(3,sc*.4)]);ctx.strokeStyle=mix(p.dig,'#000000',.25);ctx.globalAlpha=.75;ctx.lineWidth=Math.max(1,sc*.07);ctx.beginPath();F.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
    mounds(p,tp)}
@@ -807,6 +1022,7 @@ export function draw(t){
   for(let k=0;k<ng;k++){const x=-13+26*hsh(k*7.3+1),y=-13+26*hsh(k*3.7+9);items.push([x+y,()=>goat(x,y,k,t)])}
   if(S.ph!=='intro'&&dateOf(S.d).getDay()===0)for(let k=0;k<18;k++){const a=k<10,x=a?-9+k*2+hsh(k)*.8:17.9+hsh(k)*.5,y=a?17.9+hsh(k+3)*.5:-8+(k-10)*2+hsh(k+5)*.8;items.push([x+y,()=>person(x,y,k)])}
   for(const[x,y]of LAMPS)items.push([x+y+.5,()=>lamp(x,y,S.refl&&S.tur>1)]);
+  items.push([STOP.x+STOP.y+.2,()=>stopSign(p)]);
   items.push([-12.75,()=>tower(p,conc,wood)],[-9.6,()=>prow(p,conc,wood,t)]);
   // Tribunas: cada tramo es un elemento con su profundidad; lo que falta construir se ve como contorno punteado.
   for(const id in SEG){const pr=S.done[id]/OBI[id].q,c=pr>=1?conc:wood;
@@ -820,6 +1036,9 @@ export function draw(t){
       else{const g=f.q.map(([x,y])=>P(x,y,0)),u=f.q.map(([x,y])=>P(x,y,FACH));grow('acc',[...g,...u]);HP.push(['acc',g],['acc',u])}
       if(pr<1){ctx.save();ctx.setLineDash([4,4]);poly(f.q.map(([x,y])=>P(x,y,FACH)),null,PAL.gh);ctx.restore()}}])}
   for(const id of ['tierra','cim','campo','torre','acc','oli','ame','col','ams']){crew(id,t,items);carriers(id,t,items)}
+  fleetUpdate();fleet(p,t,items);celebCheck();encanto(p,items);
+  {const st=S.stock||{},act=OB.some(o=>o.id!=='tierra'&&o.id!=='campo'&&S.a[o.id]>0&&/^Trabajando/.test(S.stat[o.id]||''));
+   if(act&&((st.cem||0)>50||(st.ari||0)>5))items.push([15.2-17.2,()=>{bags(15.5,-17.6,Math.min(st.cem||0,9000),.8);if((st.ari||0)>5){const fa=Math.min(1,st.ari/2000);heap(14.6,-16.4,.3+.3*fa,.2+.35*fa,'#c9a46a')}}])}
   dust(t,items);
   if(S.arco&&S.arco.st==='guardado')items.push([16.6+3.1,arcoGuardado]);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
@@ -855,13 +1074,13 @@ cv.addEventListener('pointerdown',e=>{if(!S||S.ph==='intro')return;try{cv.setPoi
   if(PT.size===2){const[a,b]=[...PT.values()];pinch=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1])}});
 cv.addEventListener('pointermove',e=>{
   const pt=PT.get(e.pointerId),q=loc(e);
-  if(!pt){cv.style.cursor=hit(q[0],q[1])?'pointer':'grab';return}
+  if(!pt){cv.style.cursor=(tapAt(q[0],q[1])||hit(q[0],q[1]))?'pointer':'grab';return}
   if(PT.size===2){pt.p=q;const[a,b]=[...PT.values()],d=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1]);if(pinch>0)camZoom(d/pinch,(a.p[0]+b.p[0])/2,(a.p[1]+b.p[1])/2);pinch=d;drag=true;return}
   if(!drag&&Math.hypot(q[0]-pt.s[0],q[1]-pt.s[1])>6)drag=true;
   if(drag){camPan(q[0]-pt.p[0],q[1]-pt.p[1]);cv.style.cursor='grabbing'}pt.p=q;
 });
 const up=e=>{const pt=PT.get(e.pointerId);if(!pt)return;PT.delete(e.pointerId);if(PT.size<2)pinch=0;
-  if(e.type==='pointerup'&&!drag&&PT.size===0){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||id==='bar'||(id&&id.startsWith('foto'))||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}
+  if(e.type==='pointerup'&&!drag&&PT.size===0){const tp=tapAt(pt.p[0],pt.p[1]);if(!(tp&&funTap(tp))){const id=hit(pt.p[0],pt.p[1]);if(id==='ofi'||id==='bar'||(id&&id.startsWith('foto'))||(id&&OBI[id]&&vis(OBI[id])))onPick(id);else if(!id)onPick(null)}}
   if(PT.size===0){drag=false;cv.style.cursor='grab'}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(!S||S.ph==='intro')return;e.preventDefault();const q=loc(e);camZoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),q[0],q[1])},{passive:false});

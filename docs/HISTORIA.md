@@ -39,7 +39,7 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 | En esa época se llamaba Parque de los Aliados; pasó a llamarse Batlle y Ordóñez en 1930 | contexto del mapa (sin nombre en pantalla) | Wikipedia; la fecha exacta del cambio de nombre no está confirmada |
 | En 1930 ya existía la pista municipal de atletismo junto a la obra | pista de atletismo en el mapa | fotos aéreas de la obra (febrero a julio de 1930, con crédito a Mario Maiarú) y de la inauguración, en el sitio del Estadio Centenario |
 | Alrededor de la obra había caminos de tierra, galpones, pilas de madera, grúas de celosía, terrenos loteados con alambrado, casas blancas bajas dispersas y la ciudad al fondo | obrador, caminos, casas y ciudad del mapa | fotos de época de la obra: vista aérea de 1930, tribuna Colombes (8 de marzo de 1930) y tribuna América (17 de junio de 1930), en el sitio del Estadio Centenario |
-| Se trabajó en tres turnos, día y noche, y el público se acercaba a alentar a los obreros | público mirando la obra los domingos | novela *1930: El origen* (ficción histórica, fuente secundaria); que sea los domingos es valor de juego |
+| Se trabajó en tres turnos, día y noche, y el público se acercaba a alentar a los obreros | público mirando la obra los domingos; curiosos asomados al alambrado, más a medida que avanza la obra | novela *1930: El origen* (ficción histórica, fuente secundaria); que sea los domingos y cuántos curiosos hay es valor de juego |
 | El primer partido del Mundial se jugó el 13 de julio de 1930 en el Estadio Pocitos: Francia 4, México 1 | foto de Erre "Una foto en el pasto", decisión "El arco de Pocitos" | FIFA; ESPN |
 | En ese partido, Lucien Laurent (Francia) hizo el primer gol de la historia de los Mundiales, a los 19 minutos | foto de Erre "Otra foto, entre los árboles" | FIFA; El Observador |
 | El Estadio Pocitos era la cancha de Peñarol; se demolió y la ciudad creció encima | foto de Erre "La última foto" | Wikipedia; C5N (no coinciden en el año de la demolición, por eso el juego no lo da) |
@@ -75,6 +75,7 @@ Todo lo que el juego presenta como histórico tiene que estar acá con su fuente
 ## Pendiente de verificar
 
 - **La barraca:** en Montevideo «barraca» es hoy el nombre de los comercios de materiales de construcción, pero no encontré una fuente que describa cómo eran en 1930 ni cuál abastecía la obra. El local del juego (frente a la entrada, con frontis y patio de acopio) es valor de juego. Pistas para buscar: el estudio del Instituto de Historia de la FADU sobre los permisos de construcción de Montevideo (1907-1931) y el Archivo de la Ciudad.
+- **Los vehículos de la obra:** el juego muestra carros a caballo y camiones de la época como ambientación. No encontré una fuente que diga con qué se sacó la tierra ni con qué se llevaron los materiales en 1929-1930. Lo mismo vale para el camión de los obreros, la parada y el perro de la obra.
 
 - **Las esquinas en 1930:** el hueco con portones está confirmado en el estadio actual; falta una fuente de 1930 que lo muestre.
 - **Capacidad en 1930:** ninguna fuente da una cifra. Las capacidades por tribuna del juego (90.000 lugares en total) son valores de juego.

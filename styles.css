@@ -68,6 +68,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .steps button{min-height:40px;border:0;border-radius:2px;background:transparent;font-weight:600;font-size:14px;padding:0 10px}
 .steps button:hover{background:var(--pan)}
 .steps .ap[data-s=on]{color:var(--ok)}
+.steps .aps{display:none}
+@media(max-width:1000px){.steps .apl{display:none}.steps .aps{display:inline}.steps button{padding:0 7px}}
 .inaug{background:var(--gold);color:var(--goldk);border:0;border-radius:var(--r);padding:10px 16px;font:700 14px/1.2 var(--deco);text-transform:uppercase;letter-spacing:.1em;min-height:44px;box-shadow:0 0 0 1px var(--goldk) inset,0 0 0 3px var(--gold) inset}
 .view{position:absolute;inset:0}
 #toasts{position:absolute;right:calc(var(--sideR) + var(--gap));top:calc(var(--barH) + 96px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(380px,calc(100% - 2*var(--gap)));pointer-events:none;z-index:2}
@@ -363,4 +365,4 @@ blockquote.erre span{display:block;margin-top:4px;font-style:normal;font-weight:
 @media(hover:none),(max-width:760px){.sndv{display:none}}
 @media(prefers-reduced-motion:reduce){.sndv{transition:none}}
 /* Celular: Oficina y Barraca solo con ícono, para que la barra de abajo entre en una fila con la caja */
-@media(max-width:760px){.hud.b .ofib>span{display:none}.hud.b .ofib{padding:0 12px;min-width:44px;justify-content:center}}
+@media(max-width:1000px){.hud.b .ofib>span{display:none}.hud.b .ofib{padding:0 12px;min-width:44px;justify-content:center}}

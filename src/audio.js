@@ -60,6 +60,11 @@ const LIB={
   etapa(){[523,659,784].forEach((f,i)=>tone(f,.9,{type:'triangle',v:.1,t:i*.11}))},       // nueva etapa de la guía
   saga(){[659,784,988,1319].forEach((f,i)=>{tone(f,1.8,{v:.08,t:i*.22});tone(f*1.004,1.8,{v:.05,t:i*.22})})}, // Erre: notas suspendidas, en lila
   parte(){[0,.09,.18].forEach(t=>noise(.035,{f:3200,v:.08,t,q:3}));tone(1568,.7,{v:.08,t:.3})}, // máquina de escribir y campanilla
+  bocina(){[0,.24].forEach(t=>{tone(392,.17,{type:'square',v:.045,t});tone(311,.17,{type:'square',v:.035,t})})}, // bocina de camión: dos toques
+  relincho(){for(let i=0;i<7;i++)tone(1150-i*70+(i%2?170:0),.11,{type:'sawtooth',v:.028,t:i*.075});noise(.3,{f:900,v:.03,t:.52})}, // relincho y resoplido
+  hola(){tone(1500,.16,{v:.06,to:2100});tone(2100,.22,{v:.06,t:.2,to:1400})},          // silbido de saludo
+  ladrido(){[0,.2].forEach(t=>{tone(520,.09,{type:'sawtooth',v:.07,t,to:330});noise(.07,{f:900,v:.05,t,q:1})})}, // dos ladridos
+  festejo(){[523,659,784,1047].forEach((f,i)=>tone(f,i===3?1.1:.35,{type:'triangle',v:.1,t:i*.13}));for(let i=0;i<46;i++){const t=.15+Math.random()*1.7;noise(.035,{f:1400+Math.random()*1800,v:.02+Math.random()*.03,t,q:1.4})}}, // fanfarria y aplauso
   fin(g){const up=[523,659,784,1047],dn=[784,659,587,523],s=g==='C'?dn:up;s.forEach((f,i)=>tone(f,i===3?1.4:.5,{type:'triangle',v:.13,t:i*.16}))},
 };
 export function sfx(id,arg){if(!ctx||pref.mute||!LIB[id])return;if(ctx.state==='suspended')ctx.resume();try{LIB[id](arg)}catch{}}
