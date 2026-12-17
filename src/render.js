@@ -126,7 +126,7 @@ function veins(c,faces,z0,z1){
    bandera) y una base en proa (el barco de los inmigrantes) con alas horizontales, según la reconstrucción del diseño original de Daniel Thul. La altura es de juego: unas 3,5 veces la Olímpica.
    Se construye por etapas: sube el fuste, después aparecen los balcones y al final la bandera.
    En la proa, la Alegoría de la Victoria de Zorrilla, que nunca se colocó: punteada en lila mientras falta (es el hueco de la saga 1930); en bronce si se coloca. */
-const TW={x0:12.35,x1:13.15,y0:-.4,y1:.4,H:15};
+const TW={x0:-13.15,x1:-12.35,y0:-.4,y1:.4,H:15};
 // Bandera que flamea: se dibuja en tiras verticales que suben y bajan como una onda. Quieta si se pidió menos movimiento.
 // Es la bandera de Uruguay: nueve franjas horizontales (cinco blancas y cuatro azules, blanca arriba y abajo)
 // y, arriba a la izquierda, un cuadro blanco con el Sol de Mayo, que ocupa el alto de las cinco primeras franjas.
@@ -147,12 +147,12 @@ function tower(p,conc,wood){
   if(pr>0){
     // El hormigón sube detrás del encofrado de madera, sin saltar de color al terminar.
     if(ch>0)box(T.x0,T.y0,T.x1,T.y1,0,ch,conc,'torre');if(sh-ch>.005)box(T.x0,T.y0,T.x1,T.y1,ch,sh-ch,wood,'torre');if(pr<1)towerScaf(sh);
-    const fh=sh*.92;box(T.x1,-.3,T.x1+.24,-.18,0,fh,fn,'torre');box(T.x1,.18,T.x1+.24,.3,0,fh,fn,'torre');box(12.69,T.y1,12.81,T.y1+.24,0,fh,fn,'torre');
+    const fh=sh*.92;box(T.x1,-.3,T.x1+.24,-.18,0,fh,fn,'torre');box(T.x1,.18,T.x1+.24,.3,0,fh,fn,'torre');box(-12.81,T.y1,-12.69,T.y1+.24,0,fh,fn,'torre');
     if(sh>5.3)box(T.x0-.15,-1.75,T.x1+.1,1.75,5.12,.16,fn,'torre');
     const nbf=pr>=1?9:Math.max(0,pr-.8)/.2*9,nb=Math.ceil(nbf);
     for(let i=0;i<nb;i++)if(nbf-i>.05)box(T.x0-.14,T.y0-.14,T.x1+.14,T.y1+.14,T.H*.6+i*T.H*.036,.08,c,'torre');
     if(pr>=1){box(T.x0-.1,T.y0-.1,T.x1+.1,T.y1+.1,T.H,.35,conc,'torre');
-      const s=P(12.75,0,T.H+.35),e=P(12.75,0,T.H+3.2);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
+      const s=P(-12.75,0,T.H+.35),e=P(-12.75,0,T.H+3.2);ctx.strokeStyle='#666';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
       flag(e[0],e[1],sc*1.35,sc*.9)}
   }
   grow('torre',[P(T.x0,T.y0,0),P(T.x1,T.y1,T.H)]);
@@ -160,12 +160,12 @@ function tower(p,conc,wood){
 function prow(p,conc,wood,t){
   const pr=S.done.torre/OBI.torre.q;if(pr<.3)return;
   // Proa: bloque en cuña que sale de la base de la torre hacia el campo; era el pedestal de la escultura (reconstrucción de D. Thul).
-  const z0=3,z1=5.3,c=pr>=1?conc:wood,A=[12.35,-.75],B=[12.35,.75],C=[10.85,0];
+  const z0=3,z1=5.3,c=pr>=1?conc:wood,A=[-12.35,-.75],B=[-12.35,.75],C=[-10.85,0];
   const F=[P(B[0],B[1],z0),P(C[0],C[1],z0),P(C[0],C[1],z1),P(B[0],B[1],z1)],Tp=[P(A[0],A[1],z1),P(C[0],C[1],z1),P(B[0],B[1],z1)];
   poly(F,c.l);poly(Tp,c.t,hl==='torre'?PAL.sel:null,2);HP.push(['torre',F],['torre',Tp]);
   if(pr<1)return;
   // Alegoría de la Victoria (boceto de J. L. Zorrilla de San Martín): figura con túnica, en movimiento, con los dos brazos en alto.
-  const st=S.esc&&S.esc.st,b=P(11.4,0,z1),k=sc*1.25,X=([x,y])=>[b[0]+x*k,b[1]+y*k];
+  const st=S.esc&&S.esc.st,b=P(-11.4,0,z1),k=sc*1.25,X=([x,y])=>[b[0]+x*k,b[1]+y*k];
   const robe=[[-.24,0],[.06,0],[.34,-.06],[.4,-.34],[.2,-.6],[.16,-1.02],[.1,-1.22],[-.1,-1.22],[-.17,-.98],[-.13,-.56],[-.22,-.3]].map(X);
   const arms=[[[-.11,-1.16],[-.4,-1.28],[-.33,-1.7]],[[.11,-1.16],[.38,-1.3],[.3,-1.72]]].map(a=>a.map(X)),head=X([-.02,-1.36]);
   const draw=(fill,stroke,lw)=>{poly(robe,fill,stroke,lw);ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(lw,.1*k);ctx.lineCap='round';ctx.lineJoin='round';
@@ -179,15 +179,15 @@ function prow(p,conc,wood,t){
 /* ---------- el estadio en óvalo ----------
    Planta elíptica con cuatro tribunas independientes (FIFA). Por fuera, una fachada continua; por dentro, un hueco
    con portones en cada esquina: esas esquinas son la obra "Accesos". El óvalo es una superelipse (lados algo rectos,
-   para que entre el campo) y sus medidas son valores de juego. Cabeceras: Colombes al norte (−y) y Amsterdam al sur (+y);
-   laterales: Olímpica al este (+x, con la torre) y América al oeste (−x). Así el orden coincide con el real, sin espejo,
-   y la cámara (que mira desde +x+y) ve la obra desde el sureste, como la vista aérea de 1930 (CdF 165FMHE): la torre
-   adelante a la derecha y la pista y el parque al fondo. */
+   para que entre el campo) y sus medidas son valores de juego. Cabeceras: Colombes al norte (+y) y Amsterdam al sur (−y);
+   laterales: Olímpica al este (−x, con la torre) y América al oeste (+x). Así el orden coincide con el real, sin espejo,
+   y la cámara (que mira desde +x+y) ve la obra desde el noroeste, por encima de la América: la torre queda al fondo,
+   vista de frente por encima de la cancha, como en la vista aérea actual que eligió Manuel y en la de 1930 (CdF 166FMHE). */
 const OV={a:8.6,b:11.4,dep:3.9},D2R=Math.PI/180;
 const spow=v=>Math.sign(v)*Math.abs(v)**(2/3);
 const ovp=(th,d)=>[(OV.a+d)*spow(Math.cos(th)),(OV.b+d)*spow(Math.sin(th))];
 // Cada tribuna ocupa un tramo de ángulos y deja 10° libres en cada esquina. k es la altura relativa de sus escalones.
-const ST={oli:{a0:-40,a1:40,k:1.35,n:10},ame:{a0:140,a1:220,k:1.15,n:10},col:{a0:230,a1:310,k:1,n:8},ams:{a0:50,a1:130,k:1,n:8}};
+const ST={oli:{a0:140,a1:220,k:1.35,n:10},ame:{a0:-40,a1:40,k:1.15,n:10},col:{a0:50,a1:130,k:1,n:8},ams:{a0:230,a1:310,k:1,n:8}};
 const keyOf=q=>q.reduce((s,[x,y])=>s+x+y,0)/q.length;
 // Tramos precalculados: tres escalones por tribuna (0 junto al campo, 2 arriba y afuera), cortados en tramos curvos.
 const SEG={},GH={};
@@ -313,15 +313,15 @@ function bowl(p,tp){
   bowlClose();
 }
 /* La pendiente (solo dibujo): el terreno bajaba hacia el lado de la tribuna América (ESPN, citando a
-   Luis Prats). Se sugiere con un oscurecido suave hacia ese lado (−x) y curvas de nivel, como en un plano.
+   Luis Prats). Se sugiere con un oscurecido suave hacia ese lado (+x) y curvas de nivel, como en un plano.
    No cambia la altura de nada: levantar el terreno en 3D obligaría a rehacer el suelo, los toques y la cámara. */
 function slope(p){
-  const a=P(4,0,0),b=P(-30,0,0),g=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+  const a=P(-4,0,0),b=P(30,0,0),g=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
   g.addColorStop(0,'rgba(40,24,8,0)');g.addColorStop(.45,'rgba(40,24,8,.08)');g.addColorStop(1,'rgba(40,24,8,.17)');
   poly([[-90,-90],[90,-90],[90,90],[-90,90]].map(([x,y])=>P(x,y,0)),g);
   ctx.save();ctx.strokeStyle=p.dark?mix(p.gr,'#ffffff',.3):mix(p.dig,'#000000',.45);ctx.lineWidth=Math.max(1.2,sc*.07);ctx.lineCap='round';
   for(let x0=-27;x0<=33;x0+=5){ctx.globalAlpha=.26+.2*Math.max(0,x0)/33;ctx.beginPath();
-    for(let i=0;i<=48;i++){const y=-34+i*68/48,x=x0+.9*Math.sin(y/5.5+x0*.7)+.5*Math.sin(y/2.3+x0),q=P(-x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke()}
+    for(let i=0;i<=48;i++){const y=-34+i*68/48,x=x0+.9*Math.sin(y/5.5+x0*.7)+.5*Math.sin(y/2.3+x0),q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke()}
   ctx.restore();
 }
 let TURF=null;
@@ -341,10 +341,13 @@ const hsh=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
    Inspirado en las fotos aéreas de la obra (1930) y en el mosaico aéreo de 1926: la obra rodeada por un obrador de
    tierra removida, galpones y pilas de madera; caminos de tierra anchos y curvos; del lado de la América, el parque con
    árboles en grupos y la pista de atletismo; del lado de la Olímpica, la calle recta con su fila de árboles y las casas.
-   Las posiciones son de juego (no es un plano). Se arma una sola vez con un azar fijo que no toca la semilla de la partida.
-   Las coordenadas de abajo se escribieron con la cámara mirando desde el noroeste; después de armar el mapa se giran
-   media vuelta (ver «El entorno gira con el estadio»). */
+   Adelante (al norte), una calle en diagonal, con la ciudad del otro lado; al suroeste, el Hospital Pereira Rossell.
+   Las posiciones son de juego (no es un plano). Se arma una sola vez con un azar fijo que no toca la semilla de la partida. */
 const MH=MAP.half,RR=23.2,TRK={x:28.8,y:4,a:3.9,b:7.6};
+// Calle del frente: una calle recta y un poco en diagonal por el lado norte del predio, como la que pasa por el noreste en el
+// mosaico de 1926. No tenemos su nombre de entonces; su trazado es valor de juego.
+const YA=x=>29.3-.1*x;
+const HOSP={x0:37,x1:46,y0:-33,y1:-15};
 const PARK=[],HOUSES=[],FIELDS=[],OTREES=[],OHOUSES=[],INPARC=[];
 // Caminos: [ancho, color ('rd' tierra, 'pa' sendero del parque), tramos M/L/Q en coordenadas del terreno]
 const ROADS=[
@@ -353,20 +356,23 @@ const ROADS=[
   [1.9,'rd',[['M',-28.5,-MH],['L',-28.5,MH]]],
   [1.3,'rd',[['M',0,-RR],['L',0,-28.5]]],
   [1.3,'rd',[['M',-RR,2],['L',-28.5,2]]],
-  [1.1,'pa',[['M',10,RR],['Q',14,29,6,MH]]],
+  [1.1,'pa',[['M',10,RR],['Q',12.6,26,11.4,YA(11.4)-.9]]],
   [1.1,'pa',[['M',RR,14],['Q',25.5,13.5,25.6,10.5]]],
-  [1.1,'pa',[['M',RR-2,RR],['Q',28,27,MH,30]]],
-  [1.1,'pa',[['M',RR,-12],['Q',27,-14,MH,-21]]]
+  [1.1,'pa',[['M',RR-2,RR],['Q',27,25.4,30.5,YA(30.5)-.9]]],
+  [1.1,'pa',[['M',RR,-12],['Q',27,-14,MH,-21]]],
+  [1.9,'rd',[['M',-MH,YA(-MH)],['L',MH,YA(MH)]]]
 ];
 // Accesos de servicio (valor de juego), aparte de ROADS para no cambiar dónde se plantan los árboles:
-// el ramal de la barraca hacia el camino de la ciudad y el desvío con parada que pasa por fuera de la Oficina de obra.
+// el ramal de la barraca hacia la calle del frente, el que sale del camino de la obra hacia la misma calle, y el desvío
+// con parada que pasa por fuera de la Oficina de obra.
 const RD2=[
-  [1.3,'rd',[['M',8.4,-28.5],['L',8.4,-23.2]]],
+  [1.3,'rd',[['M',7.6,YA(7.6)],['L',7.6,RR]]],
+  [1.3,'rd',[['M',0,RR],['L',0,YA(0)]]],
   [1.1,'rd',[['M',RR,-2.2],['L',19.7,-2.2],['Q',19,-2.2,19,-1.5],['L',19,3.7],['Q',19,4.4,19.7,4.4],['L',RR,4.4]]]
 ];
 const STOP={x:18.3,y:.9};
-// Entrada a la obra: del camino que la rodea hasta el hueco de la esquina (135°, entre la América y la Amsterdam), y una rampa que baja al pozo.
-const GATE=135*Math.PI/180;
+// Entrada a la obra: del camino que la rodea hasta el hueco de la esquina (45°, entre la América y la Colombes, adelante), y una rampa que baja al pozo.
+const GATE=45*Math.PI/180;
 // Camino que rodea la pista: polígono cerrado alrededor del óvalo.
 const LOOP=Array.from({length:28},(_,i)=>{const a=i/28*6.283;return[TRK.x+Math.cos(a)*(TRK.a+1.5),TRK.y+Math.sin(a)*(TRK.b+1.5)]});
 // Caminos como franjas en el terreno: el ancho es real en cualquier dirección (antes era un trazo de ancho fijo en
@@ -404,7 +410,7 @@ function track(p){const pp=q=>q.map(([x,y])=>P(x,y,0)),a=TRK.a,h=TRK.b-TRK.a;
 function roadModel(){if(ROADM)return ROADM;
   const loop=Array.from({length:96},(_,i)=>{const a=i/96*6.283;return[TRK.x+Math.cos(a)*(TRK.a+1.5),TRK.y+Math.sin(a)*(TRK.b+1.5)]});
   ROADM=[...ROADS.map(([w,c,seg])=>road(segPts(seg),w,c)),...RD2.map(([w,c,seg])=>road(segPts(seg),w,c,{dark:1})),road(loop,1.05,'pa',{closed:true})];
-  const g=ovp(GATE,OV.dep+1.2);GATEM=[road(segPts([['M',-14.6,RR],['Q',-13.4,18.5,g[0],g[1]]]),1.3,'rd')];return ROADM}
+  const g=ovp(GATE,OV.dep+1.2);GATEM=[road(segPts([['M',7.6,RR],['Q',8.6,18.4,g[0],g[1]]]),1.3,'rd')];return ROADM}
 function stripPath(sd,cl){const[L,R]=sd;ctx.beginPath();const mv=(q,i)=>{const s=P(q[0],q[1],0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])};
   if(cl){L.forEach(mv);ctx.closePath();R.forEach(mv);ctx.closePath()}else{L.forEach(mv);for(let i=R.length-1;i>=0;i--){const s=P(R[i][0],R[i][1],0);ctx.lineTo(s[0],s[1])}ctx.closePath()}}
 // Se pinta por capas sobre todos los caminos a la vez: primero la orilla de pasto gastado, después el borde y al
@@ -423,10 +429,9 @@ const OUTCREEK=[[17,-7],[20.5,-9.2],[24,-8.4],[27.5,-11],[31,-10.6],[MH,-12.5]];
 const SHEDS=[[-8,-20.9,-5,-18.7],[-2,-20.9,1.4,-18.7],[6,-20.9,8.8,-18.7],[-6,18.7,-3.2,20.9],[4,18.7,7.2,20.9],[18.7,-6,20.9,-3],[18.7,5,20.9,8.6],[-20.9,4,-18.7,7]].map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,h:1+.25*(i%3)}));
 const TIMBER=[[-19.6,-12],[19.4,12],[-12,19.6],[12,-19.8],[20,-12.6],[-19.8,12.5]];
 const DERR=[[21.8,-.6],[-3.4,-20.2]];
-// Barraca: el comercio de materiales del barrio, adelante, entre el camino que rodea la obra y el de la ciudad,
-// como el obrador en primer plano de la vista aérea de 1930 (CdF 165FMHE). Local con frontis hacia el camino de la ciudad
-// y, delante, el patio de acopio a la vista. Su lugar y su forma son valores de juego. (Ya en coordenadas giradas.)
-const BAR={x0:-6.3,y0:24.4,x1:-1.5,y1:25.9,h:1.9,py:27.3,lx1:-.9};
+// Barraca: el comercio de materiales del barrio, adelante, entre el camino que rodea la obra y la calle del frente.
+// Local con frontis hacia la calle y, delante, el patio de acopio a la vista. Su lugar y su forma son valores de juego.
+const BAR={x0:1.5,y0:24.6,x1:6.3,y1:26.1,h:1.9,py:27.6,lx1:7.1};
 let barOpen=false,barAl=false;export function setBar(on){barOpen=on}export function setBarAlert(on){barAl=on}
 (function(){
   let n=1;const r=()=>hsh(n++*1.618+.5);
@@ -443,25 +448,19 @@ let barOpen=false,barAl=false;export function setBar(on){barOpen=on}export funct
   }
   // Alameda: una fila de árboles a lo largo del camino de la izquierda.
   for(let y=-26;y<=33;y+=1.8)PARK.push([-26.7+(r()-.5)*.3,y,1+r()*.25,1]);
-  // Casas blancas bajas del otro lado de los dos caminos rectos, con huecos.
-  for(const side of[0,1]){let t=-33;while(t<30){const w=2+r()*1.4;if(r()<.62){const d0=30.4,d1=d0+2+r()*1.2;HOUSES.push(side?{x0:-d1,y0:t,x1:-d0,y1:t+w}:{x0:t,y0:-d1,x1:t+w,y1:-d0});const h=HOUSES[HOUSES.length-1];h.h=1.1+r()*.7;h.c=Math.floor(r()*5);h.k=r()}t+=w+.4+r()*2}}
+  // (Las casas del otro lado de los dos caminos rectos ahora salen de la ciudad irregular, más abajo.)
+  for(let i=0;i<120;i++)r();
   // Terrenos loteados entre el camino que rodea la obra y los caminos rectos (atrás y a la izquierda), y al frente a la izquierda.
   const lots=(ax,u0,u1,t0,t1)=>{let t=t0;while(t<t1-1){const w=Math.min(t1-t,3+r()*4);INPARC.push(ax==='x'?{x0:t,y0:u0,x1:t+w,y1:u1,t:r()<.5?0:3,fen:r()<.7}:{x0:u0,y0:t,x1:u1,y1:t+w,t:r()<.5?0:3,fen:r()<.7});t+=w}};
   lots('x',-27.5,-24.1,-27.5,RR-.5);lots('y',-27.5,-24.1,-23.5,27.5);
-  for(let x=-27.5;x<-1;){const w=4+r()*4;INPARC.push({x0:x,y0:24.3,x1:Math.min(-1,x+w),y1:MH-.6,t:Math.floor(r()*4),fen:r()<.6});x+=w}
-  for(let i=0;i<4;i++){const x=-24+i*5.5+r()*2,y=27+r()*4;HOUSES.push({x0:x,y0:y,x1:x+2.2,y1:y+1.8,h:1.1+r()*.5,c:Math.floor(r()*5),k:r()})}
+  for(let x=-27.5;x<-1;){const w=4+r()*4,x1=Math.min(-1,x+w);INPARC.push({x0:x,y0:24.3,x1,y1:YA(x1)-1.25,t:Math.floor(r()*4),fen:r()<.6});x+=w}
+  // (Las casas sueltas del frente ahora son la ciudad del otro lado de la calle del frente; se gasta el mismo azar.)
+  for(let i=0;i<20;i++)r();
   // Afuera de la zona navegable, hasta 105 de distancia y cada vez más esfumado:
   // atrás, la ciudad de casas bajas en manzanas; adelante y a los costados, chacras con alguna casa.
   for(let x0=-105;x0<105;x0+=14)for(let y0=-105;y0<105;y0+=14){
     if(x0>=-MH&&x0<MH&&y0>=-MH&&y0<MH)continue;
     const cx=x0+7,cy=y0+7,f=Math.min(1,(Math.max(Math.abs(cx),Math.abs(cy))-MH)/60);
-    if(cx+cy<-14&&r()<.92){
-      FIELDS.push({x0,y0,f,u:true,k:''});
-      if(f<.6)for(const s of[0,1,2,3])for(let t=.9;t<12.5;){const w=2.2+r()*2.4;if(t+w>13.1)break;const d=2.2+r()*.8,a=1-f*.9;
-        const b=s===0?{x0:x0+t,y0:y0+.9,x1:x0+t+w,y1:y0+.9+d}:s===1?{x0:x0+t,y0:y0+13.1-d,x1:x0+t+w,y1:y0+13.1}:s===2?{x0:x0+.9,y0:y0+t,x1:x0+.9+d,y1:y0+t+w}:{x0:x0+13.1-d,y0:y0+t,x1:x0+13.1,y1:y0+t+w};
-        if((s<2)||(t>3.2&&t+w<10))OHOUSES.push({...b,h:1+r()*.8,c:Math.floor(r()*5),k:r(),a,nw:true});t+=w+.3}
-      continue;
-    }
     const dx=r()<.5,m=1+Math.floor(r()*3),st=[];
     let a=0;for(let i=0;i<m;i++){const b=i===m-1?14:a+14/m*(.75+r()*.5);st.push({a,b,t:Math.floor(r()*4),fen:r()<.4});a=b}
     FIELDS.push({x0,y0,f,dx,st,k:''});
@@ -469,29 +468,98 @@ let barOpen=false,barAl=false;export function setBar(on){barOpen=on}export funct
     if(r()<.18&&f<.8){const hx=x0+2+r()*8,hy=y0+2+r()*8;OHOUSES.push({x0:hx,y0:hy,x1:hx+2.4,y1:hy+1.9,h:1.1,c:Math.floor(r()*5),k:r(),a:1-f*.9,nw:true})}
   }
 })();
-/* El entorno gira con el estadio. La cámara ahora mira desde el sureste, como la vista aérea de 1930 (CdF 165FMHE),
-   así que el mapa se gira media vuelta alrededor del centro de la obra: la pista y el parque quedan al fondo, del lado
-   de la América; la calle recta con su fila de árboles y las casas, del lado de la Olímpica; el camino de la ciudad,
-   adelante. Coincide con el mosaico de 1926 (la pista al oeste-suroeste, la calle recta al noreste). Solo dibujo. */
+/* Ajustes del frente: los árboles del parque no pisan la calle del frente, la barraca ni sus accesos. */
 {
-  const rp=a=>{a[0]=-a[0];a[1]=-a[1]},rq=o=>{const{x0,x1,y0,y1}=o;o.x0=-x1;o.x1=-x0;o.y0=-y1;o.y1=-y0};
-  for(const r of[...ROADS,...RD2])for(const g of r[2])for(let i=1;i<g.length;i++)g[i]=-g[i];
-  TRK.x=-TRK.x;TRK.y=-TRK.y;LOOP.forEach((q,i)=>{const a=i/LOOP.length*6.283;q[0]=TRK.x+Math.cos(a)*(TRK.a+1.5);q[1]=TRK.y+Math.sin(a)*(TRK.b+1.5)});
-  STOP.x=-STOP.x;STOP.y=-STOP.y;
-  for(const L of[CREEK,OUTCREEK,TIMBER,DERR,PARK,OTREES])L.forEach(rp);
-  for(const L of[SHEDS,HOUSES,OHOUSES,INPARC])L.forEach(rq);
-  FIELDS.forEach(f=>{f.x0=-f.x0-14;f.y0=-f.y0-14});
-  // Lugar de la barraca y del ramal que la une con el camino de la obra: se recortan los lotes que los pisan.
-  const cut=(x0,x1,y0,y1)=>{for(let i=INPARC.length-1;i>=0;i--){const c=INPARC[i];if(c.y1<y0||c.y0>y1||c.x1<x0||c.x0>x1)continue;
-    const L={...c,x1:x0},Rg={...c,x0:x1};INPARC.splice(i,1);if(L.x1-L.x0>1)INPARC.push(L);if(Rg.x1-Rg.x0>1)INPARC.push(Rg)}};
-  cut(BAR.x0-.5,BAR.lx1+.5,BAR.y0-.3,BAR.py+.3);cut(-9.2,-7.6,23.5,28);
-  /* Hospital Pereira Rossell (1908): pabellones claros al fondo, detrás de la pista, del lado de la América, donde lo ubica
-     el mosaico de 1926 respecto de la obra. Queda afuera de la zona navegable; la forma de los pabellones es de juego. */
-  const HX0=-47,HX1=-38,HY0=-10,HY1=8,inH=o=>o.x1>HX0-1&&o.x0<HX1+1&&o.y1>HY0-1&&o.y0<HY1+1;
+  const off=(x,y)=>y>YA(x)-1.1||(x>BAR.x0-1.2&&x<BAR.lx1+1.2&&y>BAR.y0-1&&y<YA(x))||(y>RR&&(Math.abs(x-7.6)<1.5||Math.abs(x)<1.5));
+  for(let i=PARK.length-1;i>=0;i--)if(off(PARK[i][0],PARK[i][1]))PARK.splice(i,1);
+  /* Hospital Pereira Rossell (1908): pabellones claros al suroeste, detrás de la pista, donde lo ubica el mosaico de 1926
+     respecto de la obra. Queda afuera de la zona navegable; la forma de los pabellones es de juego. */
+  const H=HOSP,inH=o=>o.x1>H.x0-1&&o.x0<H.x1+1&&o.y1>H.y0-1&&o.y0<H.y1+1;
   for(let i=OHOUSES.length-1;i>=0;i--)if(inH(OHOUSES[i]))OHOUSES.splice(i,1);
   for(let i=OTREES.length-1;i>=0;i--){const[x,y]=OTREES[i];if(inH({x0:x,x1:x,y0:y,y1:y}))OTREES.splice(i,1)}
-  for(let k=0;k<5;k++){const y=HY0+k*3.8;OHOUSES.push({x0:HX0,y0:y,x1:HX1-2.4,y1:y+1.7,h:1.7,c:0,k:.8,a:.9})}
-  OHOUSES.push({x0:HX1-1.6,y0:HY0,x1:HX1,y1:HY1-.4,h:2.3,c:0,k:.8,a:.9});
+  for(let k=0;k<5;k++){const y=H.y0+k*3.8;OHOUSES.push({x0:H.x0+2.4,y0:y,x1:H.x1,y1:y+1.7,h:1.7,c:0,k:.8,a:.9})}
+  OHOUSES.push({x0:H.x0,y0:H.y0+.4,x1:H.x0+1.6,y1:H.y1,h:2.3,c:0,k:.8,a:.9});
+}
+/* ---------- Ciudad irregular ----------
+   Como en el mosaico aéreo de 1926: el barrio no es una grilla sola. Cada zona tiene su propia grilla (con su ángulo, calles
+   que no son del todo perpendiculares y manzanas de distinto tamaño); donde dos zonas se encuentran, y donde las cruzan
+   las avenidas diagonales, las manzanas quedan cortadas en triángulos y trapecios. Las casas se alinean a su calle sobre el
+   borde de la manzana, con casas de esquina y algún baldío; el fondo queda libre. Todo es valor de juego (inspirado en el
+   mosaico, no calcado) y se arma una sola vez, con un azar fijo aparte del de la partida. */
+const CBLK=[],CITYH=[];
+(function(){
+  let n=7;const r=()=>hsh(n++*2.399+.31);
+  // Dónde hay ciudad: del otro lado de la calle del frente (adelante), afuera de la zona navegable hacia el oeste, y en una
+  // franja del otro lado de los dos caminos rectos (atrás). El hospital queda aparte.
+  const H=HOSP,inReg=(x,y)=>Math.abs(x)<104&&Math.abs(y)<104&&!(x>H.x0-1.5&&x<H.x1+1.5&&y>H.y0-1.5&&y<H.y1+1.5)&&
+    (y>YA(x)+1.1||(x>MH&&y>-21)||(x<-29.5&&x>-43.6&&y<48)||(y<-29.5&&y>-43.6&&x<48));
+  for(const c of FIELDS)c.u=inReg(c.x0+7,c.y0+7);
+  for(let i=OHOUSES.length-1;i>=0;i--){const o=OHOUSES[i];if(o.nw&&inReg((o.x0+o.x1)/2,(o.y0+o.y1)/2))OHOUSES.splice(i,1)}
+  for(let i=OTREES.length-1;i>=0;i--)if(inReg(OTREES[i][0],OTREES[i][1]))OTREES.splice(i,1);
+  // Zonas: semilla, grupo (las del mismo grupo comparten grilla), ángulo, desvío de la perpendicular, medidas de manzana.
+  // El grupo 0 sigue a los dos caminos rectos, así la primera fila de casas les da el frente.
+  // El grupo 0 sigue a la calle del frente (la primera fila de casas le da el frente); el 1, a los dos caminos rectos de atrás.
+  const ga=Math.atan(-.1)/D2R,gb=(ga+90)*D2R,O0=[.55*Math.cos(gb),29.3+.55*Math.sin(gb)];
+  const D=[
+    {x:-14,y:40,g:0,a:ga,sk:0,bw:6.4,bd:5.6,j:.15,o:O0},{x:16,y:37,g:0,a:ga,sk:0,bw:6.4,bd:5.6,j:.15,o:O0},
+    {x:-36,y:-6,g:1,a:0,sk:0,bw:6.4,bd:5.6,j:.15,o:[-29,-29]},{x:-6,y:-36,g:1,a:0,sk:0,bw:6.4,bd:5.6,j:.15,o:[-29,-29]},
+    {x:-37,y:-37,g:1,a:0,sk:0,bw:6.4,bd:5.6,j:.15,o:[-29,-29]},{x:28,y:-37,g:1,a:0,sk:0,bw:6.4,bd:5.6,j:.15,o:[-29,-29]},
+    {x:-38,y:30,g:2,a:12,sk:-5,bw:6.8,bd:5.6,j:.35},{x:-10,y:66,g:3,a:-14,sk:6,bw:5.8,bd:6.6,j:.35},
+    {x:30,y:62,g:4,a:22,sk:-4,bw:7.2,bd:5.4,j:.35},{x:58,y:30,g:5,a:30,sk:5,bw:7.6,bd:5.4,j:.35},
+    {x:62,y:-6,g:6,a:8,sk:3,bw:7,bd:6,j:.3},{x:-48,y:80,g:7,a:6,sk:-4,bw:6.4,bd:6,j:.35},
+    {x:84,y:64,g:8,a:-9,sk:4,bw:7,bd:6.4,j:.3},{x:92,y:-12,g:9,a:4,sk:2,bw:8,bd:6,j:.3}];
+  const AV=[[10,48,1,.55,1.7],[50,10,.35,1,1.5]].map(([x,y,dx,dy,w])=>{const l=Math.hypot(dx,dy);return{x,y,nx:-dy/l,ny:dx/l,w}});
+  const s=.6;
+  const clip=(q,nx,ny,c)=>{const o=[];for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],da=a[0]*nx+a[1]*ny-c,db=b[0]*nx+b[1]*ny-c;
+    if(da>=0)o.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o};
+  const area=q=>{let a=0;for(let i=0;i<q.length;i++){const u=q[i],v=q[(i+1)%q.length];a+=u[0]*v[1]-v[0]*u[1]}return a/2};
+  const cen=q=>{let x=0,y=0;for(const[a,b]of q){x+=a;y+=b}return[x/q.length,y/q.length]};
+  // Una grilla por grupo (las zonas del mismo grupo la comparten; así no se repiten manzanas).
+  for(const d of[...new Map(D.map(e=>[e.g,e])).values()]){
+    const a=d.a*D2R,b=a+Math.PI/2+d.sk*D2R,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)],det=A[0]*B[1]-A[1]*B[0],[ox,oy]=d.o||[d.x,d.y];
+    const W2=(u,v)=>[ox+u*A[0]+v*B[0],oy+u*A[1]+v*B[1]],UV=(x,y)=>[((x-ox)*B[1]-(y-oy)*B[0])/det,(A[0]*(y-oy)-A[1]*(x-ox))/det];
+    const cs=[[-104,-104],[104,-104],[104,104],[-104,104]].map(([x,y])=>UV(x,y)),us=cs.map(c=>c[0]),vs=cs.map(c=>c[1]);
+    const U=i=>i*d.bw+(i?(hsh(i*7.31+d.g*13.7)-.5)*d.bw*d.j:0),V=j=>j*d.bd+(j?(hsh(j*5.17+d.g*9.3)-.5)*d.bd*d.j:0);
+    const others=D.filter(e=>e.g!==d.g);
+    for(let i=Math.floor(Math.min(...us)/d.bw)-1;i<=Math.ceil(Math.max(...us)/d.bw);i++)for(let j=Math.floor(Math.min(...vs)/d.bd)-1;j<=Math.ceil(Math.max(...vs)/d.bd);j++){
+      let q=[W2(U(i)+s,V(j)+s),W2(U(i+1)-s,V(j)+s),W2(U(i+1)-s,V(j+1)-s),W2(U(i)+s,V(j+1)-s)];
+      const c0=cen(q);if(!inReg(c0[0],c0[1])&&!q.some(([x,y])=>inReg(x,y)))continue;
+      // Cerca de qué semilla queda: si es de otro grupo, la manzana se corta en la mitad de camino (con calle).
+      const own=D.filter(e=>e.g===d.g).reduce((m,e)=>Math.hypot(e.x-c0[0],e.y-c0[1])<Math.hypot(m.x-c0[0],m.y-c0[1])?e:m);
+      for(const e of others){const dx=own.x-e.x,dy=own.y-e.y,l=Math.hypot(dx,dy),nx=dx/l,ny=dy/l,mx=(own.x+e.x)/2,my=(own.y+e.y)/2;q=clip(q,nx,ny,mx*nx+my*ny+s);if(q.length<3)break}
+      if(q.length<3)continue;
+      for(const v of AV){const c1=cen(q),sd=(c1[0]-v.x)*v.nx+(c1[1]-v.y)*v.ny>=0?1:-1;q=clip(q,v.nx*sd,v.ny*sd,(v.x*v.nx+v.y*v.ny)*sd+v.w/2+s);if(q.length<3)break}
+      if(q.length<3||Math.abs(area(q))<3.5||!q.every(([x,y])=>inReg(x,y)))continue;
+      if(area(q)<0)q.reverse();
+      const c=cen(q),f=Math.min(1,Math.max(0,(Math.max(Math.abs(c[0]),Math.abs(c[1]))-MH)/60));
+      // Vereda/calle alrededor: la manzana agrandada, para que entre manzanas quede la calle de tierra.
+      const big=q.map((pt,k)=>{const pa=q[(k-1+q.length)%q.length],pb=q[(k+1)%q.length];let e1x=pt[0]-pa[0],e1y=pt[1]-pa[1],e2x=pb[0]-pt[0],e2y=pb[1]-pt[1];
+        const l1=Math.hypot(e1x,e1y),l2=Math.hypot(e2x,e2y);const n1=[e1y/l1,-e1x/l1],n2=[e2y/l2,-e2x/l2],bx=n1[0]+n2[0],by=n1[1]+n2[1],bl=Math.hypot(bx,by)||1,k2=Math.min(3,s/Math.max(.3,(bx*n1[0]+by*n1[1])/bl));
+        return[pt[0]+bx/bl*k2,pt[1]+by/bl*k2]});
+      CBLK.push({q,big,c,f,k:'',yd:r()});
+      if(f>=.45)continue;
+      // Casas sobre el borde: terrenos de ancho variable, con baldíos; en cada esquina, una casa de esquina.
+      const al=1-f*.9,nw=f>.22,L=q.length;
+      for(let k=0;k<L;k++){const P0=q[k],P1=q[(k+1)%L],ex=P1[0]-P0[0],ey=P1[1]-P0[1],len=Math.hypot(ex,ey);if(len<2)continue;
+        const ux=ex/len,uy=ey/len,nx=-uy,ny=ux;// hacia adentro (la manzana va en sentido antihorario)
+        const ang=(Q0,Q1,Q2)=>{const ax=Q0[0]-Q1[0],ay=Q0[1]-Q1[1],bx=Q2[0]-Q1[0],by=Q2[1]-Q1[1];return Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(Math.hypot(ax,ay)*Math.hypot(bx,by)))))};
+        const th0=ang(q[(k-1+L)%L],P0,P1),th1=ang(P0,P1,q[(k+2)%L]),dep=2+r()*.7,m0=Math.min(4,dep/Math.tan(th0/2)),m1=Math.min(4,dep/Math.tan(th1/2));
+        // Casa de esquina (en el vértice P0), si el ángulo no es muy agudo.
+        if(th0>.75&&r()<.8){const e0=[q[(k-1+L)%L][0]-P0[0],q[(k-1+L)%L][1]-P0[1]],l0=Math.hypot(...e0);if(l0>2*m0&&len>2*m0){const v0=[e0[0]/l0*m0,e0[1]/l0*m0],v1=[ux*m0,uy*m0];
+          CITYH.push({q:[[P0[0]+v0[0]*.06,P0[1]+v0[1]*.06],[P0[0]+v1[0],P0[1]+v1[1]],[P0[0]+v1[0]+v0[0],P0[1]+v1[1]+v0[1]],[P0[0]+v0[0],P0[1]+v0[1]]].map((pt,i)=>i?pt:[P0[0],P0[1]]),h:1.3+r()*.8,c:Math.floor(r()*5),k:r(),a:al,nw})}}
+        let t=m0+.15;while(t<len-m1-1.6){const w=Math.min(len-m1-t,1.9+r()*1.7);if(w<1.6)break;
+          if(r()<.84){const d2=dep*(.85+r()*.3),a0=[P0[0]+ux*t,P0[1]+uy*t],a1=[P0[0]+ux*(t+w),P0[1]+uy*(t+w)];
+            CITYH.push({q:[a0,a1,[a1[0]+nx*d2,a1[1]+ny*d2],[a0[0]+nx*d2,a0[1]+ny*d2]],h:1+r()*.9,c:Math.floor(r()*5),k:r(),a:al,nw})}
+          t+=w+(r()<.25?.5+r()*1.2:.12)}}
+    }
+  }
+})();
+// Suelo de la ciudad: calles de tierra alrededor de cada manzana y el fondo de las manzanas (huertas y patios).
+function cityGround(p){
+  if(onS(0,MH)||onS(-MH,MH)||onS(MH,YA(MH)))poly([P(-MH,YA(-MH)+.9,0),P(MH,YA(MH)+.9,0),P(MH,MH,0),P(-MH,MH,0)],mix(mix(p.rd,'#f4ead4',.18),p.fog,0));
+  for(const b of CBLK){if(!onS(b.c[0],b.c[1])&&!b.q.some(([x,y])=>onS(x,y)))continue;
+    if(b.k!==p.fog){b.rc=mix(mix(p.rd,'#f4ead4',.18),p.fog,b.f*.95);b.bc=b.f>=.45?mix(p.hw[1],p.fog,b.f*.95):mix(mix(p.gr,p.fg,.3+b.yd*.4),p.fog,b.f*.95);b.k=p.fog}
+    poly(b.big.map(([x,y])=>P(x,y,0)),b.rc);poly(b.q.map(([x,y])=>P(x,y,0)),b.bc)}
 }
 // Chacras: parcela plana; las aradas y sembradas (t 1 y 2) con surcos; algunas con alambrado.
 /* ---------- Detalle de las tribunas ----------
@@ -550,20 +618,25 @@ function puddles(p,tp){
     const pts=Array.from({length:12},(_,i)=>{const t=i/12*6.283,ex=Math.cos(t)*rx,ey=Math.sin(t)*ry;return P(c.x+ex*ca-ey*sa,c.y+ex*sa+ey*ca,c.dig?gz(c.x,c.y):0)});
     ctx.globalAlpha=.65*k;poly(pts,p.wa);ctx.globalAlpha=.35*k;poly(pts.slice(1,5),null,p.wet,1);ctx.globalAlpha=1}
 }
+/* Chacras irregulares: las esquinas de la grilla de 14 se corren al azar (fijo), salvo sobre el borde del mapa, y cada
+   parcela, surco y alambrado se lleva adentro de esa forma. Así quedan terrenos torcidos, como en el mosaico de 1926. */
+function fJit(X,Y){if((Math.abs(X)<=MH+.1&&Math.abs(Y)<=MH+.1)||Math.abs(X)>=104||Math.abs(Y)>=104)return[0,0];return[(hsh(X*.731+Y*.117+3.1)-.5)*5.4,(hsh(X*.193+Y*.877+7.7)-.5)*5.4]}
+function fMap(c,x,y){const J=c.J||(c.J=[fJit(c.x0,c.y0),fJit(c.x0+14,c.y0),fJit(c.x0+14,c.y0+14),fJit(c.x0,c.y0+14)]),u=(x-c.x0)/14,v=(y-c.y0)/14;
+  return P(x+(1-u)*(1-v)*J[0][0]+u*(1-v)*J[1][0]+u*v*J[2][0]+(1-u)*v*J[3][0],y+(1-u)*(1-v)*J[0][1]+u*(1-v)*J[1][1]+u*v*J[2][1]+(1-u)*v*J[3][1],0)}
 function fields(p){
-  const Q=(x0,y0,x1,y1)=>[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],band=[[],[],[],[]];
-  for(const c of FIELDS){
+  let fc=null;const Q=(x0,y0,x1,y1)=>[fMap(fc,x0,y0),fMap(fc,x1,y0),fMap(fc,x1,y1),fMap(fc,x0,y1)],band=[[],[],[],[]];
+  for(const c of FIELDS){fc=c;
     if(!onS(c.x0+7,c.y0+7))continue;
     if(!c.u&&c.f<.8)band[Math.min(3,c.f/.2|0)].push(c);
     if(c.k!==p.fog){c.rc=mix(p.rd,p.fog,c.f*.95);if(c.u)c.bc=mix(p.hw[1],p.fog,c.f*.95);else for(const s of c.st)s.cc=mix(p.fl[s.t],p.fog,c.f*.95);c.k=p.fog}
     poly(Q(c.x0,c.y0,c.x0+14,c.y0+14),c.rc);
     // Manzana de ciudad: de cerca, las casas se dibujan aparte; de lejos, solo la mancha clara de los techos.
-    if(c.u){if(c.f>=.6)poly(Q(c.x0+.9,c.y0+.9,c.x0+13.1,c.y0+13.1),c.bc);continue}
+    if(c.u)continue;
     for(const s of c.st){
       // La parcela va de a hasta b a lo ancho; los surcos corren a lo largo.
       const[x0,y0,x1,y1]=c.dx?[c.x0+s.a+.3,c.y0+.5,c.x0+s.b-.3,c.y0+13.5]:[c.x0+.5,c.y0+s.a+.3,c.x0+13.5,c.y0+s.b-.3],q=Q(x0,y0,x1,y1);
       poly(q,s.cc);ctx.globalAlpha=1-c.f*.95;
-      if(s.t===1||s.t===2){ctx.strokeStyle=p.fur;ctx.lineWidth=1;ctx.beginPath();const w=c.dx?x1-x0:y1-y0;for(let v=.6;v<w-.3;v+=.9){const a=c.dx?P(x0+v,y0+.2):P(x0+.2,y0+v),b=c.dx?P(x0+v,y1-.2):P(x1-.2,y0+v);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke()}
+      if(s.t===1||s.t===2){ctx.strokeStyle=p.fur;ctx.lineWidth=1;ctx.beginPath();const w=c.dx?x1-x0:y1-y0;for(let v=.6;v<w-.3;v+=.9){const a=c.dx?fMap(c,x0+v,y0+.2):fMap(c,x0+.2,y0+v),b=c.dx?fMap(c,x0+v,y1-.2):fMap(c,x1-.2,y0+v);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke()}
       if(s.fen)poly(q,null,p.fen,1);ctx.globalAlpha=1;
     }
   }
@@ -571,7 +644,7 @@ function fields(p){
   if(LITE||TEX.a<=0)return;
   ctx.fillStyle=TEX.g;
   band.forEach((cs,b)=>{if(!cs.length)return;ctx.globalAlpha=TEX.a*(1-(b*.2+.1))*.9;ctx.beginPath();
-    for(const c of cs){const q=Q(c.x0,c.y0,c.x0+14,c.y0+14);ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath()}
+    for(const c of cs){fc=c;const q=Q(c.x0,c.y0,c.x0+14,c.y0+14);ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath()}
     ctx.fill()});
   ctx.globalAlpha=1;
 }
@@ -605,32 +678,37 @@ function worker(x,y,z,k,t,o){
    Con la cámara lejos rodean el área de la obra y tapan los bordes cuadrados de las chacras; al acercarse quedan
    arriba y se desvanecen. Cada forma se dibuja una sola vez en una imagen y después solo se copia. Se pintan antes
    de la capa de luz, así el atardecer y la noche las tiñen igual que al resto del mapa. Ambientación: valor de juego. */
-let CSH=null,FRM={},frmK='';
+let CSH=null;
 // Cuánto está nublado hoy: 1 si llueve, .5 si la probabilidad de lluvia es alta, 0 si no.
 function nublado(){if(S.ph==='intro')return 0;const w=S.wx[Math.max(0,S.d-1)];return w?w.r?1:w.p>=.35?.5:0:0}
-/* Marco de nubes: una banda mullida en los bordes de la pantalla, como si la mirada llegara desde arriba,
-   a través de las nubes. Casi opaca en el borde y transparente hacia adentro; entra poco y deja libre el centro.
-   Se dibuja una vez por tamaño de pantalla (crema y gris) y después solo se copia. */
+/* Nubes quietas sobre el límite del mapa: una banda mullida que marca hasta dónde se puede ir. Están ancladas al terreno
+   (no siguen a la cámara ni se mecen): con la cámara lo más lejos, aparecen al llegar a un borde del recorrido permitido,
+   justo donde termina lo que se puede ver, y entran apenas. Al acercar la cámara quedan arriba y se desvanecen.
+   Cada bocanada es una copia de un círculo suave ya dibujado; se arman sobre una capa del tamaño de la pantalla y la capa
+   se pinta translúcida, así las bocanadas que se pisan no se oscurecen. */
 // Crema tostado, cerca del sepia del mapa (no blanco); gris los días de lluvia.
 const CLC={sol:['184,160,122','228,215,190'],gris:['132,126,115','188,183,173']};
-function frame(k){const key=[W,H].join();if(frmK!==key){frmK=key;FRM={}}if(FRM[k])return FRM[k];
-  const q=Math.min(1.5,dpr),c=document.createElement('canvas');c.width=Math.round(W*q);c.height=Math.round(H*q);
-  const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);const[sh,li]=CLC[k],B=W<760?Math.max(26,.065*W):Math.max(44,.055*Math.hypot(W,H)); // apenas un borde; en el celular, más angosto
-  // Una bocanada: un círculo con borde suave, primero su sombra sepia un poco más abajo y después la parte clara.
-  const puff=(px,py,r,col,al)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(.78,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
-  const P0=[];let n=0;
-  // A lo largo de cada borde: bocanadas con el centro afuera o justo en el borde, que asoman hacia adentro.
-  const side=(len,f)=>{for(let u=-B*.5;u<len+B*.5;u+=B*.42){const h1=hsh(++n*1.37),h2=hsh(n*2.71+.4),r=B*(.45+h1*.4),d=-r*.3+h2*B*.42;P0.push(f(u+(hsh(n*3.9)-.5)*B*.3,Math.min(d,B*1.2-r),r))}};
-  side(W,(u,d,r)=>[u,d,r]);side(W,(u,d,r)=>[u,H-d,r]);side(H,(u,d,r)=>[d,u,r]);side(H,(u,d,r)=>[W-d,u,r]);
-  // En las esquinas, nubes más grandes.
-  for(const[cx,cy]of[[0,0],[W,0],[0,H],[W,H]])for(let i=0;i<3;i++){const r=B*(1.05+hsh(++n*1.9)*.45),a=hsh(n*4.3)*1.57,dx=Math.cos(a)*B*.35,dy=Math.sin(a)*B*.35;P0.push([cx+(cx?-dx:dx),cy+(cy?-dy:dy),r])}
-  for(const[px,py,r]of P0)puff(px,py+r*.14,r,sh,.5);
-  for(const[px,py,r]of P0)puff(px,py,r*.94,li,1);
-  // Brillos arriba de algunas bocanadas.
-  for(const[px,py,r]of P0)if(hsh(px*.13+py*.07)>.4)puff(px-r*.22,py-r*.28,r*.5,'240,231,212',.5);
-  // El borde mismo, del todo cubierto.
-  x.fillStyle=`rgb(${li})`;const e=B*.12;x.fillRect(0,0,W,e);x.fillRect(0,H-e,W,e);x.fillRect(0,0,e,H);x.fillRect(W-e,0,e,H);
-  return FRM[k]=c}
+const CSPR={};
+function cSpr(col,al){const k=col+'|'+al;if(CSPR[k])return CSPR[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(.78,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,128,128);return CSPR[k]=c}
+/* Dónde van: la cámara se mueve dentro de un rombo (ver clampCam); lo más lejos que se llega a ver es ese rombo agrandado
+   por media pantalla, un octógono. Las bocanadas siguen su borde, en coordenadas de la cámara a la escala más lejana. */
+let CRING=null,crK='';
+function cloudRing(){const s0=sb*MAP.zMin,key=[W,H,ax,ay,s0].join();if(crK===key)return CRING;crK=key;
+  const A=MAP.half*1.732*.66,Bd=MAP.half*.66,cy=-3,eL=ax/s0,eR=(W-ax)/s0,eT=ay/s0,eB=(H-ay)/s0;
+  const V=[[A+eR,cy-eT],[A+eR,cy+eB],[eR,cy+Bd+eB],[-eL,cy+Bd+eB],[-A-eL,cy+eB],[-A-eL,cy-eT],[-eL,cy-Bd-eT],[eR,cy-Bd-eT]];
+  const B=(W<760?Math.max(26,.065*W):Math.max(44,.055*Math.hypot(W,H)))/s0,mc=[V.reduce((a,v)=>a+v[0],0)/8,V.reduce((a,v)=>a+v[1],0)/8];
+  const o=[];let n=0;
+  for(let i=0;i<8;i++){const a=V[i],b=V[(i+1)%8],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey);if(L<1e-6)continue;const ux=ex/L,uy=ey/L;let nx=-uy,ny=ux;
+    if((mc[0]-a[0])*nx+(mc[1]-a[1])*ny<0){nx=-nx;ny=-ny}
+    for(let u=0;u<L;u+=B*.42){const h1=hsh(++n*1.37),h2=hsh(n*2.71+.4),r=B*(.45+h1*.4),d=Math.min(-r*.3+h2*B*.42,B*1.2-r),t=u+(hsh(n*3.9)-.5)*B*.3;
+      o.push([a[0]+ux*t+nx*d,a[1]+uy*t+ny*d,r,hsh(n*5.3)>.4])}}
+  // En las esquinas del octógono, bocanadas más grandes.
+  for(const[vx,vy]of V){const dx=mc[0]-vx,dy=mc[1]-vy,l=Math.hypot(dx,dy);for(let i=0;i<3;i++){const r=B*(1.05+hsh(++n*1.9)*.45),k=B*(.15+hsh(n*4.3)*.3),j=(hsh(n*6.1)-.5)*B*.8;
+    o.push([vx+dx/l*k-dy/l*j,vy+dy/l*k+dx/l*j,r,hsh(n*7.7)>.4])}}
+  return CRING=o}
+let CLAY=null;
+function cLayer(){if(!CLAY||CLAY.w!==W||CLAY.h!==H){const c=document.createElement('canvas');c.width=W;c.height=H;CLAY={c,x:c.getContext('2d'),w:W,h:H}}return CLAY}
 let COV={},covK='';
 function cover(k){const key=[W,H].join();if(covK!==key){covK=key;COV={}}if(COV[k])return COV[k];
   const q=Math.min(1,dpr),c=document.createElement('canvas');c.width=Math.round(W*q);c.height=Math.round(H*q);
@@ -644,24 +722,24 @@ function cover(k){const key=[W,H].join();if(covK!==key){covK=key;COV={}}if(COV[k
   x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,D*.2);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   return COV[k]=c}
 // Con la cámara lo más lejos, el marco se ve entero; al acercarla se abre hacia afuera y se desvanece: bajamos por debajo de las nubes.
-let FRA=0,openT=-1,openP=false,prevPh='',camS={x:0,y:0},frmT=0;const MODAL=document.getElementById('modal');
-/* Apertura: cuando empieza la partida, la pantalla arranca cubierta de nubes y en unos segundos se abren hacia los bordes.
-   Se dibujan copias del marco cada vez más chicas (que cubren el centro) y todas se agrandan hasta juntarse en el marco. */
+let FRA=0,openT=-1,openP=false,prevPh='';const MODAL=document.getElementById('modal');
+/* Apertura: cuando empieza la partida, la pantalla arranca cubierta de nubes y en unos segundos se abre un hueco en el
+   centro que crece hasta destapar el mapa, como si bajáramos entre las nubes. */
 const OPEN_MS=2600;
 function clouds(){
   // Espera tapada a que se cierre el primer cartel (misión o aviso) y recién ahí se abre.
-  if(S.ph==='play'&&prevPh!=='play'){openP=!RM.matches;openT=-1;camS.x=cam.x;camS.y=cam.y}prevPh=S.ph;
+  if(S.ph==='play'&&prevPh!=='play'){openP=!RM.matches;openT=-1}prevPh=S.ph;
   if(openP&&!S.ev&&(!MODAL||MODAL.hidden)){openP=false;openT=t0}
   const o=openP?1:openT<0?0:1-sstep(0,1,(t0-openT)/OPEN_MS);if(!openP&&o<=0)openT=-1;
-  // El marco se corre apenas al mover la cámara (va un poco atrasado) y se mece con el viento.
-  const dt=Math.min(100,Math.max(0,t0-frmT));frmT=t0;const calm=RM.matches||LITE,kf=calm?1:Math.min(1,dt/260);
-  camS.x+=(cam.x-camS.x)*kf;camS.y+=(cam.y-camS.y)*kf;
-  const mx=W*.018,my=H*.018,ox=Math.max(-mx,Math.min(mx,-(cam.x-camS.x)*sc*.6))+(calm?0:Math.sin(t0/5200)*W*.005),oy=Math.max(-my,Math.min(my,-(cam.y-camS.y)*sc*.6))+(calm?0:Math.cos(t0/6100)*H*.006);
-  const z0=MAP.zMin,f=sstep(z0,z0+.14,cam.z),a=FRA=Math.max(1-f,o);if(a<=.01)return;
-  const wet=nublado(),img=k=>frame(k),
-    put=(im,s,al)=>{const dw=W*s*1.045,dh=H*s*1.045;ctx.globalAlpha=al*.5;ctx.drawImage(im,(W-dw)/2+ox,(H-dh)/2+oy,dw,dh)},
-    all=(s,al)=>{if(wet<1)put(img('sol'),s,al*(1-wet));if(wet>0)put(img('gris'),s,al*wet)};
-  all(1+f*.9,1-f);
+  FRA=o;const z0=MAP.zMin,f=sstep(z0,z0+.14,cam.z),a=1-f,wet=nublado();
+  if(a>.01){const vis=[];for(const c of cloudRing()){const x=ax+(c[0]-cam.x)*sc,y=ay+(c[1]-cam.y)*sc,r=c[2]*sc;if(x+r<0||x-r>W||y+r<0||y-r>H)continue;vis.push([x,y,r,c[3]])}
+    if(vis.length){const L=cLayer(),x=L.x;
+      for(const[k,w]of[['sol',1-wet],['gris',wet]]){if(w<=0)continue;const[sh,li]=CLC[k],S1=cSpr(sh,.5),S2=cSpr(li,1),S3=cSpr('240,231,212',.5);
+        x.clearRect(0,0,W,H);
+        for(const[px,py,r]of vis)x.drawImage(S1,px-r,py+r*.14-r,2*r,2*r);
+        for(const[px,py,r]of vis)x.drawImage(S2,px-r*.94,py-r*.94,1.88*r,1.88*r);
+        for(const[px,py,r,h]of vis)if(h)x.drawImage(S3,px-r*.72,py-r*.78,r,r);
+        ctx.globalAlpha=a*.5*w;ctx.drawImage(L.c,0,0,W,H)}}}
   // La capa que tapa todo al empezar: tiene un hueco suave en el centro que se agranda, como si bajáramos entre las nubes.
   if(o>0){const k=wet>.5?'gris':'sol',im=cover(k),sc2=1+Math.pow(1-o,1.3)*3.2,dw=W*sc2,dh=H*sc2;
     ctx.globalAlpha=sstep(0,.45,o);ctx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
@@ -740,7 +818,7 @@ let ROUTES=null,FARM=null;const BALL={rt:0},KIDS=[[-1.1,-3.2],[1.1,-1.2],[-1,1.4
 function routes(){if(ROUTES)return ROUTES;
   const mk=(pts,w,cl)=>{if(cl)pts=[...pts,pts[0]];const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,len:L[L.length-1],w,cl}};
   const loop=Array.from({length:96},(_,i)=>{const a=i/96*6.283;return[TRK.x+Math.cos(a)*(TRK.a+1.5),TRK.y+Math.sin(a)*(TRK.b+1.5)]});
-  ROUTES=[...ROADS.filter(r=>r[1]==='pa').map(([w,,seg])=>mk(segPts(seg),w)),mk(loop,1.05,true),mk(segPts(ROADS[1][2]),1.9),mk(segPts(ROADS[2][2]),1.9)];return ROUTES}
+  ROUTES=[...ROADS.filter(r=>r[1]==='pa').map(([w,,seg])=>mk(segPts(seg),w)),mk(loop,1.05,true),mk(segPts(ROADS[1][2]),1.9),mk(segPts(ROADS[2][2]),1.9),mk(segPts(ROADS[ROADS.length-1][2]),1.9)];return ROUTES}
 // Punto a una distancia s del recorrido: en los cerrados da la vuelta; en los abiertos va y vuelve.
 function along(R,s){let m=((s%(R.len*(R.cl?1:2)))+R.len*2)%(R.len*(R.cl?1:2));if(!R.cl&&m>R.len)m=2*R.len-m;
   let i=1;while(i<R.pts.length-1&&R.L[i]<m)i++;const a=R.pts[i-1],b=R.pts[i],f=(m-R.L[i-1])/((R.L[i]-R.L[i-1])||1),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
@@ -776,12 +854,12 @@ function animal(a,x,y,night){const[sx,sy0]=P(x,y,0),u=Math.max(1.9,sc*.2),dir=a.
     ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(sx+dir*u*2.5,sy-u*4+gr*.5,u*.75,u*.4,dir*.5,0,7);ctx.fill();ctx.strokeStyle=dk;ctx.lineWidth=Math.max(1,u*.3);ctx.beginPath();ctx.moveTo(sx+dir*u*1.5,sy-u*3.2);ctx.lineTo(sx+dir*u*2,sy-u*4.3);ctx.moveTo(sx-dir*u*1.8,sy-u*2.9);ctx.lineTo(sx-dir*u*2.3,sy-u*1.6);ctx.stroke()}}
 function smoke(x,y,z,k){const T=t0/1000;for(let i=0;i<5;i++){const f=(T*.22+i/5+hsh(k*1.3))%1,g=P(x+f*1.1,y-f*.4,z+f*2.6),r=sc*(.18+f*.5);ctx.globalAlpha=(1-f)*.32;ctx.fillStyle='#e8e4dc';ctx.beginPath();ctx.arc(g[0],g[1],r,0,7);ctx.fill()}ctx.globalAlpha=1}
 // Las calles del borde forman una L que dobla en la esquina de la ciudad (más allá, las casas ocupan la calle).
-function cityPath(side){const c=segPts([['M',-MH-2,28.5],['L',26.6,28.5],['Q',28.5,28.5,28.5,26.6],['L',28.5,-MH-2]]),pts=sides(c,.42,false)[side].map(([x,y])=>[x,y,0]),L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,len:L[L.length-1]}}
+function cityPath(side){const c=segPts([['M',-MH-2,YA(-MH-2)],['L',MH+2,YA(MH+2)]]),pts=sides(c,.42,false)[side].map(([x,y])=>[x,y,0]),L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,len:L[L.length-1]}}
 function vida(out){const T=walkT/1000,night=LUZ.n||0,calm=LITE||RM.matches;
   if(!ANI){ANI=[];INPARC.filter(c=>(c.x1-c.x0)*(c.y1-c.y0)>6).filter((c,i)=>i%2===1).slice(0,5).forEach((c,i)=>ANI.push({cx:(c.x0+c.x1)/2,cy:(c.y0+c.y1)/2,w:c.x1-c.x0,h:c.y1-c.y0,k:i,kind:i===2?'caballo':'vaca',rt:0}))}
   for(const a of ANI){const x=a.cx+Math.sin(T*.05+a.k*1.9)*a.w*.22,y=a.cy+Math.cos(T*.04+a.k*1.3)*a.h*.22;if(onS(x,y))out.push([x+y,()=>animal(a,x,y,night)])}
   // Humo en algunas chimeneas: más casas encendidas de noche.
-  if(!SMOK)SMOK=[...HOUSES,...OHOUSES.filter(h=>(h.a??1)>.55)];
+  if(!SMOK)SMOK=[...HOUSES,...OHOUSES.filter(h=>(h.a??1)>.55),...CITYH.filter(h=>h.a>.55).map(h=>{const c=qCenter(h.q),x=h.q[0][0]+(c[0]-h.q[0][0])*.35,y=h.q[0][1]+(c[1]-h.q[0][1])*.35;return{x0:x-.45,y0:y-.45,x1:2*c[0]-x+.45,y1:2*c[1]-y+.45,h:h.h}})];
   if(!calm)SMOK.forEach((h,i)=>{if(hsh(i*3.3+.2)>.2+night*.3)return;const x=h.x0+.45,y=h.y0+.45,z=h.h+.22;if(!onS(x,y))return;
     out.push([(h.x0+h.x1+h.y0+h.y1)/2+.02,()=>{box(x-.15,y-.15,x+.15,y+.15,z,.42,{t:PAL.corD,l:PAL.cor,r:PAL.corD});smoke(x,y,z+.45,i)}])});
   // Tránsito de la ciudad: un auto y dos carros por las calles del borde, cada uno por su mano.
@@ -791,7 +869,7 @@ function vida(out){const T=walkT/1000,night=LUZ.n||0,calm=LITE||RM.matches;
   if(!calm&&night<.3){const cyc=T%30;if(cyc<10){const f=cyc/10,bx=-W*.1+f*W*1.2,by=H*(.22+hsh(Math.floor(T/30))*.12)-f*H*.06,b=Math.max(4,sc*.4);
     out.push([1e9,()=>{ctx.strokeStyle='rgba(40,34,30,.75)';ctx.lineWidth=Math.max(1,b*.28);ctx.beginPath();for(let i=0;i<9;i++){const r=i?Math.ceil(i/2):0,sd=i%2?1:-1,x=bx-r*b*2.2,y=by+sd*r*b*1.3+Math.sin(T*3+i)*b*.3,fl=Math.sin(T*14+i*1.7)*b*.6;ctx.moveTo(x-b,y-fl);ctx.quadraticCurveTo(x-b*.4,y-b*.2,x,y);ctx.quadraticCurveTo(x+b*.4,y-b*.2,x+b,y-fl)}ctx.stroke()}])}}}
 // El perro de la obra: da vueltas por el obrador, cada tanto se sienta; si lo tocás, ladra y salta.
-const DOG={rt:0},DOGP=[[-12.6,8.6],[-14.4,11.6],[-17.2,11],[-17.6,7.4],[-15.6,5.6],[-13,6.2]];
+const DOG={rt:0},DOGP=[[12.6,-8.6],[14.4,-11.6],[17.2,-11],[17.6,-7.4],[15.6,-5.6],[13,-6.2]];
 function dogAt(){const T=walkT/1000,cyc=Math.floor(T/14),loc=T%14,moving=loc<10,d=(cyc*10+Math.min(loc,10))*.8;
   const L=DOGP.map((q,i)=>Math.hypot(DOGP[(i+1)%6][0]-q[0],DOGP[(i+1)%6][1]-q[1])),tot=L.reduce((a,b)=>a+b,0);let r=d%tot,i=0;while(r>L[i]){r-=L[i];i++}
   const a=DOGP[i],b=DOGP[(i+1)%6],f=r/L[i];return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dir:((b[0]-a[0])-(b[1]-a[1]))>=0?1:-1,moving}}
@@ -826,7 +904,7 @@ function crew(id,t,out){
   for(let k=0;k<n;k++){
     const r1=hsh(k+id.length*13),r2=hsh(k*3.1+id.charCodeAt(0)),r3=hsh(k*5.7+id.length);let x,y,z=0,key=null;
     if(SEG[id]){const sg=SEG[id][Math.floor(r1*SEG[id].length)];[x,y]=inQ(sg.q,r2,.2+.6*r3);z=segWood(sg,segProg(id,sg,pr));key=sg.key+.01}
-    else if(id==='torre'){x=13.3+r1*.6;y=-1.5+r2*3}
+    else if(id==='torre'){x=-13.3-r1*.6;y=-1.5+r2*3}
     else if(id==='acc'){const f=FAC[k%4];[x,y]=ovp((f.c-4+8*r1)*D2R,(OV.dep-.6)*r2)}
     else if(id==='campo'){x=-5.5+11*r1;y=-8+16*r2}
     else if(id==='cim'){const L=Object.values(SEG).flat(),sg=L[Math.floor(r1*L.length)];[x,y]=inQ(sg.q,r2,r3);z=.25}
@@ -846,7 +924,7 @@ function carriers(id,t,out){
     let A,B,load;
     if(id==='tierra'){const a=(k*97+13)%360*D2R;A=ovp(a,-4+hsh(k)*4);B=ovp(a,OV.dep+5.2);load='w'}
     else{let tx,ty;if(SEG[id]){const sg=SEG[id][Math.floor(hsh(k*7.1+id.length)*SEG[id].length)],m=(sg.q[2][0]+sg.q[3][0])/2,mm=(sg.q[2][1]+sg.q[3][1])/2,l=Math.hypot(m,mm);tx=m+m/l*1.2;ty=mm+mm/l*1.2}
-      else if(id==='torre'){tx=14;ty=-1.6}else if(id==='acc'){const f=FAC[k%4];[tx,ty]=ovp(f.c*D2R,OV.dep+1.1)}else{const a=(k*131+40)%360*D2R;[tx,ty]=ovp(a,OV.dep+1.2)}
+      else if(id==='torre'){tx=-14;ty=1.6}else if(id==='acc'){const f=FAC[k%4];[tx,ty]=ovp(f.c*D2R,OV.dep+1.1)}else{const a=(k*131+40)%360*D2R;[tx,ty]=ovp(a,OV.dep+1.2)}
       B=[tx,ty];A=near(tx,ty);[A,B]=[B,A];load=wood?'p':'s'}
     // A es la obra y B el obrador: el viaje es ida y vuelta, con la carga en el tramo hacia la obra.
     const len=Math.hypot(B[0]-A[0],B[1]-A[1])||1,per=len*1.4,ph=((walkT/1000+hsh(k*3.3+id.length*5)*per)%per)/per,back=ph<.5,u=back?ph*2:2-ph*2;
@@ -862,16 +940,17 @@ function carriers(id,t,out){
 const qpts=(a,c,b,n=10)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1],0]});
 function mkPath(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,len:L[L.length-1]}}
 let PATHS=null;
-function paths(){if(PATHS)return PATHS;const g=ovp(GATE,OV.dep+1.2),m=ovp(GATE,-.4),acc=qpts([-14.6,RR],[-13.4,18.5],g);
+function paths(){if(PATHS)return PATHS;const g=ovp(GATE,OV.dep+1.2),m=ovp(GATE,-.4),acc=qpts([7.6,RR],[8.6,18.4],g);
   PATHS={
-    // Pedido: entra por el camino de la ciudad, para frente al portón de la barraca, sube por el ramal, da la vuelta por el camino de la obra y sale.
-    del:mkPath([[MH+3,28.5,0],[-3.9,28.5,0],[-8.4,28.5,0],[-8.4,RR,0],[0,RR,0],[0,28.5,0],[MH+3,28.5,0]]),
-    sup:mkPath([[-3.9,27.6,0],[-3.9,28.5,0],[-8.4,28.5,0],[-8.4,RR,0],...acc]),
-    dirt:mkPath([[m[0],m[1],1],...acc.slice().reverse(),[0,RR,0],[0,28.5,0],[MH+3,28.5,0]]),
+    // Pedido: entra por la calle del frente, baja por el ramal y para frente al portón de la barraca, da la vuelta por el
+    // camino de la obra y sale por el otro acceso.
+    del:mkPath([[-MH-3,YA(-MH-3),0],[7.6,YA(7.6),0],[7.6,25.8,0],[7.6,RR,0],[0,RR,0],[0,YA(0),0],[MH+3,YA(MH+3),0]]),
+    sup:mkPath([[4.4,27.1,0],[7.6,27.1,0],...acc]),
+    dirt:mkPath([[m[0],m[1],1],...acc.slice().reverse(),[7.6,YA(7.6),0],[MH+3,YA(MH+3),0]]),
     // Camión de los obreros: llega por el sendero del parque, entra al desvío, para en la parada de la Oficina y vuelve por donde vino.
-    bus:mkPath([...qpts([-MH-3,21],[-27,14],[-RR,12]),[-RR,2.2,0],[-19.7,2.2,0],[-19,1.5,0],[-19,STOP.y+.2,0],[-19,-3.7,0],[-19.7,-4.4,0],[-RR,-4.4,0],[-RR,12,0],...qpts([-RR,12],[-27,14],[-MH-3,21])])};
-  {const B=PATHS.bus;let k=0;while(k<B.pts.length&&!(B.pts[k][0]===-19&&Math.abs(B.pts[k][1]-(STOP.y+.2))<1e-6))k++;PATHS.busStop=B.L[k]}
-  PATHS.delStop=PATHS.del.L[1];return PATHS}
+    bus:mkPath([...qpts([MH+3,-21],[27,-14],[RR,-12]),[RR,-2.2,0],[19.7,-2.2,0],[19,-1.5,0],[19,STOP.y-.2,0],[19,3.7,0],[19.7,4.4,0],[RR,4.4,0],[RR,-12,0],...qpts([RR,-12],[27,-14],[MH+3,-21])])};
+  {const B=PATHS.bus;let k=0;while(k<B.pts.length&&!(B.pts[k][0]===19&&Math.abs(B.pts[k][1]-(STOP.y-.2))<1e-6))k++;PATHS.busStop=B.L[k]}
+  PATHS.delStop=PATHS.del.L[2];return PATHS}
 function ptAt(P0,s){const{pts,L}=P0;s=Math.max(0,Math.min(P0.len,s));let i=1;while(i<pts.length-1&&L[i]<s)i++;const a=pts[i-1],b=pts[i],f=(s-L[i-1])/((L[i]-L[i-1])||1);
   return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,zf:a[2]+(b[2]-a[2])*f,dx:b[0]-a[0],dy:b[1]-a[1]}}
 const FLEET=[];let fleetW=-1,fleetD=-1,prevStock=null;
@@ -942,7 +1021,7 @@ function vehicle(v,p,t,out){const q=ptAt(v.P,v.s),zp=gz(...ovp(GATE,-.4)),z=q.zf
       // El caballo va adelante: si el carro viene hacia la cámara, el caballo queda más cerca y se dibuja después.
       if(fw>=0){cart();horse()}else{horse();cart()}}}])}
 // En la parada: los del turno nuevo bajan y caminan hasta la obra; los del turno que termina llegan a la parada antes de que pare el camión.
-const STOPP=[STOP.x-.3,STOP.y+.6],shiftTg=k=>[-13.6+hsh(k*2.7)*1.6,3-k*1.2];
+const STOPP=[STOP.x+.3,STOP.y-.6],shiftTg=k=>[13.6-hsh(k*2.7)*1.6,-3+k*1.2];
 function shiftWalkers(t,out){const P0=paths();for(const v of FLEET){if(v.role!=='bus')continue;
   const after=(walkT-v.arr)/1000,ahead=v.s<P0.busStop?(P0.busStop-v.s)/v.v+Math.max(0,v.wait):1e9;
   for(let k=0;k<5;k++){let f=-1,from,to;
@@ -971,6 +1050,24 @@ function house(h){
   // De noche, las casas con luz echan un resplandor suave por las ventanas.
   if(LUZ.l>0&&h.k>.55&&sc>=8){const a=P(h.x1,(h.y0+h.y1)/2,h.h*.5),b=P((h.x0+h.x1)/2,h.y1,h.h*.5);halo(a[0],a[1],sc*1.5,.55*(h.a??1));halo(b[0],b[1],sc*1.5,.55*(h.a??1))}
 }
+/* Casa con cualquier forma de planta: h.q son las cuatro esquinas [x,y] (sirve para casas giradas y para
+   terrenos que no son rectángulos). Mismo estilo que house(): paredes, cornisa, ventanas en las caras que
+   miran a la cámara y, de noche, luz en algunas. Se ordena por el centro de la planta (x+y). */
+function qCenter(q){return[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4]}
+function houseQ(h){
+  const[cx,cy]=h.c0||(h.c0=qCenter(h.q));if(!onS(cx,cy))return;const p=PAL;if(h.a!=null)ctx.globalAlpha=h.a;
+  prism(h.q,0,h.h,{t:p.rf,l:p.hw[h.c],r:p.hwD[h.c]});
+  const g=h.qc||(h.qc=h.q.map(([x,y])=>{const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1;return[x+dx/d*.13,y+dy/d*.13]}));
+  prism(g,h.h,h.h+.22,{t:p.rf,l:p.cor,r:p.corD});
+  if(h.nw){ctx.globalAlpha=1;return}
+  let ar=0;for(let i=0;i<4;i++){const a=h.q[i],b=h.q[(i+1)%4];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1;
+  const lit=h.k>.55&&LUZ.l>0,wc=lit?mix(p.win,LIT,LUZ.l):p.win,z0=h.h*.38,z1=h.h*.7;
+  for(let i=0;i<4;i++){const a=h.q[i],b=h.q[(i+1)%4],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey),nx=ey*sg/L,ny=-ex*sg/L;if(nx+ny<=.05||L<.7)continue;
+    const n=Math.max(1,Math.floor(L/1.1)),ux=ex/L,uy=ey/L,o=.02;
+    for(let k=0;k<n;k++){const m=(k+.5)/n*L,x=a[0]+ux*m+nx*o,y=a[1]+uy*m+ny*o;poly([P(x-ux*.22,y-uy*.22,z0),P(x+ux*.22,y+uy*.22,z0),P(x+ux*.22,y+uy*.22,z1),P(x-ux*.22,y-uy*.22,z1)],wc)}
+    if(lit&&sc>=8){const m=P(a[0]+ex/2+nx*.1,a[1]+ey/2+ny*.1,h.h*.5);halo(m[0],m[1],sc*1.5,.55*(h.a??1))}}
+  ctx.globalAlpha=1;
+}
 // Galpón de obra: paredes blancas, techo de chapa y una puerta oscura.
 function shed(h){
   if(!onS((h.x0+h.x1)/2,(h.y0+h.y1)/2))return;const p=PAL;
@@ -981,7 +1078,7 @@ function shed(h){
 }
 // Oficina de obra: casilla de madera de dos aguas en el obrador, del lado de la América, con un cartel siempre visible.
 // Al tocarla se abre la gestión de la obra. Su lugar y su forma son valores de juego.
-const OFI={x0:-17.9,y0:-.9,x1:-15.3,y1:2.6,h:1.5};
+const OFI={x0:15.3,y0:-2.6,x1:17.9,y1:.9,h:1.5};
 let ofiOpen=false,ofiAl=false;export function setOfi(on){ofiOpen=on}
 // Aviso sobre la oficina (cuadrillas sin obra o material por agotarse): lo decide la interfaz.
 export function setOfiAlert(on){ofiAl=on}
@@ -1001,9 +1098,9 @@ function fotos(t){
     HP.push(['foto'+i,[P(x-1.2,y-1.2,0),P(x+1.2,y-1.2,0),P(x+1.2,y+1.2,0),P(x-1.2,y+1.2,0)]]);});
 }
 // El arco del primer gol, guardado al lado de la oficina si se lo salvó (capa de la saga).
-function arcoGuardado(){const x=-16.6,y0=-4.4,y1=-1.8,h=.85,a=P(x,y0,0),b=P(x,y0,h),c=P(x,y1,h),d=P(x,y1,0);
+function arcoGuardado(){const x=16.6,y0=1.8,y1=4.4,h=.85,a=P(x,y0,0),b=P(x,y0,h),c=P(x,y1,h),d=P(x,y1,0);
   ctx.strokeStyle=PAL.dark?'#f1e6d0':'#fbf6ea';ctx.lineWidth=Math.max(2,sc*.12);ctx.lineCap='square';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();ctx.lineCap='butt';
-  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.beginPath();const e=P(x-.6,y0,0),g=P(x-.6,y1,0);ctx.moveTo(b[0],b[1]);ctx.lineTo(e[0],e[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(g[0],g[1]);ctx.moveTo(e[0],e[1]);ctx.lineTo(g[0],g[1]);ctx.stroke()}
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.beginPath();const e=P(x+.6,y0,0),g=P(x+.6,y1,0);ctx.moveTo(b[0],b[1]);ctx.lineTo(e[0],e[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(g[0],g[1]);ctx.moveTo(e[0],e[1]);ctx.lineTo(g[0],g[1]);ctx.stroke()}
 function office(){
   const p=PAL,o=OFI,wd={t:p.wd,l:mix(p.wd,'#000000',.12),r:mix(p.wd,'#000000',.3),k:'w'};
   box(o.x0,o.y0,o.x1,o.y1,0,o.h,wd,'ofi');
@@ -1178,6 +1275,7 @@ function shStatic(){
   for(const[x,y,k,v]of PARK)add(x,y,shTreeP(x,y,k,v));
   for(const[x,y,k,v,a]of OTREES)if(a>.5)add(x,y,shTreeP(x,y,k,v));
   for(const h of [...HOUSES,...OHOUSES.filter(o=>o.a>.5)])add((h.x0+h.x1)/2,(h.y0+h.y1)/2,shPoly(rectQ(h.x0-.1,h.y0-.1,h.x1+.1,h.y1+.1),0,h.h+.22));
+  for(const h of CITYH)if(h.a>.5){const c=qCenter(h.q);add(c[0],c[1],shPoly(h.q,0,h.h+.22))}
   for(const h of SHEDS)add((h.x0+h.x1)/2,(h.y0+h.y1)/2,shPoly(rectQ(h.x0,h.y0,h.x1,h.y1),0,h.h));
   {const o=OFI,m=(o.x0+o.x1)/2,rz=o.h+.9,pts=[];for(const[x,y]of rectQ(o.x0-.15,o.y0-.15,o.x1+.15,o.y1+.15))pts.push([x,y],[x+o.h*SUN,y-o.h*SUN]);for(const y of[o.y0-.15,o.y1+.15])pts.push([m+rz*SUN,y-rz*SUN]);add(m,(o.y0+o.y1)/2,hull(pts))}
   {const b=BAR;add((b.x0+b.x1)/2,(b.y0+b.y1)/2,shPoly(rectQ(b.x0-.1,b.y0-.1,b.x1+.1,b.y1+.1),0,b.h+.5))}
@@ -1194,7 +1292,7 @@ function shadows(p){
   for(const id in SEG){const pr=S.done[id]/OBI[id].q;if(pr>0)for(const h of shGrow(id,pr,()=>SEG[id].map(sg=>shPoly(sg.q,0,segWood(sg,segProg(id,sg,pr))))))shAdd(h)}
   {const pr=S.done.acc/OBI.acc.q;if(pr>0)for(const h of shGrow('acc',pr,()=>FAC.map(f=>shPoly(f.q,0,FACH*Math.min(1,pr/.7)))))shAdd(h)}
   {const pr=S.done.torre/OBI.torre.q;if(pr>0)for(const h of shGrow('torre',pr,()=>{const T=TW,sh=T.H*Math.min(1,pr/.8),o=[shPoly(rectQ(T.x0,T.y0,T.x1,T.y1),0,sh)];
-      if(sh>5.3)o.push(shPoly(rectQ(T.x0-.15,-1.75,T.x1+.1,1.75),5.12,5.28));if(pr>=.3)o.push(shPoly([[12.35,-.75],[12.35,.75],[10.85,0]],3,5.3));return o}))shAdd(h)}
+      if(sh>5.3)o.push(shPoly(rectQ(T.x0-.15,-1.75,T.x1+.1,1.75),5.12,5.28));if(pr>=.3)o.push(shPoly([[-12.35,-.75],[-12.35,.75],[-10.85,0]],3,5.3));return o}))shAdd(h)}
   const w=S.wx[Math.max(0,S.d-1)],rain=w&&w.r&&S.ph!=='intro';
   ctx.save();if(rain)ctx.globalAlpha=.35;ctx.fillStyle=p.sh;ctx.fill(SHP,'nonzero');ctx.restore();
 }
@@ -1237,6 +1335,7 @@ function drawIn(t){
   const sq=(a,c)=>flat([[-a,-a],[a,-a],[a,a],[-a,a]],c),sqP=a=>[[-a,-a],[a,-a],[a,a],[-a,a]];
   sq(MH,p.pk);tex(sqP(MH),'g');
   for(const c of INPARC){const q=[[c.x0,c.y0],[c.x1,c.y0],[c.x1,c.y1],[c.x0,c.y1]].map(([x,y])=>P(x,y,0));poly(q,p.fl[c.t],c.fen?p.fen:null,1)}
+  cityGround(p);
   sq(21.6,mix(p.dig,p.pk,.4));tex(sqP(21.6),'s',.8);
   ctx.lineCap='round';ctx.lineJoin='round';
   ctx.strokeStyle=p.wa;ctx.lineWidth=Math.max(2,sc*.4);ctx.beginPath();OUTCREEK.forEach(([x,y],i)=>{const q=P(x,y,0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.stroke();
@@ -1296,6 +1395,7 @@ function drawIn(t){
   for(const[x,y,k,v,a]of OTREES)items.push([x+y,()=>{ctx.globalAlpha=a;tree(x,y,k,v);ctx.globalAlpha=1}]);
   for(const h of HOUSES)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>house(h)]);
   for(const h of OHOUSES)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>house(h)]);
+  for(const h of CITYH){const c=h.c0||(h.c0=qCenter(h.q));items.push([c[0]+c[1],()=>houseQ(h)])}
   for(const h of SHEDS)items.push([(h.x0+h.x1+h.y0+h.y1)/2,()=>shed(h)]);
   items.push([(OFI.x0+OFI.x1+OFI.y0+OFI.y1)/2,()=>office()]);
   items.push([(BAR.x0+BAR.x1+BAR.y0+BAR.y1)/2,()=>barraca()]);
@@ -1307,7 +1407,7 @@ function drawIn(t){
   if(S.ph!=='intro'&&dateOf(S.d).getDay()===0)for(let k=0;k<18;k++){const a=k<10,x=a?-9+k*2+hsh(k)*.8:17.9+hsh(k)*.5,y=a?17.9+hsh(k+3)*.5:-8+(k-10)*2+hsh(k+5)*.8;items.push([x+y,()=>person(x,y,k)])}
   for(const[x,y]of LAMPS)items.push([x+y+.5,()=>lamp(x,y,S.refl&&S.tur>1)]);
   items.push([STOP.x+STOP.y+.2,()=>stopSign(p)]);
-  items.push([12.75,()=>tower(p,conc,wood)],[12.6,()=>prow(p,conc,wood,t)]);
+  items.push([-12.75,()=>tower(p,conc,wood)],[-9.6,()=>prow(p,conc,wood,t)]);
   // Tribunas: cada tramo es un elemento con su profundidad; lo que falta construir se ve como contorno punteado.
   for(const id in SEG){const pr=S.done[id]/OBI[id].q;
     for(const sg of SEG[id])items.push([sg.key,()=>{const lp=segProg(id,sg,pr);if(lp>0){if(id==='ame')plinth(sg,lp,conc);
@@ -1324,9 +1424,9 @@ function drawIn(t){
   for(const id of ['tierra','cim','campo','torre','acc','oli','ame','col','ams']){crew(id,t,items);carriers(id,t,items)}
   fleetUpdate();fleet(p,t,items);celebCheck();encanto(p,items);
   {const st=S.stock||{},act=OB.some(o=>o.id!=='tierra'&&o.id!=='campo'&&S.a[o.id]>0&&/^Trabajando/.test(S.stat[o.id]||''));
-   if(act&&((st.cem||0)>50||(st.ari||0)>5))items.push([-15.2+17.2,()=>{bags(-15.5,17.6,Math.min(st.cem||0,9000),.8);if((st.ari||0)>5){const fa=Math.min(1,st.ari/2000);heap(-14.6,16.4,.3+.3*fa,.2+.35*fa,'#c9a46a')}}])}
+   if(act&&((st.cem||0)>50||(st.ari||0)>5))items.push([13.8+17.4,()=>{bags(13.8,17.4,Math.min(st.cem||0,9000),.8);if((st.ari||0)>5){const fa=Math.min(1,st.ari/2000);heap(12.6,18.6,.3+.3*fa,.2+.35*fa,'#c9a46a')}}])}
   dust(t,items);
-  if(S.arco&&S.arco.st==='guardado')items.push([-16.6-3.1,arcoGuardado]);
+  if(S.arco&&S.arco.st==='guardado')items.push([16.6+3.1,arcoGuardado]);
   items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
   cloudShadows();clouds();
   luzDraw();
@@ -1343,7 +1443,7 @@ function drawIn(t){
   ctx.globalAlpha=1-FRA*.6;ctx.drawImage(VG,0,0,W,H);ctx.globalAlpha=1
   fotos(t);
   const showL=o=>S.sel===o.id||(S.a[o.id]>0&&!isDone(o))||(pct(o)>0&&!isDone(o));
-  const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[OV.a+1.6,-5,4.6],ame:[-(OV.a+2),0,3.9],col:[0,-(OV.b+2),3.2],ams:[0,OV.b+2,3.2],torre:[12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
+  const AN={tierra:[0,0,0],cim:[...ovp(250*D2R,OV.dep/2),.4],campo:[0,0,0],oli:[-(OV.a+1.6),5,4.6],ame:[OV.a+2,0,3.9],col:[0,OV.b+2,3.2],ams:[0,-(OV.b+2),3.2],torre:[-12.75,0,10],acc:[...ovp(45*D2R,OV.dep),2.8]};
   ofiSign();barSign();
   for(const o of OB){if(!vis(o))continue;if(o.id==='tierra'&&tp>=1&&S.sel!=='tierra')continue;if(o.id==='campo'&&tp<1)continue;if(o.id==='tierra'&&tp>=1)continue;if(showL(o)){const a=AN[o.id];label(o.id,a[0],a[1],o.id==='torre'?TW.H*Math.max(.1,Math.min(1,S.done.torre/OBI.torre.q/.8))+1:a[2],t)}}
 }

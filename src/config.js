@@ -37,13 +37,13 @@ const ESC={p:15000,lag:30,dias:5,pen:.15};
 // Capa de la saga: las tres fotos que Erre dejó en el mapa (posición en el plano del juego) y lo que cuesta salvar el arco (valores de juego).
 // Lo que ve cada foto y lo que dice al dorso es ficción; el dato histórico de cada una tiene fuente en docs/HISTORIA.md.
 const FOTOS=[
- {x:23.5,y:11,t:'Una foto en el pasto',
+ {x:-23.5,y:-11,t:'Una foto en el pasto',
   b:'Es una foto vieja, de bordes gastados: una cancha chica con una tribuna de madera y gente apretada contra el alambrado. Al dorso, con la letra de Erre: <i>«Pocitos, 13 de julio de 1930»</i>.',
   h:'El primer partido de la historia de los Mundiales se jugó el 13 de julio de 1930 en el Estadio Pocitos, la cancha de Peñarol. Francia le ganó 4 a 1 a México.'},
- {x:-13,y:-24.5,t:'Otra foto, entre los árboles',
+ {x:13,y:24.5,t:'Otra foto, entre los árboles',
   b:'Un jugador acaba de patear y la pelota ya está adentro. Alguien marcó el arco con un círculo de tinta. Al dorso: <i>«Minuto 19. Mirá el arco, no la pelota.»</i>',
   h:'En el primer partido del Mundial, Francia contra México en el Estadio Pocitos, el mediocampista francés Lucien Laurent hizo el primer gol de los Mundiales, a los 19 minutos.'},
- {x:-24,y:24,t:'La última foto',
+ {x:24,y:-24,t:'La última foto',
   b:'Una esquina de Pocitos, muchos años después: ya no hay cancha, ni tribuna, ni arcos; hay calles y casas. Al dorso: <i>«El arco nunca apareció. El 13 de julio, cuando termine el partido, todavía se puede salvar.»</i>',
   h:'El Estadio Pocitos se demolió y la ciudad creció encima. El lugar exacto del primer gol se buscó durante décadas; hoy lo recuerda un monumento en el barrio.'}];
 const ARCO={p:1500,dias:2,pen:.1};

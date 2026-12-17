@@ -123,7 +123,7 @@ export function ambient(S,luz){
    Excavación: picos y palas. Hormigón (cimientos, tribunas, torre, accesos): la hormigonera.
    Mientras se levanta lo de madera: martillos y, de vez en cuando, un serrucho.
    Solo suena con el tiempo corriendo: en pausa, planificando o con un aviso abierto, la obra calla. */
-const SPOT={tierra:[0,0],campo:[0,0],cim:[-2,-2],oli:[10.2,-5],ame:[-10.6,0],col:[0,-13.4],ams:[0,13.4],torre:[12.75,0],acc:[3,3]};
+const SPOT={tierra:[0,0],campo:[0,0],cim:[-2,-2],oli:[-10.2,5],ame:[10.6,0],col:[0,13.4],ams:[0,-13.4],torre:[-12.75,0],acc:[3,3]};
 const HORM=['cim','oli','ame','col','ams','torre','acc'],TABLA=['oli','ame','col','ams','torre','acc'];
 let site=null,mixer=null,nextPick=0,nextHam=0,nextSaw=0,lastObra=0;
 // Qué tan fuerte y de qué lado se oye una obra desde la cámara.
