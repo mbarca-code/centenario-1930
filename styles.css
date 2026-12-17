@@ -401,3 +401,128 @@ blockquote.erre span{display:block;margin-top:4px;font-style:normal;font-weight:
 .cred{margin-top:4px}
 details.reg{margin:16px 0 8px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 details.reg summary{cursor:pointer;font:700 16px/1.4 var(--deco)}
+/* Selector de acto en la pantalla de inicio, y aviso del Acto 2 en construcción. */
+.actos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.actos button{text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:var(--r);padding:10px 14px;min-height:56px;border-top:3px solid transparent}
+.actos button b{display:block;font:700 14px/1.2 var(--deco);text-transform:uppercase;letter-spacing:.1em}
+.actos button span{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.actos button[aria-pressed=true]{border-top-color:var(--gold);background:var(--bg);box-shadow:0 0 0 1px var(--ochre) inset}
+.actos button:hover,.actos button:focus-visible{border-color:var(--gold)}
+.obra2{border:1px dashed var(--ochre);border-radius:var(--r);padding:10px 14px;margin:14px 0 4px;background:var(--pan)}
+/* Acto 2: en el diseño no hay tiempo, caja ni misiones; solo el estadio, la cámara y la ventana del proyecto. */
+.app:not(.a2) .p2b{display:none!important}
+.a2 .hud.t,.a2 .mis,.a2 .hud.b>*:not(.p2b){display:none!important}
+.a2 .p2b{display:inline-flex}
+.win.dis{width:min(540px,calc(100% - 2*var(--gap)));top:calc(var(--barH) + var(--gap) + 10px);bottom:calc(var(--gap) + 70px);max-height:none;padding:0}
+.win.dis .winh{padding:14px 16px 8px 20px;margin:0}
+.win.dis .tabs{top:0;background:var(--bg);z-index:2}
+.p2n{padding:12px 16px 4px}
+.p2n label{display:block;font:600 12px/1.3 var(--deco);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:4px}
+.p2n input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:inherit}
+.p2n small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+#p2t{padding:8px 16px 0}
+.p2k b{font-size:18px}
+.p2k .p2mal{border-top-color:#b3412e}
+.p2plazo{margin:8px 0 6px}
+.p2o[aria-pressed=true]{background:var(--bg);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.p2o[disabled]{opacity:.55;cursor:not-allowed}
+.p2o em{display:block;font-style:normal;font-size:13px;color:var(--acc);margin-top:2px}
+.p2h{font-size:15px}
+.p2r{margin:18px 0 2px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--r);background:var(--bg)}
+.p2r small{display:block;font:600 12px/1.3 var(--deco);text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+#p2f .opts{margin-top:6px}
+/* Acto 2: servicios del entorno y modo «ubicar». */
+.p2s{display:flex;gap:10px;align-items:center;justify-content:space-between;cursor:default}
+.p2s>div{flex:1}
+.p2s .btn{flex:none}
+.p2u{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.p2u li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:4px 4px 4px 10px;background:var(--pan)}
+.p2u li.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.p2ul{flex:1;text-align:left;background:none;border:0;min-height:40px;font:inherit;color:inherit;cursor:pointer}
+.p2bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gap) + 66px);z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 2*var(--gap));background:var(--bg);border:1px solid var(--ochre);border-radius:var(--r);padding:8px 10px 8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.p2bar[hidden]{display:none}
+.p2bar span{font-weight:600}
+.p2s span{display:block}
+.p2s em{display:block;font-style:normal;font-size:13px;color:var(--acc);margin-top:2px}
+/* Acto 2: actores. */
+.p2ah{margin-top:10px!important}
+.p2a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:460px){.p2a{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.p2m{text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:var(--r);padding:6px 8px;min-height:44px;font:inherit;color:inherit;cursor:pointer}
+.p2m span{display:block;font:600 11px/1.2 var(--deco);text-transform:uppercase;letter-spacing:.06em;min-height:2.4em}
+.p2m i{display:block;height:6px;background:var(--line);border-radius:3px;margin:5px 0 3px;overflow:hidden}
+.p2m i b{display:block;height:100%;background:var(--ochre);border-radius:3px}
+.p2m.si i b{background:#5f8f4e}.p2m.no i b{background:#b3412e}
+.p2m small{font-size:12px;color:var(--mute)}
+.p2m[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:var(--bg)}
+.p2why{margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--pan)}
+.p2why p{margin:0 0 4px;font-size:14px}
+.p2why ul{list-style:none;margin:0;padding:0;font-size:14px}
+.p2why li{padding:2px 0}
+.p2why li span{display:inline-block;min-width:34px;font-weight:700}
+.p2why li.si span{color:#4b7a3b}.p2why li.no span{color:#a33a28}
+.p2fx{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+/* Acto 2: obra 2030. */
+.win.dis.obra .p2n,.win.dis.obra .tabs{display:none}
+.p2nom{margin:2px 0 8px;font-size:14px;color:var(--mute)}
+.p2go{margin:14px 0 4px;padding:10px 12px;border:1px dashed var(--ochre);border-radius:var(--r)}
+.p2go p{margin:0 0 8px;font-size:14px}
+.p2go .row{display:flex;gap:8px;flex-wrap:wrap}
+.p2ev{margin:10px 0 12px;padding:10px 12px;border:1px solid var(--ochre);border-left:4px solid #b3412e;border-radius:var(--r);background:var(--pan)}
+.p2ev.sagap{border-color:var(--lila);background:var(--lilabg)}
+.p2ev h3{margin:0 0 4px!important}
+.p2ev p{margin:0 0 6px;font-size:14px}
+.p2frs{display:grid;gap:6px;margin-top:6px}
+.p2fr{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px 6px 10px;background:var(--pan)}
+.p2fr>div{flex:1;min-width:0}
+.p2fr span{display:block;font-size:13px;color:var(--mute)}
+.p2fr .btn{flex:none;min-width:150px}
+.p2fr .btn.on{background:var(--gold);color:var(--goldk);border-color:var(--gold)}
+.p2bar2{position:relative;display:block;height:6px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}
+.p2bar2 b{position:absolute;left:0;top:0;height:100%;background:var(--ochre);border-radius:3px}
+.p2bar2 b.v0{background:var(--mute);opacity:.45}
+.p2aviso{color:#a33a28}
+.p2run{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.p2ph{margin-top:4px!important}
+.p2av{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:5px}
+.p2av li{display:grid;grid-template-columns:minmax(0,9em) 1fr 3.2em 5.5em;gap:8px;align-items:center;font-size:14px}
+.p2av .p2bar2{margin:0}
+.p2av small{color:var(--mute);font-size:12px}
+.p2mot{margin:4px 0 0;padding-left:18px;font-size:14px}
+.p2fin{margin:6px 0 10px;padding:8px 10px;border-radius:var(--r);border:1px solid var(--line);font-size:15px}
+.p2fin.si{border-color:#5f8f4e;background:color-mix(in srgb,#5f8f4e 12%,transparent)}
+.p2fin.no{border-color:#b3412e;background:color-mix(in srgb,#b3412e 10%,transparent)}
+@media(max-width:460px){.p2fr{flex-wrap:wrap}.p2fr .btn{width:100%}.p2av li{grid-template-columns:minmax(0,7em) 1fr 3em}.p2av small{display:none}}
+/* Acto 2: cierre. */
+.why2{list-style:none;margin:6px 0 0;padding:0;font-size:13px;text-align:left}
+.why2 li{padding:1px 0}
+.c1930{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.c1930>div{border:1px solid var(--line);border-radius:var(--r);padding:6px 8px}
+.c1930 .me{border-color:var(--gold)}
+.c1930 small{display:block;font:700 11px/1.3 var(--deco);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.c1930 p{margin:4px 0;font-size:13px}
+@media(max-width:460px){.c1930{gap:6px}.c1930>div{padding:4px 6px}.c1930 p{font-size:12px;line-height:1.25;margin:2px 0}}
+.cod2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}.cod2 code{flex:1 1 16em;min-width:0;overflow-wrap:anywhere;word-break:break-all;font-size:12px;line-height:1.35;padding:8px 10px;border:1px dashed var(--ochre);border-radius:var(--r);background:var(--pan);user-select:all}
+/* Modo aula */
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:auto}
+.aulin{margin-top:12px}
+.aul{list-style:none;padding:0;margin:10px 0;display:grid;gap:12px}
+.aup{border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:var(--r);padding:10px 12px;background:var(--pan)}
+.aup.t-A{border-left-color:var(--gold)}.aup.t-C{border-left-color:var(--bad,#b5533c)}
+.aupc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.aupc>div{flex:1 1 12em;min-width:0}
+.aupc h4{margin:0;font-size:17px;overflow-wrap:anywhere}.aupc small{opacity:.75}
+.aupos{font-family:var(--fd,inherit);font-size:26px;font-weight:700;color:var(--gold);min-width:1.6em}
+.niv{font-size:13px;font-weight:600;padding:3px 8px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.aup .hst{margin:8px 0 4px}
+.auact{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:4px 14px;font-size:13px}
+.auact div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:6px;align-items:center}.auact .bar{height:8px}.auact b{text-align:right}
+.aubt{align-items:center}.auvot{display:inline-flex;gap:6px;align-items:center;margin-left:auto}.auvot b{min-width:5.5em;text-align:center}
+.auvt{margin-top:6px}
+.aulab{position:fixed;top:calc(var(--barH,52px) + var(--gap,10px));left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);padding:8px 10px 8px 14px;background:var(--pan);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:var(--r);box-shadow:0 4px 18px rgba(0,0,0,.25);font-weight:600}
+.aulab[hidden]{display:none}
+.aula .p2b,.aula .hud.b>*{display:none!important}
+@media(max-width:600px){.auvot{margin-left:0}.auact div{grid-template-columns:7.5em minmax(0,1fr) 2em}}
+.p2g{margin:8px 12px 4px;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);background:var(--pan);font-size:14px;line-height:1.4}
+.p2g[hidden]{display:none}.p2g .btn{margin-top:6px;display:flex}
+.tabs button:disabled{opacity:.45;cursor:not-allowed}
+.p2out{padding:8px 12px 12px;text-align:right;font-size:13px}

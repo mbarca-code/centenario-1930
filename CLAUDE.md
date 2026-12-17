@@ -4,10 +4,10 @@ Leé este archivo antes de tocar código. Respondé siempre en español rioplate
 
 ## Qué es
 
-Juego web de gestión y construcción. El jugador dirige la obra del Estadio Centenario entre el 3 de setiembre de 1929 y el 18 de julio de 1930. Es el **Acto 1** de una propuesta en dos actos:
+Juego web de gestión y construcción. Es una propuesta en dos actos:
 
-- **Acto 1 (este repo, en desarrollo):** la obra de 1930 contra el reloj, con presupuesto, materiales, turnos, lluvia e imprevistos.
-- **Acto 2 (pendiente):** diseñar "tu Centenario" para el Mundial 2030, decidiendo entre intereses en conflicto (patrimonio, accesibilidad, sustentabilidad, barrio, costo público, uso posterior).
+- **Acto 1:** el jugador dirige la obra del Estadio Centenario entre el 3 de setiembre de 1929 y el 18 de julio de 1930, contra el reloj, con presupuesto, materiales, turnos, lluvia e imprevistos.
+- **Acto 2 · Tu Centenario 2030 (prototipo jugable):** el estudiante diseña la reforma del estadio para 2030 entre intereses en conflicto (vecinos, AUF, Intendencia, hinchas, personas con discapacidad, patrimonio), dirige la obra mes a mes (2027–2029) y presenta su proyecto, que entra en un ranking de la clase. Diseño en `docs/ACTO2.md`.
 
 Lo impulsa Manuel Barca (Laboratorio de Medios, Ceibal) como propuesta para el **NEV · Núcleo Experimental en Videojuegos de Ceibal**. Todavía no es un proyecto aprobado por el NEV: es un prototipo personal.
 
@@ -42,6 +42,10 @@ src/sim.js        simulación pura: estado S, tick(), act(), eventos, etapas, re
 src/ui.js         ventanas (oficina, barraca, finanzas, cuadernos), ficha de obra, diálogos y avisos. Lee S y llama a act()/choose()/begin().
 src/render.js     dibujo isométrico en canvas 2D. Solo lee S. Su azar (texturas, charcos, animaciones) es fijo y aparte de rng(); tiene modo liviano automático (?liviano lo fuerza). El mapa usa la paleta de día y la noche llega con su ciclo de luz (LUZ), no con el tema. Los toques al encanto (vehículos, obreros, curiosos, perro, vecinos, animales, la pelota) y los festejos se resuelven acá y suenan con sfx() de audio.js; no cambian la partida.
 src/audio.js      sonido (Web Audio): interfaz, ambiente y obra generados por código, y la música. Solo lee el estado (y la cámara); su azar va aparte de rng(). Botón de silencio, volumen y tecla M.
+src/config2.js    Acto 2: tribunas, opciones, servicios, actores y constantes de la obra. Valores de juego.
+src/sim2.js       Acto 2: diseño, actores, obra mensual, resultado, registro y código de proyecto. SIN DOM; su azar es rng2(S), con la misma semilla.
+src/ui2.js        Acto 2: la ventana del proyecto (diseño, guía, obra) y ubicar servicios en el mapa.
+src/aula.js       Modo aula: junta códigos de proyecto del Acto 2 y la clase vota. Guarda solo en la computadora del docente (localStorage).
 src/main.js       arranque y bucle (requestAnimationFrame).
 tools/sim.mjs     juega partidas completas sin navegador con bots y resume el balance.
 docs/             diseño, historia y decisiones.
@@ -63,6 +67,8 @@ node tools/sim.mjs              # balance: 20 partidas por bot en modo guía
 node tools/sim.mjs --modo libre
 node tools/sim.mjs --tiempo semanal   # ciclo semanal: los bots deciden solo los lunes
 node tools/sim.mjs --seed 1000 --bot prudente --log   # repetir una partida y ver su registro
+node tools/sim.mjs --acto 2         # Acto 2: tres bots diseñan y dirigen la obra
+# http://localhost:8000/?aula       # modo aula (ranking de la clase del Acto 2)
 ```
 
 En la consola del navegador, `window.__game` da acceso al estado y a `tick`, `act`, `choose`, `end` para pruebas automáticas.
@@ -75,7 +81,15 @@ En la consola del navegador, `window.__game` da acceso al estado y a `tick`, `ac
 | `node tools/sim.mjs --tiempo semanal` (guía) | 20 A · ~$ 1.280.000 · termina el día 295 | 20 B · ~$ 731.000 | 20 C · ~$ 296.000 |
 | `node tools/sim.mjs --modo libre` (tiempo continuo) | 20 A · ~$ 1.324.000 · termina el día 242 | 18 B, 2 A · ~$ 841.000 | 20 C · ~$ 304.000 |
 
-A = terminado antes del Mundial (día 313), B = inauguración el 18 de julio (día 318), C = no llegó. En el modo semanal, el simulador también controla que haya 46 partes por partida y que la suma de los gastos semanales cuadre con el total. Después de cualquier cambio de balance, correr los tres comandos y comparar con esto. Si cambia la referencia, actualizar esta tabla.
+Acto 2 (`node tools/sim.mjs --acto 2`, 20 partidas por bot; plazo de 32 meses):
+
+| Bot | Diseño | Resultado |
+|---|---|---|
+| ambicioso (todo reconstruido, dos turnos) | US$ 176,2 M · 70.800 lugares | 20 a tiempo · ~17,9 meses · gasta el 120 % · Intendencia 19, Patrimonio 1 |
+| equilibrado (todo reformado) | US$ 61,4 M · 57.000 lugares | 20 a tiempo · ~24,4 meses · 101 % · actores entre 55 y 84 |
+| conservador (conservar + accesibilidad) | US$ 14,4 M · 58.800 lugares | 20 a tiempo · ~23,1 meses · 98 % · Patrimonio 84, AUF 44 |
+
+En el Acto 1, A = terminado antes del Mundial (día 313), B = inauguración el 18 de julio (día 318), C = no llegó. En el modo semanal, el simulador también controla que haya 46 partes por partida y que la suma de los gastos semanales cuadre con el total. Después de cualquier cambio de balance, correr los cuatro comandos (los tres del Acto 1 y el del Acto 2) y comparar con esto. Si cambia la referencia, actualizar las tablas.
 
 ## Forma de trabajo
 

@@ -1,5 +1,6 @@
 // Simulación pura: sin DOM. Se puede correr en el navegador o en Node (tools/sim.mjs).
 import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,ESC,FOTOS,ARCO} from './config.js';
+import {d2fresh} from './sim2.js';
 
 export let S=null;
 export function setS(x){S=x}
@@ -7,8 +8,9 @@ export function setS(x){S=x}
 const H={toast(){},changed(){},ev(){},end(){},parte(){}};
 export function hooks(h){Object.assign(H,h)}
 const toast=(m,k='')=>H.toast(m,k);
-function fresh(seed=(Math.random()*2147483647)|0){
-  return {v:6,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
+// acto: 1 (la obra de 1930) o 2 (Tu Centenario 2030, en construcción).
+function fresh(seed=(Math.random()*2147483647)|0,acto=1){
+  const S0={v:7,acto,seed,seed0:seed,code:Math.random().toString(36).slice(2,8).toUpperCase(),ph:'intro',d:0,sp:0,spPrev:1,wasSp:0,guide:true,unl:{mats:false,tur:false,fin:false,all:false},fl:{},autoP:true,halt:false,
     // Ciclo semanal: fase 'plan' (tiempo detenido), 'run' (corre la semana) o 'parte' (resumen y reflexión).
     ciclo:false,fase:null,sem:null,parte:null,partes:[],dCash:0,dStrike:0,idleCash:0,idleStrike:0,idleFree:0,
     cash:200000,crews:4,tur:1,refl:false,wm:1,
@@ -16,6 +18,9 @@ function fresh(seed=(Math.random()*2147483647)|0){
     grow:0,sown:false,stock:{cem:0,hie:0,ari:0},ord:[],pm:{cem:1,hie:1,ari:1},pmu:{cem:0,hie:0,ari:0},lagx:0,lagu:0,
     loans:[],spent:{sal:0,mat:0,otr:0},don:0,fat:0,buf:[],strike:0,lonas:0,bonus:0,heat:0,safety:false,acc:0,bad:0,unpaid:false,
     esc:null,erre:null,fotos:[],arco:null,wx:[],sel:'tierra',ev:null,evq:[],evd:{},next:16,seen:{},log:[],snap:[],idleRain:0,idleMat:0,idleWait:0,rainDays:0,ready:-1,stat:{},tips:{}};
+  // Acto 2: se parte del estadio terminado (el de hoy) y del diseño inicial. La obra del Acto 1 no corre.
+  if(acto===2){for(const o of OB)S0.done[o.id]=o.q;S0.a=Object.fromEntries(OB.map(o=>[o.id,0]));S0.crews=0;S0.grow=GROW;S0.sown=true;S0.sel='oli';S0.guide=false;for(const k in S0.unl)S0.unl[k]=true;S0.d2=d2fresh()}
+  return S0;
 }
 function rng(){let t=(S.seed=(S.seed+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function wxGen(n){while(S.wx.length<=n){const i=S.wx.length,pv=S.wx[i-1];let p=(MB[dateOf(i).getMonth()]??.2)+(pv&&pv.r?.12:0);p=Math.min(.9,p);S.wx.push({p:Math.round(p*100)/100,r:rng()<p})}}
@@ -335,7 +340,7 @@ function end(){
 // Registro anónimo para el docente (evidencia NEV). Sin datos personales.
 function exportData(reflexion={}){
   const r=result();
-  return {juego:'Centenario 1930 · prototipo NEV',version:5,partida:S.code,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
+  return {juego:'Centenario 1930 · prototipo NEV',version:6,partida:S.code,acto:S.acto,semilla:S.seed0,modo:S.guide?'guia':'libre',modo_tiempo:S.ciclo?'semanal':'continuo',
     resultado:{nivel:r.tier,capacidad:r.cap,terminado:r.ready>=0?fsh(r.ready):null,costo_total:Math.round(r.total),intereses:Math.round(r.interest),
       dias_lluvia:S.rainDays,accidentes:S.acc,jornadas_sin_material:Math.round(S.idleMat),jornadas_esperando:Math.round(S.idleWait),jornadas_lluvia:Math.round(S.idleRain),empréstitos:S.loans.filter(l=>l.ok).length,escultura:S.esc?S.esc.st:null,sobre_erre:!!S.erre,fotos_erre:S.fotos.length,arco:S.arco?S.arco.st:null},
     reflexion,decisiones:S.log,semanal:S.snap,partes:S.partes};

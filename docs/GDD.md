@@ -103,13 +103,20 @@ El juego es también una pata transmedia de la saga de libros *1930* (Desafío P
 - Más textos de contexto histórico en el parte semanal (prensa de la época).
 - Versión para docentes: guía de uso y preguntas para discutir en clase.
 
-## Acto 2 · Tu Centenario 2030 (sin empezar)
+## Acto 2 · Tu Centenario 2030 (prototipo jugable)
 
-El estudiante diseña la reforma del estadio para 2030. No gana quien construye más grande: hay actores con intereses que chocan (vecinos del Parque Batlle, AUF, Intendencia, hinchas, personas con discapacidad, patrimonio) y cada decisión los afecta. El cierre es una memoria del proyecto que el estudiante presenta y defiende, como en un concurso de arquitectura real.
+El estudiante diseña la reforma del estadio para 2030, dirige la obra y presenta su proyecto a la clase. No gana quien construye más grande: hay actores con intereses que chocan (vecinos del Parque Batlle, AUF, Intendencia, hinchas, personas con discapacidad, patrimonio) y cada decisión los afecta. El diseño completo está en `docs/ACTO2.md` y los hechos de 2030, con fuente, en `docs/HISTORIA.md`.
 
-Alternativa de bajo costo: hacer la construcción del Acto 2 en Minecraft Education (ya disponible en Ceibal) y dejar en la web solo la capa de actores y decisiones.
+- **Entrada:** desde la pantalla de inicio (dos botones, Acto 1 y Acto 2) y con un botón al terminar el Acto 1.
+- **Diseño:** una ficha por tribuna (conservar, reformar o reconstruir; techo; butacas o más filas; accesibilidad) y la torre (dejarla o restaurarla; no se puede demoler). Diez servicios que se ubican libremente en el mapa (transporte, verde, energía, agua, comercios, museo, estacionamiento, el arco). Seis medidores de actores que se mueven con cada decisión y explican por qué.
+- **Obra:** 32 meses, de abril de 2027 a noviembre de 2029. Cada mes se planifica qué tribunas se cierran al público y si se trabaja en uno o dos turnos, corre y cierra con un parte. Imprevistos de hoy: permisos, financiación, suba de costos, lluvia, ruido, partidos grandes y un hallazgo de 1930 (con la carta de Erre, de la saga).
+- **Mapa:** el barrio de hoy (asfalto, plazas, casas más altas) y el estadio como lo diseñó el estudiante, con demolición, fundaciones, grúas y vallas mientras dura la obra.
+- **Cierre:** nivel A, B o C (valores de juego), tarjetas por actor, costo, plazo y lugares, una comparación con 1930 y la memoria del proyecto (tres preguntas). Todo va al registro anónimo.
+- **Ranking de la clase, sin servidor:** el estudiante copia un código de proyecto y se lo pasa al docente; en el modo aula (`?aula`) el docente junta los códigos, muestra cada estadio en el mapa y la clase vota, a la vista o con votos ocultos.
+- **Guía:** cuatro etapas (las tribunas, el entorno, la obra, el cierre). Sin guía, todo abierto.
+- **Simulador:** `node tools/sim.mjs --acto 2` juega con tres bots (ambicioso, equilibrado, conservador).
 
-**Idea de Manuel: un nivel de construcción libre.** Al terminar el Acto 1, el segundo nivel sería construir el nuevo Centenario de 2030 con infraestructura moderna, con más libertad para que cada estudiante arme un estadio distinto. La cámara y el mapa del Acto 1 ya están separados del resto para poder reutilizarlos. Falta decidir cómo se combina con la capa de actores y decisiones.
+Alternativa que se evaluó: hacer la construcción en Minecraft Education y dejar en la web solo la capa de actores y decisiones. Se optó por mantener todo en la web, sobre el mismo mapa del Acto 1.
 
 ## Riesgos y cuidados
 - Propiedad intelectual: no usar marcas de FIFA ni el proyecto oficial de la reforma. Los logos de 1930 y de Ceibal se usan siempre con la leyenda "Prototipo · propuesta para el NEV"; antes de cualquier uso público, confirmarlo con Legales de Ceibal.

@@ -2,6 +2,10 @@
 import {DAY,D0,di,MUND,INAU,dateOf,fdate,fsh,nf0,nf1,nf2,nfx,n0,n1,M,esc,WAGE,HIRE,MAXC,REFL,GROW,LOAN,MAXL,TF,WF,SPD,REC,DREN,MAT,fq,OB,OBI,MB,HIST,HUECOS,FOTOS} from './config.js';
 import {setInsets,camPan,camZoom,camHome,setOfi,setOfiAlert,setBar,setBarAlert,ANC} from './render.js';
 import {sfx,sound,unlock} from './audio.js';
+import {init2,empezar2,entra2,elige2} from './ui2.js';
+import {d2result,export2,d2pos,codigo2} from './sim2.js';
+import {initAula,openAula} from './aula.js';
+import {ACT2,PLAZO2} from './config2.js';
 import {S,setS,hooks,fresh,rng,wxGen,freeC,depsOk,depTxt,isDone,allDone,pct,mor,rateOf,payDay,loanRate,log,EV,MIS,stageN,vis,tick,act,choose,begin,result,end,exportData} from './sim.js';
 const q=s=>document.querySelector(s);
 let dirty=true,tabNow='obras';
@@ -61,7 +65,7 @@ function vals(){
     V.toEnd=dateOf(s.d1).getDay()===0?'Hasta el domingo':`Hasta el ${fsh(s.d1)}`;
     if(f==='plan')V.warnH=warnings();
   }
-  V.fecha=fdate(d);wxGen(S.d+4);V.almH=almanac();
+  V.fecha=fdate(d);if(S.acto!==2){wxGen(S.d+4);V.almH=almanac()}else V.almH='';
   V.faltan=fm>0?`${fm} días para el Mundial · ${fi} para la inauguración`:fi>0?`Ya empezó el Mundial · ${fi} días para la inauguración`:'Día de la inauguración';
   V.caja=V.caja2=M(S.cash);const short=wk&&f==='plan'&&S.sem&&S.cash+S.loans.filter(l=>!l.ok&&l.arr<=S.sem.d1).reduce((t,l)=>t+l.amt,0)<payDay()*(S.sem.d1-S.sem.d0+1);
   V.cajaS=S.cash<0?'bad':S.cash<15000||short?'warn':'';
@@ -201,6 +205,8 @@ export function place(){
 }
 // Desde el mapa: la casilla abre la oficina; una obra abre su ficha chica; tocar el suelo la cierra.
 export function select(id){
+  // Acto 2: tocar una tribuna abre su ficha de diseño; el resto del mapa no hace nada por ahora.
+  if(S.acto===2){if(S.ph==='diseno'&&id&&elige2(id))sfx('click');return}
   sfx(id==='ofi'||id==='bar'?(win.now===id?'close':'open'):'click');
   if(id==='ofi'){ficha(null);win(win.now==='ofi'?null:'ofi');return}
   // Barraca: en el modo con guía se abre recién en la etapa de los materiales.
@@ -300,10 +306,13 @@ const card=q('#card'),modal=q('#modal');
 function show(html,wide,m=''){if(fichaId)ficha(null);card.dataset.m=m;card.className='card'+(wide?' wide':'');card.innerHTML=html;modal.hidden=false;card.scrollTop=0;const f=card.querySelector('button');if(f)f.focus({preventScroll:true})}
 function hide(){modal.hidden=true}
 // Cabecera y firma de las pantallas de inicio y final, con los logos de 1930 y de Ceibal.
-const MAST=`<div class="mast"><img src="assets/logo-1930.png" width="640" height="224" alt="1930"><span>Centenario · La obra contra el reloj</span></div>`;
+const mast=()=>`<div class="mast"><img src="assets/logo-1930.png" width="640" height="224" alt="1930"><span>${S.acto===2?'Centenario · Tu Centenario 2030':'Centenario · La obra contra el reloj'}</span></div>`;
+// Selector de acto, arriba de la pantalla de inicio.
+const actos=()=>`<div class="actos" role="group" aria-label="Elegí el acto">${[[1,'Acto 1','La obra · 1929–1930'],[2,'Acto 2','Tu Centenario · 2030']].map(([n,a,b])=>`<button data-a="acto" data-x="${n}" aria-pressed="${S.acto===n}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`;
 const SIG=`<div class="sig"><i class="lceibal" role="img" aria-label="Ceibal"></i><span>Prototipo · propuesta para el NEV de Ceibal<br>Inspirado en el universo 1930 de Desafío Profundo</span></div>`;
 function openIntro(){
-  show(`${MAST}<span class="kick">Acto 1 · 1929–1930</span><h2 id="mt">Montevideo, 3 de setiembre de 1929</h2>
+  if(S.acto===2)return openIntro2();
+  show(`${mast()}${actos()}<span class="kick">Acto 1 · 1929–1930</span><h2 id="mt">Montevideo, 3 de setiembre de 1929</h2>
   <p>Uruguay va a organizar la primera Copa del Mundo y prometió un gran estadio de hormigón, proyectado por el arquitecto Juan Antonio Scasso. Hoy empiezan las excavaciones en un terreno baldío del Parque de los Aliados, hoy Parque Batlle.</p>
   <p>Vos dirigís la obra. Lo ideal es terminar antes del <b>13 de julio de 1930</b>, cuando empieza el Mundial. El límite es el <b>18 de julio</b>, centenario de la Jura de la Constitución: ese día debuta Uruguay.</p>
   <p>Arrancás con <b>$ 200.000</b>, lo que se pensaba gastar en 1929, y 4 cuadrillas excavando.</p>
@@ -315,6 +324,30 @@ function openIntro(){
   <p class="small">Las fechas y los hechos históricos salen de fuentes publicadas. Cantidades, precios y rendimientos son valores de juego.</p>
   <button class="go" data-a="start" data-x="g">Empezar con guía</button><button class="go2" data-a="start" data-x="f">Modo libre: todo desde el principio</button>${SIG}`,false,'intro');
 }
+// Acto 2: por ahora solo cuenta de qué se trata (está en construcción, ver docs/ACTO2.md).
+function openIntro2(){
+  show(`${mast()}${actos()}<span class="kick">Acto 2 · 2027–2030</span><h2 id="mt">Tu Centenario 2030</h2>
+  <p>Casi cien años después, el Centenario sigue en pie y en uso. En 2030 se cumplen cien años de la primera Copa del Mundo, y uno de los partidos que lo celebran se juega en Uruguay. El estadio necesita una reforma.</p>
+  <p>Vos la diseñás: qué hacés con cada tribuna, qué sumás alrededor y cómo cuidás la Torre de los Homenajes. Después dirigís la obra mes a mes, de 2027 a 2029, entre permisos, plata que se demora y partidos que no se pueden suspender.</p>
+  <p>Vecinos del Parque Batlle, AUF, Intendencia, hinchas, personas con discapacidad y patrimonio quieren cosas distintas. No hay una respuesta correcta: al final presentás tu proyecto y la clase lo vota.</p>
+  <div class="obra2"><b>En construcción.</b> Ya podés diseñar tu estadio y dirigir la obra, mes a mes. Al final, tarjetas con cómo quedó cada actor, la memoria de tu proyecto y un código para el ranking de la clase.</div>
+  <p class="small">Los hechos de 2030 salen de fuentes publicadas hasta diciembre de 2026. Las opciones, los costos y las capacidades del juego son valores de juego.</p>
+  <p>Con la guía, el acto va por etapas: primero las tribunas, después el entorno, la obra y el cierre. Sin guía, todo está abierto desde el principio.</p>
+  <button class="go" data-a="start2" data-x="g">Empezar con guía</button><button class="go2" data-a="start2" data-x="f">Sin guía: todo abierto</button><button class="go2" data-a="acto" data-x="1">Volver al Acto 1</button>
+  <p class="small aulin">¿Sos docente? <button class="lnk" data-a="aulaabr">Modo aula: juntar los proyectos de la clase y votarlos</button></p>${SIG}`,false,'intro');
+}
+// Volver al inicio desde el diseño o la obra del Acto 2 (se pierde el proyecto).
+function salirA2(){setS(fresh(undefined,2));buildDet();entra2();win(null);openIntro();sfx('close');dirty=true}
+// Modo aula: ver el estadio de un proyecto en el mapa, sin jugar (fase 'aula', con el diseño del código).
+function verAula(P){
+  setS(fresh(undefined,2));S.ph='aula';S.d2=JSON.parse(JSON.stringify(P.d2));buildDet();entra2();win(null);hide();camHome();
+  q('#app').classList.add('aula');const b=q('#aulab');b.hidden=false;
+  b.querySelector('span').textContent=`${P.nombre?`«${P.nombre}»`:'Proyecto sin nombre'} · nivel ${P.r.tier} · ${P.r.cap.toLocaleString('es-UY')} lugares`;
+  b.querySelector('button').focus({preventScroll:true});sfx('open');dirty=true;
+}
+function salirAula(){q('#app').classList.remove('aula');q('#aulab').hidden=true;if(S.ph!=='intro'||S.acto!==2){setS(fresh(undefined,2));buildDet()}entra2();openIntro();sfx('close');dirty=true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=aulaabr],[data-a=aulavolver]');if(!b)return;e.stopPropagation();
+  if(b.dataset.a==='aulavolver'){q('#app').classList.remove('aula');q('#aulab').hidden=true}openAula();sfx('open')},true);
 // Cómo funciona una semana: se muestra una vez, al empezar una partida por semanas.
 function openCiclo(){
   show(`<button class="x" data-a="close" aria-label="Cerrar">×</button><span class="kick">Cómo se juega</span><h2 id="mt">Cada semana, en tres tiempos</h2>
@@ -331,12 +364,16 @@ function openEv(id){
   sfx(e.saga?'saga':e.les?'etapa':'alerta');
   show(`<span class="kick">${e.les?'Nueva etapa':fdate(Math.min(S.evd?.[id]??S.d,INAU))}</span>${e.saga?SAGA:''}<h2 id="mt">${e.t}</h2>${e.les||e.html?`<div>${e.b}</div>`:`<p>${e.b}</p>`}<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-a="ch" data-x="${i}"><b>${o.t}</b>${o.d?`<span>${o.d}</span>`:''}</button>`).join('')}</div>`);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[data-a=start],[data-a=again],[data-a=copy],[data-a=parteok]');if(!b)return;if(b.dataset.a==='start'&&S.ph!=='intro')return;e.stopPropagation();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ch],[data-a=start],[data-a=start2],[data-a=acto],[data-a=again],[data-a=copy],[data-a=parteok],[data-a=ver2],[data-a=copycod]');if(!b)return;if((b.dataset.a==='start'||b.dataset.a==='start2')&&S.ph!=='intro')return;if(b.dataset.a==='acto'&&S.ph!=='intro'&&S.ph!=='end'&&S.ph!=='fin2')return;e.stopPropagation();
   const a=b.dataset.a;
   if(a==='ch')choose(+b.dataset.x);
   else if(a==='start'){const t=card.querySelector('input[name=tiempo]:checked');hide();begin(b.dataset.x!=='f',!t||t.value==='sem');if(S.ciclo&&!S.ev)openCiclo()}
   else if(a==='parteok'){const o=card.querySelector('input[name=pq]:checked'),t=card.querySelector('#pqt');hide();act('parte',{op:o?+o.value:undefined,txt:t?t.value:''})}
-  else if(a==='again'){setS(fresh());buildDet();openIntro()}
+  else if(a==='start2'){hide();empezar2(b.dataset.x!=='f');sfx('open')}
+  else if(a==='ver2'){hide();sfx('close')}
+  else if(a==='again'){setS(fresh());buildDet();entra2();openIntro()}
+  else if(a==='acto'){const n=+b.dataset.x;if(n!==S.acto||S.ph!=='intro'){setS(fresh(undefined,n));buildDet()}entra2();win(null);openIntro();sfx('click')}
+  else if(a==='copycod'){const t=q('#cod2').textContent;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copiado'},()=>{getSelection().selectAllChildren(q('#cod2'));b.textContent='Seleccionado: copialo con Ctrl+C'})}
   else if(a==='copy'){const t=exportTxt();q('#exp').value=t;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copiado'},()=>{q('#exp').select();b.textContent='Seleccionado: copialo con Ctrl+C'})}
   dirty=true;
 },true);
@@ -439,7 +476,7 @@ function openEnd(){
     ...C.map((x,n)=>carta('consejo',i++,'Para la próxima',x[0],'',`<p>${x[1]}</p>`,V('consejo',n))),
     carta('costo',i++,'El costo','¿Cuánto costó?',M(r.total),`<div class="cmp">${bar('Plan de 1929',200000)}${bar('Real de 1930 (aprox.)',800000)}${bar('Tu obra',r.total,1)}</div><p class="small">Con intereses. Los precios del juego son aproximados: sirven para discutir sobrecostos, no para medir exactitud.</p>`,'costo',' w'),
     S.erre?erreCard(i++):''].join('');
-  show(`${MAST}<div class="hero t-${r.tier}"><img src="${IMG('res'+r.tier)}" alt="" width="600" height="400"><div>
+  show(`${mast()}<div class="hero t-${r.tier}"><img src="${IMG('res'+r.tier)}" alt="" width="600" height="400"><div>
    <span class="kick">Fin de la obra · ${fdate(Math.min(S.d,INAU))}</span><h2 id="mt">${T[0]}</h2><p>${T[1]}</p>
    <div class="hst"><div><small>Lugares habilitados</small><b>${n0(r.cap)}</b></div><div><small>Terminado el</small><b>${r.ready>=0?fsh(r.ready):'sin terminar'}</b></div><div><small>Decisiones registradas</small><b>${S.log.length}</b></div></div></div></div>
   <h3>Tu obra en tarjetas</h3><p class="small">Tocá cada tarjeta para darla vuelta.</p>
@@ -452,13 +489,66 @@ function openEnd(){
   <details class="reg"><summary>Registro para el docente</summary>
   <p class="small">Anónimo: incluye el código de partida, las decisiones con fecha, un resumen semanal y tus respuestas.</p>
   <textarea id="exp" class="exp" readonly aria-label="Registro en formato JSON"></textarea></details>
-  <div class="row"><button class="btn y" data-a="copy">Copiar registro</button><button class="btn" data-a="again">Jugar de nuevo</button></div>${SIG}`,true,'end');
+  <div class="row"><button class="btn y" data-a="copy">Copiar registro</button><button class="btn" data-a="again">Jugar de nuevo</button><button class="btn" data-a="acto" data-x="2">Seguir al Acto 2: Tu Centenario 2030</button></div>
+  <p class="small">Antes de seguir, copiá el registro: al pasar al Acto 2 esta partida se cierra.</p>${SIG}`,true,'end');
   q('#exp').value=exportTxt();
 }
+// Cierre del Acto 2: cómo quedó cada actor, costo, plazo, lugares y la comparación con 1930. Después, la memoria del proyecto.
+// Las ilustraciones son las mismas del Acto 1 (portadas de capítulo de «1930 La búsqueda»), según cómo salió cada cosa.
+const usd2=c=>c>0&&c<1?`US$ ${Math.round(c*1000).toLocaleString('es-UY')} mil`:`US$ ${(Math.round(c*10)/10).toLocaleString('es-UY')} M`;
+function openEnd2(){
+  const r=d2result(S),nm=S.d2.nombre?`«${esc(S.d2.nombre)}»`:'Tu Centenario';
+  sfx('fin',r.tier);
+  const T={A:[`${nm} está listo para 2030`,'Terminaste a tiempo, sin pasarte del presupuesto y sin ningún actor en contra. No quiere decir que todos estén contentos: mirá qué piensa cada uno.'],
+    B:[`${nm} llega a 2030, con costos`,r.sobre>0&&r.contra.length?`Llegaste a tiempo, pero te pasaste del presupuesto y hay actores en contra.`:r.sobre>0?`Llegaste a tiempo, pero te pasaste un ${r.sobre} % del presupuesto.`:'Llegaste a tiempo y dentro del presupuesto, pero algún actor quedó en contra.'],
+    C:[`${nm} no llegó a 2030`,r.fin>0?`La obra terminó en ${r.fin} meses, ${r.fin-r.plazo} más que el plazo. El partido del centenario se juega con el estadio en obra.`:'La obra no llegó a terminarse.']}[r.tier];
+  let i=0;
+  // Cada tipo de tarjeta tiene sus ilustraciones; se van rotando para no repetir la misma seguida.
+  const VAR={logro:['logro','logro2','logro3'],falta:['falta','falta2','falta3'],consejo:['consejo','consejo2']},cnt={logro:0,falta:0,consejo:0},
+    pos=v=>d2pos(v),kind=v=>pos(v)==='a favor'?'logro':pos(v)==='en contra'?'falta':'consejo',img=k=>VAR[k][cnt[k]++%VAR[k].length];
+  const act=ACT2.map(a=>{const x=r.A[a.id],w=x.why.slice(0,3);
+    return carta(kind(x.v),i++,a.n,pos(x.v)[0].toUpperCase()+pos(x.v).slice(1),`${x.v} de 100`,
+      `<p>Le importa: ${a.q}.</p>${w.length?`<ul class="why2">${w.map(([t,d])=>`<li>${d>0?'+':'−'}${Math.abs(d)} · ${esc(t)}</li>`).join('')}</ul>`:'<p>Tu proyecto casi no lo movió: sigue como con el estadio de hoy.</p>'}`,
+      img(kind(x.v)))}).join('');
+  const mx=Math.max(r.pres,r.gasto,r.costoDiseno)||1,bar=(l,v,me)=>`<div class="${me?'me':''}"><span>${l}</span><span class="bar"><i style="width:${v/mx*100}%"></i></span><span>${usd2(v)}</span></div>`;
+  const mano=act+
+    carta(r.sobre>0?'falta':'logro',i++,'El costo',r.sobre>0?`Te pasaste un ${r.sobre} %`:'Dentro del presupuesto',usd2(r.gasto),
+      `<div class="cmp">${bar('Tu diseño',r.costoDiseno)}${bar('Presupuesto aprobado (con reserva)',r.pres)}${bar('Lo que gastaste',r.gasto,1)}</div><p class="small">Millones de dólares, valores de juego. Para comparar: en 2024 se habló de 160 a 180 millones para la reforma real, sin aprobar.</p>`,'costo',' w')+
+    carta(r.aTiempo?'logro':'falta',i++,'El plazo',r.aTiempo?'Llegó a tiempo':'No llegó',r.fin>0?`${r.fin} meses`:'sin terminar',
+      `<p>La obra tenía ${r.plazo} meses: de abril de 2027 a noviembre de 2029.${r.fin>0?` La tuya llevó ${r.fin}.`:''}</p>`,r.aTiempo?'logro2':'falta2')+
+    carta('consejo',i++,'Los lugares',r.cap>r.cap0?'Más lugares':r.cap<r.cap0?'Menos lugares':'Los mismos lugares',`${r.cap.toLocaleString('es-UY')}`,
+      `<p>Hoy entran unos ${r.cap0.toLocaleString('es-UY')} (cifra de la AUF). ${r.cap===r.cap0?'Tu proyecto los mantiene.':r.cap>r.cap0?`Sumaste ${(r.cap-r.cap0).toLocaleString('es-UY')}.`:`Perdiste ${(r.cap0-r.cap).toLocaleString('es-UY')}: butacas más anchas y lugares para sillas de ruedas ocupan más.`}</p>`,'consejo2')+
+    carta('costo',i++,'Dos centenarios','1930 y tu 2030','',
+      `<div class="c1930"><div><small>1930</small><p>Duró unos <b>10 meses y medio</b>.</p><p>Se planeó en 200.000 pesos y costó unos <b>800.000</b>.</p><p>Al partido inaugural fueron <b>57.735</b> personas.</p></div>
+       <div class="me"><small>Tu 2030</small><p>Duró <b>${r.fin>0?`${r.fin} meses`:'más de lo previsto'}</b>.</p><p>Gastaste el <b>${100+r.sobre} %</b> de lo aprobado.</p><p>Tu estadio tiene <b>${r.cap.toLocaleString('es-UY')}</b> lugares.</p></div></div>`,'resB',' w')+
+    (r.saga?carta('erre',i++,'Saga 1930','La fotografía de Erre','',`<p>Entre los restos de las fundaciones de 1930 apareció una foto con un mensaje de Erre. La guardaste.</p><p class="small">Ficción de la saga de libros 1930.</p>`,'erre'):'');
+  show(`${mast()}<div class="hero t-${r.tier}"><img src="${IMG('res'+r.tier)}" alt="" width="600" height="400"><div>
+   <span class="kick">Acto 2 · Fin de la obra</span><h2 id="mt">${T[0]}</h2><p>${T[1]}</p>
+   <div class="hst"><div><small>Lugares</small><b>${r.cap.toLocaleString('es-UY')}</b></div><div><small>Meses de obra</small><b>${r.fin>0?r.fin:'—'}</b></div><div><small>Gastado</small><b>${usd2(r.gasto)}</b></div></div></div></div>
+  <h3>Tu proyecto en tarjetas</h3><p class="small">Tocá cada tarjeta para darla vuelta. Lo que piensa cada actor es una simplificación para discutir en clase.</p>
+  <div class="mano">${mano}</div>
+  <p class="small cred">Ilustraciones: portadas de capítulo de <i>1930 La búsqueda</i> (Ceibal), de Guzmán Gordillo.</p>
+  <h3>Memoria del proyecto</h3><p class="small">Contá tu proyecto en pocas líneas. Quedan en el registro, sin tu nombre.</p>
+  <label for="m1">¿Qué priorizaste en tu Centenario? ¿Por qué?</label><textarea id="m1" rows="2"></textarea>
+  <label for="m2">¿Qué resignaste? ¿A quién afectó esa decisión?</label><textarea id="m2" rows="2"></textarea>
+  <label for="m3">Si lo hicieras de nuevo, ¿qué harías distinto?</label><textarea id="m3" rows="2"></textarea>
+  <h3>Código para el ranking de la clase</h3>
+  <p class="small">Copialo y pasáselo a tu docente, por ejemplo por CREA. Con este código tu proyecto entra al ranking y la clase lo puede votar. Lleva tu diseño y cómo te fue en la obra, sin tu nombre.</p>
+  <div class="cod2"><code id="cod2">${codigo2(S)}</code><button class="btn y" data-a="copycod">Copiar código</button></div>
+  <details class="reg"><summary>Registro para el docente</summary>
+  <p class="small">Anónimo: incluye el código de partida, tu diseño, la obra mes a mes, cómo quedó cada actor y tu memoria.</p>
+  <textarea id="exp" class="exp" readonly aria-label="Registro en formato JSON"></textarea></details>
+  <div class="row"><button class="btn y" data-a="copy">Copiar registro</button><button class="btn" data-a="ver2">Ver el estadio</button><button class="btn" data-a="acto" data-x="2">Diseñar otro Centenario</button><button class="btn" data-a="acto" data-x="1">Volver al Acto 1</button></div>
+  <p class="small">Antes de diseñar otro o volver al Acto 1, copiá el registro: esta partida se cierra.</p>${SIG}`,true,'end');
+  q('#exp').value=exportTxt();
+  for(const id of ['m1','m2','m3'])q('#'+id).addEventListener('input',()=>{q('#exp').value=exportTxt()});
+}
+
 function flip(c){const on=!c.classList.contains('v');c.classList.toggle('v',on);c.setAttribute('aria-pressed',on);sfx('click')}
 document.addEventListener('keydown',e=>{const c=e.target.closest?.('[data-a=flip]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(c)}});
 function exportTxt(){
   const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+  if(S.acto===2)return JSON.stringify(export2(S,{priorizo:g('m1'),resigno:g('m2'),haria_distinto:g('m3')}),null,1);
   return JSON.stringify(exportData({cambiaria:g('r1'),recurso_limitante:g('r2'),centenario_2030:g('r3')}),null,1);
 }
 // Adelantar hasta un día del almanaque: corre a la velocidad máxima y pausa al llegar.
@@ -480,7 +570,10 @@ export function initUI(){
   new ResizeObserver(insets).observe(q('.hud.b'));new ResizeObserver(insets).observe(q('.mis'));new ResizeObserver(insets).observe(q('.hud.t'));addEventListener('resize',insets);
   // Al cerrarse el último imprevisto, si la semana ya terminó se muestra el parte.
   hooks({toast,changed(){dirty=true},ev:id=>id?openEv(id):S.fase==='parte'?openParte():hide(),end:openEnd,parte(){if(!S.ev)openParte()}});
-  buildList();buildDet();sndUI();
-  if(S.ph==='intro')openIntro();else if(S.ev)openEv(S.ev);else if(S.ph==='end')openEnd();else if(S.fase==='parte')openParte();
+  buildList();buildDet();sndUI();init2({win,toast,end2:openEnd2,salir:salirA2});entra2();
+  initAula({show,hide,toast,sfx,mast,SIG,ver:verAula,salir:salirAula});
+  // ?aula abre directo el modo aula (para que el docente se guarde el enlace).
+  if(S.ph==='intro'&&/[?&]aula\b/.test(location.search)){setS(fresh(undefined,2));buildDet();entra2();openAula()}
+  else if(S.ph==='intro')openIntro();else if(S.ph==='diseno')win('dis');else if(S.ev)openEv(S.ev);else if(S.ph==='end')openEnd();else if(S.fase==='parte')openParte();
   dirty=true;
 }
